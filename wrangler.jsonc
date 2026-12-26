@@ -4,7 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-17",
   "assets": { "directory": "./public" },
-  // 기기 연결: 아이 한 명의 기록(Book)과 10분짜리 연결 번호(Pair)
+  // 기기 연결: 한 집 아이들의 기록(Book)과 10분짜리 연결 번호(Pair)
   "durable_objects": {
     "bindings": [
       { "name": "BOOK", "class_name": "Book" },

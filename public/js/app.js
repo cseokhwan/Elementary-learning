@@ -96,10 +96,27 @@
   };
   if (!canSpeak) ['#word-say', '#letter-say'].forEach((s) => { $(s).hidden = true; });
 
+  // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
+  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt'];
+  const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
+    get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
+    drop(id) { try { MINE.forEach((k) => localStorage.removeItem(place(k, id))); } catch { /* 저장이 막힌 브라우저 */ } },
+    set(k, v, id = kid) { try { localStorage.setItem(place(k, id), JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
   };
+  /* 아이들: 이름 대신 낱말 사진 하나로 구별합니다 */
+  const PICS = Object.fromEntries(LIST.map((x) => [x.img.slice(7, -4), x.word]));
+  const MAX_KIDS = 6;
+  const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, '0')).join('');
+  let kid = 'first';
+  const readKids = () => { const v = store.get('kids', []); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && PICS[x.pic]) : []; };
+  let kids = readKids();
+  if (!kids.length) kids = [{ id: 'first', pic: 'apple', at: 0 }];
+  kid = kids.some((x) => x.id === store.get('kid', '')) ? store.get('kid', '') : kids[0].id;
+  const nameOf = (x) => PICS[x.pic];
+  const me = () => kids.find((x) => x.id === kid);
+  const saveKids = () => { store.set('kids', kids); store.set('kid', kid); };
+
   const shuffle = (a) => {
     const b = [...a];
     for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
@@ -128,6 +145,7 @@
   };
   let daily = readDaily();
   const list = (k) => { const v = store.get(k, []); return new Set(Array.isArray(v) ? v : []); };
+  const refill = (set, from) => { set.clear(); from.forEach((x) => set.add(x)); };
   const stamps = list('stamps');
   const wordsDone = () => daily[grade].words.length >= DAILY_WORDS;
   const sumsDone = () => daily[grade].sums >= DAILY_SUMS;
@@ -152,10 +170,11 @@
       $(id).textContent = label;
     });
     const got = stamps.has(daily.day);
+    const who = kids.length > 1 ? `${josa(nameOf(me()), '은', '는')} ` : '';
     $('#seal').hidden = !got;
     $('#seal-gap').hidden = got;
     $('#stamp-msg').textContent = got ? '오늘 공부 끝! 도장을 받았어요.' : `${thing} ${words.length}/${DAILY_WORDS}, 셈 ${sums}/${DAILY_SUMS}. 다 풀면 도장을 찍어 줘요.`;
-    $('#stamp-total').textContent = stamps.size ? `지금까지 도장을 ${stamps.size}개 모았어요.` : '첫 도장을 받아 볼까요?';
+    $('#stamp-total').textContent = stamps.size ? `${who}지금까지 도장을 ${stamps.size}개 모았어요.` : `${who}첫 도장을 받아 볼까요?`;
     const now = new Date();
     $('#week').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map((name, i) => {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + i);
@@ -184,7 +203,8 @@
   };
   const rightOf = (q) => q.right ?? q.word[q.gap];
   const load = (key, ok) => { const v = store.get(key, []); return new Set(Array.isArray(v) ? v.filter(ok) : []); };
-  const kept = { 1: load('words', (w) => LIST.some((x) => x.word === w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)) };
+  const loadKept = () => ({ 1: load('words', (w) => LIST.some((x) => x.word === w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)) });
+  let kept = loadKept();
   const showKept = () => {
     const set = kept[grade];
     const [name, all] = grade === 2 ? ['내가 맞힌 말', LINES.length] : ['내가 모은 낱말', LIST.length];
@@ -384,15 +404,16 @@
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('#ready input')];
-  const done = store.get('ready', {}) || {};
-  const readyAt = store.get('readyAt', {}) || {};
+  let done = {};
+  let readyAt = {};
+  const loadReady = () => { done = store.get('ready', {}) || {}; readyAt = store.get('readyAt', {}) || {}; boxes.forEach((b) => { b.checked = done[b.name] === true; }); };
+  loadReady();
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade === String(grade));
     const n = mine.filter((b) => b.checked).length;
     $('#ready-msg').textContent = n === mine.length ? (grade === 2 ? '모두 해냈어요. 정말 멋져요!' : '모두 해냈어요. 학교 갈 준비 끝!') : n ? `${n}가지를 해냈어요.` : '';
   };
   boxes.forEach((b) => {
-    b.checked = done[b.name] === true;
     b.addEventListener('change', () => { done[b.name] = b.checked; readyAt[b.name] = Date.now(); store.set('ready', done); store.set('readyAt', readyAt); showDone(); changed(); });
   });
 
@@ -424,9 +445,135 @@
   document.querySelectorAll('input[name="grade"]').forEach((r) => r.addEventListener('change', () => {
     grade = Number(r.value);
     store.set('grade', grade);
+    store.set('gradeAt', Date.now());
+    changed();
     if (!newDay()) setGrade();
   }));
   setGrade();
+
+  // 저장된 기록을 화면에 다시 올립니다. keep이면 풀고 있던 문제를 그대로 둡니다
+  const loadKid = (keep) => {
+    const before = grade;
+    grade = store.get('grade', 1) === 2 ? 2 : 1;
+    daily = readDaily();
+    refill(stamps, list('stamps'));
+    refill(fullDays, list('habitDays'));
+    kept = loadKept();
+    day = '';
+    loadHabits();
+    loadReady();
+    if (!keep || grade !== before) {
+      [1, 2].forEach((g) => { at[g] = firstOf(g); });
+      setGrade();
+      return;
+    }
+    // 다른 기기에서 이미 푼 문제가 나와 있고 아직 누르지 않았다면 다음 문제로 바꿉니다
+    [1, 2].forEach((g) => {
+      if (!daily[g].words.includes(spot(g)) || (g === grade && $('#word-choices .btn:disabled'))) return;
+      at[g] = firstOf(g);
+      if (g === grade) drawWord();
+    });
+    showDaily();
+    showKept();
+    showDone();
+  };
+
+  /* 누가 공부하나요 */
+  const box = $('#who');
+  const photo = (pic) => { const i = new Image(); i.src = `images/${pic}.jpg`; i.alt = ''; i.width = 48; i.height = 48; return i; };
+  const drawKids = () => {
+    const many = kids.length > 1 || me().at > 0;
+    $('#who-open').replaceChildren(...(many ? [photo(me().pic)] : []), make('span', '', many ? nameOf(me()) : '아이 추가'));
+    $('#who-open').setAttribute('aria-label', many ? `지금 공부하는 아이 ${nameOf(me())}, 바꾸기` : '아이 추가');
+    $('#kids').replaceChildren(...kids.map((x) => {
+      const b = make('button', 'btn kid', '');
+      const n = store.get('stamps', [], x.id).length || 0;
+      b.append(photo(x.pic), make('strong', '', nameOf(x)), make('span', '', `${store.get('grade', 1, x.id) === 2 ? 2 : 1}학년, 도장 ${n}개`));
+      b.setAttribute('aria-pressed', String(x.id === kid));
+      b.addEventListener('click', () => { switchTo(x.id); box.close(); });
+      const li = make('li', '', '');
+      li.append(b);
+      return li;
+    }));
+    $('#kid-add').hidden = kids.length >= MAX_KIDS;
+    $('#kid-pic').textContent = `${nameOf(me())} 사진 바꾸기`;
+    $('#kid-drop').textContent = `${nameOf(me())} 기록 지우기`;
+    $('#kid-drop').hidden = kids.length < 2;
+    delete $('#kid-drop').dataset.sure;
+  };
+  const switchTo = (id) => {
+    if (canSpeak) speechSynthesis.cancel();
+    kid = id;
+    saveKids();
+    loadKid();
+    drawKids();
+  };
+  const freePic = (want) => (want && !kids.some((x) => x.pic === want) ? want : Object.keys(PICS).find((p) => !kids.some((x) => x.pic === p)) ?? want ?? 'apple');
+  const addKid = (pic) => { const x = { id: newId(), pic, at: Date.now() }; kids.push(x); saveKids(); return x.id; };
+  let editing = false;
+  const pickPic = (edit) => {
+    editing = edit;
+    $('#who-list').hidden = true;
+    $('#who-form').hidden = false;
+    $('#who-title').textContent = edit ? '어떤 사진으로 바꿀까요?' : '새 친구, 사진을 골라요';
+    $('#who-grade').hidden = edit;
+    $('#who-save').textContent = edit ? '바꾸기' : '시작하기';
+    const now = edit ? me().pic : freePic();
+    $('#pics').replaceChildren(...Object.entries(PICS).map(([pic, word]) => {
+      const l = make('label', 'pic', '');
+      const i = document.createElement('input');
+      Object.assign(i, { type: 'radio', name: 'pic', value: pic, checked: pic === now, disabled: pic !== now && kids.some((x) => x.pic === pic) });
+      l.append(i, photo(pic), make('span', '', word));
+      return l;
+    }));
+    $('#pics input:checked').focus();
+  };
+  const showWho = () => {
+    $('#who-list').hidden = false;
+    $('#who-form').hidden = true;
+    $('#who-title').textContent = '누가 공부하나요?';
+    $('#who-msg').textContent = '';
+    drawKids();
+    if (!box.open) box.showModal();
+  };
+  $('#who-open').addEventListener('click', showWho);
+  $('#who-close').addEventListener('click', () => box.close());
+  $('#who-back').addEventListener('click', showWho);
+  $('#kid-add').addEventListener('click', () => pickPic(false));
+  $('#kid-pic').addEventListener('click', () => pickPic(true));
+  $('#who-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pic = $('#pics input:checked').value;
+    if (editing) { Object.assign(me(), { pic, at: Date.now() }); saveKids(); showDaily(); changed(); showWho(); return; }
+    const id = addKid(pic);
+    store.set('grade', Number($('input[name="new-grade"]:checked').value), id);
+    store.set('gradeAt', Date.now(), id);
+    switchTo(id);
+    changed();
+    box.close();
+  });
+  const dropKid = (id) => {
+    kids = kids.filter((x) => x.id !== id);
+    store.drop(id);
+    if (!kids.length) kids = [{ id: newId(), pic: 'apple', at: 0 }];
+    if (id === kid) switchTo(kids[0].id); else { saveKids(); drawKids(); }
+  };
+  $('#kid-drop').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!b.dataset.sure) {
+      b.dataset.sure = '1';
+      b.textContent = '한 번 더 누르면 지워요';
+      $('#who-msg').textContent = `${nameOf(me())}의 도장과 기록이 ${link ? '연결한 모든 기기에서 ' : ''}사라지고 되돌릴 수 없어요.`;
+      return;
+    }
+    if (link) store.set('removed', [...store.get('removed', []), kid]);
+    dropKid(kid);
+    changed();
+    showWho();
+  });
+  drawKids();
+  // 아이가 둘 이상이면 하루에 한 번, 처음 열 때 누구인지 물어봅니다
+  if (kids.length > 1 && store.get('asked', '') !== today()) { store.set('asked', today()); showWho(); }
 
   /* 기기 연결: 연결한 기기끼리만 기록을 주고받습니다. 연결하지 않으면 아무것도 보내지 않습니다 */
   let link = store.get('link', null);
@@ -452,56 +599,119 @@
   };
   const call = async (action, body = {}) => {
     try {
-      const r = await fetch(`api/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link, ...body }), keepalive: action === 'sync' });
+      const text = JSON.stringify({ link, ...body });
+      const r = await fetch(`api/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text, keepalive: text.length < 20000 });
       return await r.json();
     } catch { return { error: 'net' }; }
   };
-  const records = () => ({
-    stamps: [...stamps],
-    habitDays: [...fullDays].filter((d) => d !== day),
-    words: [...kept[1]],
-    lines: [...kept[2]],
-    daily,
-    habits: { day, of: habits.length, marks: Object.fromEntries(habits.filter((b) => b.checked || habitAt[b.name]).map((b) => [b.name, [b.checked, habitAt[b.name] || 0]])) },
-    ready: Object.fromEntries(boxes.filter((b) => b.checked || readyAt[b.name]).map((b) => [b.name, [b.checked, readyAt[b.name] || 0]])),
-  });
-  // 다른 기기의 기록을 더합니다. 보내는 사이에 이 기기에서 누른 것은 그대로 둡니다
-  const receive = (d) => {
-    d.stamps.forEach((x) => stamps.add(x));
-    d.habitDays.forEach((x) => fullDays.add(x));
-    d.words.filter((w) => LIST.some((x) => x.word === w)).forEach((w) => kept[1].add(w));
-    d.lines.filter((w) => LINES.some((x) => x.right === w)).forEach((w) => kept[2].add(w));
-    if (d.daily.day === daily.day) {
-      [1, 2].forEach((g) => {
-        daily[g].words = [...new Set([...daily[g].words, ...d.daily[g].words.filter((n) => n < DAILY_WORDS)])];
-        daily[g].sums = Math.min(Math.max(daily[g].sums, d.daily[g].sums), DAILY_SUMS);
-        if (daily[g].words.length >= DAILY_WORDS && daily[g].sums >= DAILY_SUMS && !stamps.has(daily.day)) { stamps.add(daily.day); changed(); }
-      });
-    }
-    const mark = (list, at, from) => list.forEach((b) => {
-      const m = from[b.name];
-      if (m && m[1] >= (at[b.name] || 0)) { b.checked = m[0]; if (m[1]) at[b.name] = m[1]; }
-    });
-    if (d.habits.day === day) mark(habits, habitAt, d.habits.marks);
-    mark(boxes, readyAt, d.ready);
-    boxes.forEach((b) => { if (b.checked || b.name in done) done[b.name] = b.checked; });
-    store.set('daily', daily);
-    store.set('stamps', [...stamps]);
-    store.set('words', [...kept[1]]);
-    store.set('lines', [...kept[2]]);
-    store.set('ready', done);
-    store.set('readyAt', readyAt);
-    saveHabits();
-    // 다른 기기에서 이미 푼 문제가 나와 있고 아직 누르지 않았다면 다음 문제로 바꿉니다
-    [1, 2].forEach((g) => {
-      if (!daily[g].words.includes(spot(g)) || (g === grade && $('#word-choices .btn:disabled'))) return;
-      at[g] = firstOf(g);
-      if (g === grade) drawWord();
-    });
-    showDaily();
-    showKept();
-    showDone();
+  const recordOf = ({ id, pic, at: picAt }) => {
+    const get = (k, d) => store.get(k, d, id) ?? d;
+    const h = get('habits', {});
+    const on = Array.isArray(h.done) ? h.done : [];
+    const flags = (names, isOn, when) => Object.fromEntries([...new Set([...names, ...Object.keys(when)])].map((n) => [n, [isOn(n), when[n] || 0]]));
+    const ready = get('ready', {});
+    return {
+      pic: [pic, picAt],
+      grade: [get('grade', 1), get('gradeAt', 0)],
+      stamps: get('stamps', []),
+      habitDays: get('habitDays', []).filter((d) => d !== h.day),
+      words: get('words', []),
+      lines: get('lines', []),
+      daily: get('daily', {}),
+      habits: { day: h.day || '', of: habits.length, marks: flags(on, (n) => on.includes(n), h.at || {}) },
+      ready: flags(Object.keys(ready), (n) => ready[n] === true, get('readyAt', {})),
+    };
   };
+  const records = () => ({ kids: Object.fromEntries(kids.map((x) => [x.id, recordOf(x)])), removed: store.get('removed', []) });
+  const num = (d) => { const [y, m, n] = (d || '0-0-0').split('-').map(Number); return y * 10000 + m * 100 + n; };
+  // 받은 기록을 아이의 기록에 더합니다. 보내는 사이에 이 기기에서 누른 것은 그대로 둡니다
+  const blend = (x, d) => {
+    const mine = recordOf(x);
+    const put = (k, v) => store.set(k, v, x.id);
+    const both = (a, b) => [...new Set([...a, ...b])];
+    if (PICS[d.pic[0]] && d.pic[1] > x.at) { x.pic = d.pic[0]; x.at = d.pic[1]; }
+    if (d.grade[0] && d.grade[1] > mine.grade[1]) { put('grade', d.grade[0]); put('gradeAt', d.grade[1]); }
+    const got = new Set(both(mine.stamps, d.stamps));
+    let now = mine.daily;
+    const gap = num(d.daily.day) - num(now.day);
+    if (gap > 0) now = d.daily;
+    else if (!gap && now.day) {
+      now = { day: now.day };
+      [1, 2].forEach((g) => { now[g] = { words: both(mine.daily[g].words, d.daily[g].words), sums: Math.max(mine.daily[g].sums, d.daily[g].sums) }; });
+    }
+    if (now.day) {
+      put('daily', now);
+      if (!got.has(now.day) && [1, 2].some((g) => now[g].words.length >= DAILY_WORDS && now[g].sums >= DAILY_SUMS)) { got.add(now.day); changed(); }
+    }
+    put('stamps', [...got]);
+    put('words', both(mine.words, d.words));
+    put('lines', both(mine.lines, d.lines));
+    const newer = (a, b) => { const out = { ...a }; Object.entries(b).forEach(([k, m]) => { if (!out[k] || m[1] > out[k][1] || (m[1] === out[k][1] && m[0])) out[k] = m; }); return out; };
+    const split = (marks) => [Object.keys(marks).filter((k) => marks[k][0]), Object.fromEntries(Object.entries(marks).filter(([, m]) => m[1]).map(([k, m]) => [k, m[1]]))];
+    const later = num(d.habits.day) - num(mine.habits.day);
+    const marks = later > 0 ? d.habits.marks : later < 0 ? mine.habits.marks : newer(mine.habits.marks, d.habits.marks);
+    const habitDay = later > 0 ? d.habits.day : mine.habits.day;
+    const days = new Set(both(store.get('habitDays', [], x.id), d.habitDays));
+    if (habitDay) {
+      const [on, at] = split(marks);
+      put('habits', { day: habitDay, done: on, at });
+      if (on.length === habits.length) days.add(habitDay); else days.delete(habitDay);
+    }
+    put('habitDays', [...days]);
+    const ready = newer(mine.ready, d.ready);
+    put('ready', Object.fromEntries(Object.entries(ready).map(([k, m]) => [k, m[0]])));
+    put('readyAt', split(ready)[1]);
+  };
+  const receive = (d) => {
+    const gone = d.removed.filter((id) => kids.some((x) => x.id === id));
+    Object.entries(d.kids).forEach(([id, rec]) => {
+      if (store.get('removed', []).includes(id)) return;
+      let x = kids.find((k) => k.id === id);
+      if (!x) { x = { id, pic: PICS[rec.pic[0]] ? rec.pic[0] : 'apple', at: rec.pic[1] }; kids.push(x); }
+      blend(x, rec);
+    });
+    gone.forEach(dropKid);
+    saveKids();
+    loadKid(true);
+    drawKids();
+  };
+
+  /* 연결할 때 이 기기에 따로 있던 기록은 누구 것인지 물어본 뒤에 합칩니다 */
+  let pending = store.get('pending', []);
+  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || [r.habits.marks, r.ready].some((m) => Object.values(m).some((v) => v[0])) || [1, 2].some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
+  const showAsk = () => {
+    const [rec] = pending;
+    $('#link-ask').hidden = !rec;
+    if (!rec) return;
+    $('#ask-title').textContent = `이 기기에 있던 ‘${PICS[rec.pic[0]]}’ 기록은 누구 것인가요?`;
+    $('#ask-sub').textContent = `${rec.stamps.length + rec.words.length + rec.lines.length ? `도장 ${rec.stamps.length}개, 맞힌 말 ${rec.words.length + rec.lines.length}개가 있어요.` : '셈을 풀거나 할 일에 표시한 기록이 있어요.'} 고른 아이의 기록에 더해요.`;
+    const pick = (label, pic, run) => {
+      const b = make('button', 'btn kid', '');
+      if (pic) b.append(photo(pic));
+      b.append(make('strong', '', label));
+      b.addEventListener('click', () => { run(); pending = pending.slice(1); store.set('pending', pending); saveKids(); loadKid(); drawKids(); showAsk(); tell(pending.length ? '' : '기록을 모두 합쳤어요.'); sync(); });
+      const li = make('li', '', '');
+      li.append(b);
+      return li;
+    };
+    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
+  };
+  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); store.set('grade', rec.grade[0] || 1, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
+  const joined = (r) => {
+    const same = new Set(Object.keys(r.data.kids).filter((id) => id !== 'first'));
+    const mine = kids.filter((x) => !same.has(x.id));
+    pending = mine.map(recordOf).filter(used);
+    store.set('pending', pending);
+    mine.forEach((x) => store.drop(x.id));
+    kids = kids.filter((x) => same.has(x.id));
+    store.set('removed', []);
+    const wasMine = kids.some((x) => x.id === kid);
+    if (!wasMine && kids.length) kid = kids[0].id;
+    receiveInto(r.data);
+    if (!wasMine) switchTo(kids[0].id);
+    showAsk();
+  };
+  const receiveInto = (d) => { if (!kids.length) { const [id, rec] = Object.entries(d.kids)[0] ?? [newId(), null]; kids = [{ id, pic: PICS[rec?.pic[0]] ? rec.pic[0] : 'apple', at: rec?.pic[1] ?? 0 }]; kid = id; } receive(d); };
   const tell = (text) => { $('#link-msg').textContent = text; };
   const hideCode = () => { clearInterval(watching); watching = 0; $('#link-code').hidden = true; $('#link-more').hidden = !link; };
   const when = (t) => { const d = new Date(t); return key(d) === today() ? '오늘 썼어요' : `${d.getMonth() + 1}월 ${d.getDate()}일에 썼어요`; };
@@ -521,7 +731,7 @@
       return li;
     }));
   };
-  const forget = (text) => { link = null; devices = []; clearTimeout(waiting); waiting = 0; store.set('link', null); showLink(); tell(text); };
+  const forget = (text) => { link = null; devices = []; clearTimeout(waiting); waiting = 0; store.set('link', null); store.set('removed', []); const kept = !pending.length; pending.forEach(adopt); pending = []; store.set('pending', []); saveKids(); loadKid(kept); drawKids(); showAsk(); showLink(); tell(text); };
   // 실수로 누르지 않게 두 번 눌러야 끊깁니다
   const cut = async (b, d, me) => {
     if (!b.dataset.sure) {
@@ -551,7 +761,7 @@
     busy = false;
     if (link !== mine) return;
     if (r.error === 'unlinked') { forget(WHY.unlinked); return; }
-    if (r.error) return;
+    if (r.error || !r.data?.kids) return;
     const same = JSON.stringify(devices) === JSON.stringify(r.devices);
     devices = r.devices;
     receive(r.data);
@@ -559,7 +769,18 @@
     if (!same) showLink();
   };
   const changed = () => { if (link) { clearTimeout(waiting); waiting = setTimeout(sync, 1500); } };
-  const linked = (r) => { link = r.link; devices = r.devices; store.set('link', link); receive(r.data); showLink(); };
+  const linked = (r, take) => { link = r.link; devices = r.devices; store.set('link', link); take(r); showLink(); };
+  // 새로 연결을 시작하면 첫째 아이에게도 다른 집과 겹치지 않는 번호를 줍니다
+  const renumber = () => {
+    const x = kids.find((k) => k.id === 'first');
+    if (!x) return;
+    const id = newId();
+    MINE.forEach((k) => { const v = store.get(k, null, 'first'); if (v !== null) store.set(k, v, id); });
+    x.id = id;
+    if (kid === 'first') kid = id;
+    saveKids();
+    store.drop('first');
+  };
   const lock = async (b, work) => { b.disabled = true; tell('잠시만 기다려 주세요.'); try { await work(); } finally { b.disabled = false; } };
   const showCode = async () => {
     const r = await call('code');
@@ -577,9 +798,10 @@
   };
   $('#link-start').addEventListener('click', (e) => lock(e.currentTarget, async () => {
     if (!store.set('link', null)) { tell(WHY.store); return; }
+    renumber();
     const r = await call('start', { kind: kind(), data: records() });
-    if (r.error) { tell(WHY[r.error] ?? WHY.net); return; }
-    linked(r);
+    if (r.error || !r.data?.kids) { tell(WHY[r.error] ?? WHY.net); return; }
+    linked(r, () => receive(r.data));
     await showCode();
     $('#link-code').focus({ preventScroll: true });
   }));
@@ -591,13 +813,15 @@
     if (code.length !== 8) { tell('숫자 8개를 모두 넣어 주세요.'); $('#link-input').focus(); return; }
     lock($('#link-join button'), async () => {
       if (!store.set('link', null)) { tell(WHY.store); return; }
-      const r = await call('join', { code, kind: kind(), data: records() });
-      if (r.error) { tell(WHY[r.error] ?? WHY.net); return; }
+      const r = await call('join', { code, kind: kind(), data: { kids: {} } });
+      if (r.error || !r.data?.kids) { tell(WHY[r.error] ?? WHY.net); return; }
       $('#link-input').value = '';
-      linked(r);
-      tell('연결했어요! 이제 도장과 기록을 함께 모아요.');
+      linked(r, joined);
+      tell(pending.length ? '연결했어요! 이 기기에 있던 기록이 누구 것인지 골라 주세요.' : '연결했어요! 이제 도장과 기록을 함께 모아요.');
+      sync();
     });
   });
   showLink();
+  showAsk();
   sync();
 })();

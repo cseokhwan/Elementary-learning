@@ -10,7 +10,7 @@ const KEEP_MS = 400 * DAY_MS;
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/* 아이 한 명의 기록과, 그 기록을 함께 쓰는 기기 목록. 이름은 받지 않습니다 */
+/* 한 집 아이들의 기록과, 그 기록을 함께 쓰는 기기 목록. 이름은 받지 않습니다 */
 export class Book extends DurableObject {
   view(devices) { return devices.map(({ id, kind, joined, seen }) => ({ id, kind, joined, seen })); }
 
@@ -18,10 +18,10 @@ export class Book extends DurableObject {
 
   put(raw) {
     const old = this.ctx.storage.kv.get('data');
-    const next = clean(raw);
-    const data = old ? merge(old, next) : next;
+    const data = merge(clean(old), clean(raw));
     if (JSON.stringify(data) !== JSON.stringify(old)) this.ctx.storage.kv.put('data', data);
-    return data;
+    // 아이를 나누기 전 화면이 아직 열려 있으면 그 화면이 아는 모양으로 돌려줍니다
+    return raw && !raw.kids ? data.kids.first ?? Object.values(data.kids)[0] : data;
   }
 
   async add(create, id, tokenHash, kind, raw) {
@@ -103,7 +103,7 @@ const api = async (request, env, action) => {
   if (['start', 'join'].includes(action) && !(await env.JOIN_LIMIT.limit({ key: ip })).success) return { error: 'busy' };
 
   const text = await request.text();
-  if (text.length > 200_000) return { error: 'bad' };
+  if (text.length > 500_000) return { error: 'bad' };
   let body;
   try { body = JSON.parse(text); } catch { return { error: 'bad' }; }
   if (!body || typeof body !== 'object') return { error: 'bad' };

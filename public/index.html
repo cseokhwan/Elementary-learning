@@ -30,7 +30,8 @@
 <a class="skip" href="#main">놀이로 바로 가기</a>
 
 <header class="nav">
-  <a class="nav__mark" href="#main" aria-label="초등학생 학습도움 처음으로">초등학생 학습도움</a>
+  <a class="nav__mark" href="#main" aria-label="초등학생 학습도움 처음으로"><span>초등학생 </span>학습도움</a>
+  <button class="who-open js-only" id="who-open" type="button" aria-haspopup="dialog">아이 추가</button>
   <fieldset class="seg grade js-only"><legend class="visually-hidden">학년 고르기</legend>
     <input type="radio" name="grade" id="grade-1" value="1" checked><label for="grade-1">1학년</label>
     <input type="radio" name="grade" id="grade-2" value="2"><label for="grade-2">2학년</label>
@@ -39,6 +40,33 @@
     <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#sites">사이트</a>
   </nav>
 </header>
+
+<dialog class="who" id="who" aria-labelledby="who-title">
+  <div class="who__head">
+    <h2 id="who-title">누가 공부하나요?</h2>
+    <button class="btn" id="who-close" type="button">닫기</button>
+  </div>
+  <div id="who-list">
+    <ul class="kids" id="kids"></ul>
+    <button class="btn btn--primary" id="kid-add" type="button">아이 추가하기</button>
+    <div class="who__more">
+      <button class="btn" id="kid-pic" type="button">사진 바꾸기</button>
+      <button class="btn" id="kid-drop" type="button">기록 지우기</button>
+    </div>
+    <p id="who-msg" role="status"></p>
+  </div>
+  <form id="who-form" hidden>
+    <fieldset class="pics"><legend class="visually-hidden">나를 나타낼 사진</legend><div id="pics"></div></fieldset>
+    <fieldset class="seg" id="who-grade"><legend class="visually-hidden">학년</legend>
+      <input type="radio" name="new-grade" id="new-1" value="1" checked><label for="new-1">1학년</label>
+      <input type="radio" name="new-grade" id="new-2" value="2"><label for="new-2">2학년</label>
+    </fieldset>
+    <div class="who__more">
+      <button class="btn btn--primary" id="who-save" type="submit">시작하기</button>
+      <button class="btn" id="who-back" type="button">뒤로</button>
+    </div>
+  </form>
+</dialog>
 
 <main id="main">
   <section class="hero container" id="word">
@@ -194,8 +222,13 @@
         </div>
       </div>
     </div>
+    <div class="link__ask" id="link-ask" hidden>
+      <h3 id="ask-title"></h3>
+      <p id="ask-sub"></p>
+      <ul class="kids" id="ask-kids"></ul>
+    </div>
     <p class="link__msg" id="link-msg" role="status"></p>
-    <p class="link__note">한 아이의 기록을 함께 써요. 맞힌 낱말, 도장, 습관 표시, 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
+    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 사진과 학년, 맞힌 낱말, 도장, 할 일 표시, 그리고 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
   <section class="container sites" id="sites">

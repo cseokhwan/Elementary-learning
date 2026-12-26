@@ -13,12 +13,14 @@ const marks = (v, now) => Object.fromEntries(Object.entries(obj(v))
   .filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 40)
   .map(([k, m]) => [k, [m[0] === true, count(m[1], now + 6e5)]]));
 
-export const clean = (raw, now = Date.now()) => {
+const cleanRecord = (raw, now) => {
   const x = obj(raw);
   const daily = obj(x.daily);
   const habits = obj(x.habits);
   const part = (p) => ({ words: Array.isArray(obj(p).words) ? [...new Set(p.words.filter((n) => Number.isInteger(n) && n >= 0 && n < 50))] : [], sums: count(obj(p).sums, 50) });
   return {
+    pic: [typeof x.pic?.[0] === 'string' && NAME.test(x.pic[0]) ? x.pic[0] : '', count(x.pic?.[1], now + 6e5)],
+    grade: [count(x.grade?.[0], 2), count(x.grade?.[1], now + 6e5)],
     stamps: strings(x.stamps, DAY),
     habitDays: strings(x.habitDays, DAY),
     words: strings(x.words, WORD),
@@ -37,13 +39,15 @@ const newer = (a, b) => {
 };
 const full = (h) => h.of > 0 && Object.values(h.marks).filter((m) => m[0]).length >= h.of;
 
-// a, b는 clean()을 거친 값입니다
-export const merge = (a, b) => {
+const last = (a, b) => (b[0] && (!a[0] || b[1] > a[1]) ? b : a);
+const mergeRecord = (a, b) => {
   const day = num(a.daily.day) - num(b.daily.day);
   const part = (g) => ({ words: both(a.daily[g].words, b.daily[g].words), sums: Math.max(a.daily[g].sums, b.daily[g].sums) });
   const habit = num(a.habits.day) - num(b.habits.day);
   const past = habit > 0 ? b.habits : habit < 0 ? a.habits : null;
   return {
+    pic: last(a.pic, b.pic),
+    grade: last(a.grade, b.grade),
     stamps: both(a.stamps, b.stamps),
     // 지난 날의 습관을 모두 해냈다면 그 날짜를 남깁니다
     habitDays: both(both(a.habitDays, b.habitDays), past && past.day && full(past) ? [past.day] : []),
@@ -53,4 +57,25 @@ export const merge = (a, b) => {
     habits: habit > 0 ? a.habits : habit < 0 ? b.habits : { day: a.habits.day, of: Math.max(a.habits.of, b.habits.of), marks: newer(a.habits.marks, b.habits.marks) },
     ready: newer(a.ready, b.ready),
   };
+};
+
+/* 한 집의 기록: 아이마다 하나씩, 그리고 지운 아이의 번호 */
+const KID = /^(first|[0-9a-f]{8})$/;
+const MAX_KIDS = 12;
+// 아이를 나누기 전에 저장한 기록은 첫째 아이('first')의 것으로 봅니다
+const family = (raw) => { const x = obj(raw); return x.kids ? x : Object.keys(x).length ? { kids: { first: x } } : {}; };
+
+export const clean = (raw, now = Date.now()) => {
+  const x = family(raw);
+  return {
+    kids: Object.fromEntries(Object.entries(obj(x.kids)).filter(([id]) => KID.test(id)).slice(0, MAX_KIDS).map(([id, rec]) => [id, cleanRecord(rec, now)])),
+    removed: strings(x.removed, KID).slice(-200),
+  };
+};
+
+// a, b는 clean()을 거친 값입니다
+export const merge = (a, b) => {
+  const removed = both(a.removed, b.removed).slice(-200);
+  const ids = both(Object.keys(a.kids), Object.keys(b.kids)).filter((id) => !removed.includes(id)).slice(0, MAX_KIDS);
+  return { kids: Object.fromEntries(ids.map((id) => [id, a.kids[id] && b.kids[id] ? mergeRecord(a.kids[id], b.kids[id]) : a.kids[id] ?? b.kids[id]])), removed };
 };
