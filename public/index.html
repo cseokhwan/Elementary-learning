@@ -36,7 +36,7 @@
     <input type="radio" name="grade" id="grade-2" value="2"><label for="grade-2">2학년</label>
   </fieldset>
   <nav aria-label="놀이 고르기">
-    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#habit">습관</a><a class="nav__wide" href="#sites">학습 사이트</a>
+    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#sites">사이트</a>
   </nav>
 </header>
 
@@ -44,7 +44,7 @@
   <section class="hero container" id="word">
     <div class="hero__text">
       <h1 data-two="바르게 쓴 말을 찾아요">사진 보고 글자를 찾아요</h1>
-      <p class="lead" data-two="2학년 맞춤법 놀이예요. 빈칸에 들어갈 말을 눌러요.">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
+      <p class="lead" id="word-lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
       <button class="btn btn--primary js-only" type="button" id="word-say">문제 듣기</button>
     </div>
     <div class="card quiz" aria-label="낱말 놀이" role="group">
@@ -57,6 +57,7 @@
         <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
         <p class="say" id="word-msg" role="status">어떤 글자가 들어갈까요?</p>
         <button class="btn js-only" type="button" id="word-next" data-two="다음 문장">다음 낱말</button>
+        <a class="btn btn--primary" id="word-go" href="#math" hidden>셈 풀러 가기</a>
       </div>
       <p class="strip"><span class="strip__label">내가 모은 낱말</span> <span id="word-kept">맞히면 여기에 붙어요.</span></p>
     </div>
@@ -87,11 +88,31 @@
         <input type="radio" name="op" id="op-mul" value="×" data-grade="2" hidden><label for="op-mul" data-grade="2" hidden>곱하기</label>
       </fieldset>
     </div>
+    <p class="lead math__lead" id="math-lead"></p>
     <p class="sum" id="sum" aria-label="3 더하기 2는?"><span class="tile">3</span><span class="sum__op">+</span><span class="tile">2</span><span class="sum__op">=</span><span class="tile tile--gap">?</span></p>
     <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
     <div class="math__foot">
       <p class="say" id="math-msg" role="status">답을 눌러요. 손가락으로 세어도 좋아요.</p>
       <button class="btn js-only" type="button" id="math-next">다음 문제</button>
+      <a class="btn btn--primary" id="math-go" href="#stamp" hidden>도장 보러 가기</a>
+    </div>
+  </section>
+
+  <section class="band band--pale js-only" id="stamp">
+    <div class="container stamp">
+      <div class="stamp__today">
+        <p class="seal" id="seal" hidden>참<br>잘했어요</p>
+        <span class="seal-gap" id="seal-gap" aria-hidden="true"></span>
+        <div>
+          <h2>오늘의 도장</h2>
+          <p class="lead" id="stamp-msg" role="status"></p>
+          <a class="btn btn--primary" id="stamp-go" href="#word">낱말 풀러 가기</a>
+        </div>
+      </div>
+      <div class="stamp__week">
+        <ul class="week" id="week" aria-label="이번 주 도장"></ul>
+        <p id="stamp-total"></p>
+      </div>
     </div>
   </section>
 
