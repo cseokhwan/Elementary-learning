@@ -592,23 +592,20 @@
   let half = new Date().getHours() < 12 ? 'am' : 'pm';
   const fullDays = list('habitDays');
 
-  /* 로봇: 할 일을 해낸 만큼 여덟 부품이 차례로 끼워지고, 날마다 색과 모양이 달라집니다 */
+  /* 로봇: 할 일을 해낸 만큼 여덟 부품이 차례로 끼워지고, 날마다 여섯 로봇이 돌아가며 나옵니다 */
+  const BITS = 8;
   const numOf = (d) => { const [y, m, n] = d.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, n) / 864e5); };
-  const robot = (d, parts = 8) => {
-    const n = numOf(d);
-    const head = ['<rect x="48" y="26" width="64" height="46" rx="10"/>', '<path d="M48 72V54a32 28 0 0 1 64 0v18z"/>', '<path d="M56 26h48l12 46H44z"/>'][n % 3];
-    const face = ['<circle cx="67" cy="49" r="6"/><circle cx="93" cy="49" r="6"/><path d="M70 62h20"/>', '<circle cx="67" cy="50" r="6"/><circle cx="93" cy="50" r="6"/><path d="M69 60q11 8 22 0"/>', '<rect x="59" y="43" width="42" height="13" rx="6.5"/><path d="M71 64h18"/>'][n % 3];
-    const horn = ['<path d="M80 26V12"/><circle cx="80" cy="9" r="6"/>', '<path d="M64 29L56 14M96 29l8-15"/><circle cx="55" cy="11" r="5"/><circle cx="105" cy="11" r="5"/>', '<path d="M66 26V14h28v12z"/>'][(n >> 1) % 3];
-    const chest = ['<path d="M80 122l-14-14a8.5 8.5 0 0 1 14-9 8.5 8.5 0 0 1 14 9z"/>', '<path d="M80 92l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>', '<circle cx="80" cy="107" r="14"/><path d="M80 107l8-7"/>'][(n >> 2) % 3];
-    const bits = [
-      '<path d="M56 136h18v32H50v-8a8 8 0 0 1 6-8z"/>',
-      '<path d="M86 136h18v16a8 8 0 0 1 6 8v8H86z"/>',
-      '<rect x="44" y="78" width="72" height="58" rx="10"/>',
-      '<g class="arm arm--l"><rect x="22" y="82" width="18" height="40" rx="9"/><circle cx="31" cy="128" r="8"/></g>',
-      '<g class="arm arm--r"><rect x="120" y="82" width="18" height="40" rx="9"/><circle cx="129" cy="128" r="8"/></g>',
-      head, `<g class="chest">${chest}</g>`, `<g class="face">${face}</g>${horn}`,
-    ];
-    return `<svg class="bot bot--${n % 6}${parts >= 8 ? ' is-full' : ''}" viewBox="0 0 160 176" aria-hidden="true">${bits.map((b, i) => `<g class="${i < parts ? 'on' : 'off'}">${b}</g>`).join('')}</svg>`;
+  const BOTS = ['번개', '새싹', '불꽃', '햇살', '반짝', '파도'];
+  const botOf = (d) => numOf(d) % BOTS.length;
+  const robotPic = (file, cls) => { const e = new Image(); e.src = `images/r/${file}.webp`; e.alt = ''; e.className = cls; e.decoding = 'async'; return e; };
+  // 아직 끼우지 않은 부품은 흐린 그림자로 비칩니다
+  const robot = (d, parts = BITS) => {
+    const n = botOf(d);
+    const e = make('span', parts === BITS ? 'bot is-full' : 'bot', '');
+    e.dataset.parts = parts;
+    if (parts < BITS) e.append(robotPic(`${n}-g`, 'bot__ghost'));
+    if (parts) e.append(robotPic(`${n}-${parts}`, 'bot__on'));
+    return e;
   };
 
   /* 보상: 할 일 하나에 별 1개, 보너스 미션 2개, 공부 도장 3개. 별 5개마다 스티커 1장 */
@@ -678,7 +675,7 @@
     const { title, art, text, go, speech } = queue.shift();
     $('#cheer-title').textContent = title;
     $('#cheer-art').replaceChildren();
-    if (typeof art === 'string') $('#cheer-art').innerHTML = art; else if (art) $('#cheer-art').append(art);
+    if (art) $('#cheer-art').append(art);
     $('#cheer-text2').textContent = text;
     $('#cheer-go').hidden = !go;
     $('#cheer-ok').textContent = go ? '나중에' : '좋아요';
@@ -743,8 +740,7 @@
     const days = [...fullDays].sort((a, b) => numOf(b) - numOf(a)).slice(0, 12);
     $('#garage').replaceChildren(...(days.length ? days.map((d) => {
       const li = make('li', '', '');
-      li.innerHTML = robot(d);
-      li.append(make('span', '', `${d.split('-')[1]}월 ${d.split('-')[2]}일`));
+      li.append(robot(d), make('strong', '', BOTS[botOf(d)]), make('span', '', `${d.split('-')[1]}월 ${d.split('-')[2]}일`));
       return li;
     }) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 로봇이 들어와요.')]));
   };
@@ -788,12 +784,13 @@
     const total = habits.length;
     const did = done1();
     const parts = did === total ? 8 : Math.min(7, Math.ceil((did * 8) / total));
-    $('#robot').innerHTML = robot(day, parts);
-    $('#robot').setAttribute('aria-label', did === total ? '완성한 오늘의 로봇' : `로봇 부품 8개 가운데 ${parts}개를 끼웠어요`);
+    const look = `${botOf(day)}-${parts}`;
+    if ($('#robot').dataset.look !== look) { $('#robot').dataset.look = look; $('#robot').replaceChildren(robot(day, parts)); }
+    $('#robot').setAttribute('aria-label', did === total ? `완성한 로봇 ${BOTS[botOf(day)]}` : `로봇 부품 8개 가운데 ${parts}개를 끼웠어요`);
     if (act && did === total && store.get('robotDay', '') !== day) {
       store.set('robotDay', day);
       const own = store.get('cheer', '');
-      celebrate({ title: '로봇 완성!', art: robot(day), text: own || PRAISE[numOf(day) % PRAISE.length] });
+      celebrate({ title: `로봇 ‘${BOTS[botOf(day)]}’ 완성!`, art: robot(day), text: own || PRAISE[numOf(day) % PRAISE.length] });
     }
     if (act && seen !== null) {
       const gift = readGift();
@@ -1457,7 +1454,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
