@@ -128,30 +128,45 @@
       <div class="stamp__week">
         <ul class="week" id="week" aria-label="이번 주 도장"></ul>
         <p id="stamp-total"></p>
+        <div class="stamp__book">
+          <p class="stars" id="stamp-stars"></p>
+          <a class="btn" href="#book" id="book-open">스티커북 열기</a>
+        </div>
         <p class="stamp__link"><a href="#link">다른 기기에서도 도장 모으기</a></p>
       </div>
     </div>
   </section>
 
   <section class="container habit" id="habit">
-    <div class="habit__head">
-      <div>
-        <h2>오늘의 생활 습관</h2>
-        <p class="lead">해낸 일에 표시해요. 내일이면 새로 시작해요.</p>
+    <div class="robot">
+      <div class="robot__art" id="robot" role="img" aria-label="오늘의 로봇"></div>
+      <div class="robot__text">
+        <h2>오늘의 로봇 만들기</h2>
+        <p class="lead" id="habit-msg" role="status">할 일을 하나 해낼 때마다 로봇이 조립돼요.</p>
+        <p class="stars js-only"><a href="#book" id="habit-stars"></a></p>
       </div>
-      <p class="habit__done" id="habit-msg" role="status"></p>
     </div>
-    <p class="turn"><a href="#ready">학교 갈 준비도 해 보기</a></p>
-    <ul class="todo todo--two">
-      <li><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
-      <li><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
-      <li><label><input type="checkbox" name="teeth"><span>이를 깨끗이 닦아요</span><small>아침과 자기 전에</small></label></li>
-      <li><label><input type="checkbox" name="hands"><span>집에 오면 손을 씻어요</span><small>비누로 30초 동안</small></label></li>
-      <li><label><input type="checkbox" name="move"><span>몸을 움직여 놀아요</span><small>줄넘기나 달리기</small></label></li>
-      <li><label><input type="checkbox" name="tidy"><span>쓴 물건을 제자리에 둬요</span><small>장난감과 책 정리하기</small></label></li>
-      <li><label><input type="checkbox" name="screen"><span>휴대폰은 약속한 만큼만 봐요</span><small>시간이 되면 스스로 끄기</small></label></li>
-      <li><label><input type="checkbox" name="sleep"><span>정한 시간에 잠자리에 들어요</span><small>내일을 위해 푹 자기</small></label></li>
-    </ul>
+    <div class="habit__list">
+      <div class="when js-only" role="group" aria-label="언제 할 일인가요">
+        <button type="button" id="when-am" data-when="am">아침</button>
+        <button type="button" id="when-pm" data-when="pm">저녁</button>
+      </div>
+      <ul class="todo" id="habit-list">
+        <li data-when="am"><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
+        <li data-when="am"><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
+        <li data-when="am"><label><input type="checkbox" name="teeth"><span>이를 깨끗이 닦아요</span><small>아침과 자기 전에</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="hands"><span>집에 오면 손을 씻어요</span><small>비누로 30초 동안</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="move"><span>몸을 움직여 놀아요</span><small>줄넘기나 달리기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="tidy"><span>쓴 물건을 제자리에 둬요</span><small>장난감과 책 정리하기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="screen"><span>휴대폰은 약속한 만큼만 봐요</span><small>시간이 되면 스스로 끄기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="sleep"><span>정한 시간에 잠자리에 들어요</span><small>내일을 위해 푹 자기</small></label></li>
+      </ul>
+      <div class="bonus js-only">
+        <h3>보너스 미션</h3>
+        <ul class="todo" id="bonus-list"></ul>
+      </div>
+      <p class="turn turn--two"><a href="#ready">학교 갈 준비</a><a class="js-only" href="#parent">어른 설정</a></p>
+    </div>
   </section>
 
   <section class="band band--pale" id="ready">
@@ -177,6 +192,69 @@
         <li><label><input type="checkbox" name="two-friend"><span>친구 말을 끝까지 들어요</span><small>다 듣고 내 생각 말하기</small></label></li>
       </ul>
     </div>
+  </section>
+
+  <section class="container book js-only" id="book">
+    <div class="book__head">
+      <h2 id="book-title">스티커북</h2>
+      <p class="lead" id="book-msg" role="status"></p>
+      <div class="book__turn" id="book-turn">
+        <button class="btn" type="button" id="book-prev">앞 권</button>
+        <button class="btn" type="button" id="book-next">뒤 권</button>
+      </div>
+      <div class="tray" id="tray">
+        <h3>받은 스티커를 눌러서 붙여요</h3>
+        <ul id="tray-list"></ul>
+      </div>
+      <p class="gift" id="gift-msg"></p>
+      <p class="turn turn--two"><a href="#stamp">도장</a><a href="#habit">습관</a></p>
+    </div>
+    <ol class="page" id="page"></ol>
+    <div class="garage">
+      <h3 id="garage-title">완성한 로봇</h3>
+      <ul id="garage"></ul>
+    </div>
+  </section>
+
+  <section class="container parent js-only" id="parent">
+    <h2>어른 설정</h2>
+    <form id="gate">
+      <p class="lead">어른만 들어와요. 답을 적어 주세요.</p>
+      <label class="gate__sum" for="gate-in" id="gate-q"></label>
+      <div class="field-row"><input class="field" id="gate-in" inputmode="numeric" autocomplete="off" maxlength="4"><button class="btn btn--primary" type="submit">들어가기</button></div>
+      <p role="status" id="gate-msg"></p>
+    </form>
+    <div class="parent__in" id="parent-in" hidden>
+      <p class="lead" id="parent-who"></p>
+      <div class="parent__two">
+        <div>
+          <h3>약속한 선물</h3>
+          <label class="check"><input type="checkbox" id="gift-on"><span>스티커를 모으면 선물을 줘요</span></label>
+          <div id="gift-more">
+            <label class="lab" for="gift-every">스티커 몇 개마다</label>
+            <select class="field" id="gift-every"><option>5</option><option>10</option><option>15</option><option>20</option></select>
+            <label class="lab" for="gift-text">어떤 선물인가요</label>
+            <input class="field" id="gift-text" maxlength="30" autocomplete="off" placeholder="예: 둘이서 도서관 나들이">
+          </div>
+          <h3>응원 말</h3>
+          <label class="lab" for="cheer-text">로봇을 완성하면 들려줘요</label>
+          <input class="field" id="cheer-text" maxlength="40" autocomplete="off" placeholder="예: 스스로 해내다니 정말 자랑스러워!">
+          <h3>소리</h3>
+          <label class="check"><input type="checkbox" id="sound-on"><span>축하 소리와 말소리를 들려줘요</span></label>
+        </div>
+        <div>
+          <h3>할 일 고르기</h3>
+          <ul class="plan" id="plan"></ul>
+          <form id="plan-add">
+            <label class="lab" for="plan-text">우리 집 할 일 더하기</label>
+            <div class="field-row"><input class="field" id="plan-text" maxlength="20" autocomplete="off" placeholder="예: 강아지 밥을 줘요"><select class="field" id="plan-when" aria-label="언제"><option value="am">아침</option><option value="pm">저녁</option></select><button class="btn" type="submit">더하기</button></div>
+          </form>
+          <p role="status" id="plan-msg"></p>
+        </div>
+      </div>
+      <p class="link__note">여기에 적은 글과 설정은 이 기기에만 저장하고 다른 기기로 보내지 않아요.</p>
+    </div>
+    <p class="turn"><a href="#habit">습관으로 돌아가기</a></p>
   </section>
 
   <section class="container link js-only" id="link">
@@ -219,7 +297,7 @@
       <ul class="kids" id="ask-kids"></ul>
     </div>
     <p class="link__msg" id="link-msg" role="status"></p>
-    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 사진과 학년, 맞힌 낱말, 도장, 할 일 표시, 그리고 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
+    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 사진과 학년, 맞힌 낱말, 도장, 별과 스티커, 할 일 표시, 그리고 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
   <section class="container install" id="install">
@@ -286,11 +364,19 @@
   </section>
 </main>
 
+<dialog class="cheer" id="cheer" aria-labelledby="cheer-title">
+  <div class="cheer__paper" id="cheer-paper" aria-hidden="true"></div>
+  <h2 id="cheer-title"></h2>
+  <div class="cheer__art" id="cheer-art"></div>
+  <p id="cheer-text2"></p>
+  <div class="cheer__do"><a class="btn btn--primary" id="cheer-go" href="#book">스티커 붙이러 가기</a><button class="btn" type="button" id="cheer-ok">좋아요</button></div>
+</dialog>
+
 <footer class="band band--ink">
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
     <a class="btn" href="#word">낱말 놀이 또 하기</a>
-    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 낱말 그림: Fluent Emoji, Microsoft (MIT). 글꼴: 고운바탕, 고운돋움 (OFL 1.1).</p>
+    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 낱말 그림과 스티커: Fluent Emoji, Microsoft (MIT). 글꼴: 고운바탕, 고운돋움 (OFL 1.1).</p>
   </div>
 </footer>
 <script src="js/app.js"></script>

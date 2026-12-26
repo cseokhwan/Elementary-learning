@@ -234,7 +234,7 @@
   if (!canSpeak) $('#word-say').hidden = true;
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made'];
+  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -292,6 +292,7 @@
     changed();
     if (allDone() && !stamps.has(daily.day)) { stamps.add(daily.day); store.set('stamps', [...stamps]); }
     showDaily();
+    showRewards(true);
   };
   const showDaily = () => {
     const { words, sums } = daily[grade];
@@ -311,7 +312,7 @@
     const who = kids.length > 1 ? `${josa(nameOf(me()), '은', '는')} ` : '';
     $('#seal').hidden = !got;
     $('#seal-gap').hidden = got;
-    $('#stamp-msg').textContent = got ? '오늘 공부 끝! 도장을 받았어요.' : `${thing} ${words.length}/${DAILY_WORDS}, 셈 ${sums}/${DAILY_SUMS}. 다 풀면 도장을 찍어 줘요.`;
+    $('#stamp-msg').textContent = got ? '오늘 공부 끝! 도장과 별 3개를 받았어요.' : `${thing} ${words.length}/${DAILY_WORDS}, 셈 ${sums}/${DAILY_SUMS}. 다 풀면 도장과 별 3개를 받아요.`;
     $('#stamp-total').textContent = stamps.size ? `${who}지금까지 도장을 ${stamps.size}개 모았어요.` : `${who}첫 도장을 받아 볼까요?`;
     const now = new Date();
     $('#week').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map((name, i) => {
@@ -563,37 +564,414 @@
   $('#op-add').checked = true;
 
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
-  const habits = [...document.querySelectorAll('#habit input')];
+  // 어른이 뺀 할 일(hide)과 더한 할 일(own)
+  const readPlan = (id = kid) => {
+    const p = store.get('plan', {}, id) || {};
+    return {
+      hide: Array.isArray(p.hide) ? p.hide : [],
+      own: Array.isArray(p.own) ? p.own.filter((x) => /^own-[a-z]+$/.test(x?.id) && typeof x.text === 'string') : [],
+    };
+  };
+  const builtIn = [...document.querySelectorAll('#habit-list li')];
+  const BUILT = builtIn.map((li) => li.querySelector('input').name);
+  const planned = (id) => { const p = readPlan(id); return [...BUILT.filter((n) => !p.hide.includes(n)), ...p.own.map((x) => x.id)]; };
+  const isFull = (on, id) => planned(id).every((n) => on.includes(n));
+  const BONUS = [
+    [['outside', '밖에서 신나게 놀아요'], ['newplace', '안 가 본 곳에 가 봐요']],
+    [['help', '집안일을 하나 도와요']],
+    [['book', '책 한 권을 끝까지 읽어요']],
+    [['thanks', '고맙다고 세 번 말해요']],
+    [['draw', '오늘 일을 그림으로 그려요']],
+    [['pack', '다음 주 준비물을 챙겨요']],
+    [['outside', '밖에서 신나게 놀아요'], ['cook', '가족과 요리를 해 봐요']],
+  ];
   let day = '';
   let habitAt = {};
+  let habits = [];
+  let bonus = { day: '', done: [], at: {} };
+  let half = new Date().getHours() < 12 ? 'am' : 'pm';
   const fullDays = list('habitDays');
-  const showHabits = () => {
-    const n = habits.filter((b) => b.checked).length;
+
+  /* 로봇: 할 일을 해낸 만큼 여덟 부품이 차례로 끼워지고, 날마다 색과 모양이 달라집니다 */
+  const numOf = (d) => { const [y, m, n] = d.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, n) / 864e5); };
+  const robot = (d, parts = 8) => {
+    const n = numOf(d);
+    const head = ['<rect x="48" y="26" width="64" height="46" rx="10"/>', '<path d="M48 72V54a32 28 0 0 1 64 0v18z"/>', '<path d="M56 26h48l12 46H44z"/>'][n % 3];
+    const face = ['<circle cx="67" cy="49" r="6"/><circle cx="93" cy="49" r="6"/><path d="M70 62h20"/>', '<circle cx="67" cy="50" r="6"/><circle cx="93" cy="50" r="6"/><path d="M69 60q11 8 22 0"/>', '<rect x="59" y="43" width="42" height="13" rx="6.5"/><path d="M71 64h18"/>'][n % 3];
+    const horn = ['<path d="M80 26V12"/><circle cx="80" cy="9" r="6"/>', '<path d="M64 29L56 14M96 29l8-15"/><circle cx="55" cy="11" r="5"/><circle cx="105" cy="11" r="5"/>', '<path d="M66 26V14h28v12z"/>'][(n >> 1) % 3];
+    const chest = ['<path d="M80 122l-14-14a8.5 8.5 0 0 1 14-9 8.5 8.5 0 0 1 14 9z"/>', '<path d="M80 92l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>', '<circle cx="80" cy="107" r="14"/><path d="M80 107l8-7"/>'][(n >> 2) % 3];
+    const bits = [
+      '<path d="M56 136h18v32H50v-8a8 8 0 0 1 6-8z"/>',
+      '<path d="M86 136h18v16a8 8 0 0 1 6 8v8H86z"/>',
+      '<rect x="44" y="78" width="72" height="58" rx="10"/>',
+      '<g class="arm arm--l"><rect x="22" y="82" width="18" height="40" rx="9"/><circle cx="31" cy="128" r="8"/></g>',
+      '<g class="arm arm--r"><rect x="120" y="82" width="18" height="40" rx="9"/><circle cx="129" cy="128" r="8"/></g>',
+      head, `<g class="chest">${chest}</g>`, `<g class="face">${face}</g>${horn}`,
+    ];
+    return `<svg class="bot bot--${n % 6}${parts >= 8 ? ' is-full' : ''}" viewBox="0 0 160 176" aria-hidden="true">${bits.map((b, i) => `<g class="${i < parts ? 'on' : 'off'}">${b}</g>`).join('')}</svg>`;
+  };
+
+  /* 보상: 할 일 하나에 별 1개, 보너스 미션 2개, 공부 도장 3개. 별 5개마다 스티커 1장 */
+  const PER = 5;
+  const PAGE = 20;
+  const STAMP_STARS = 3;
+  const BOOKS = [
+    ['탈것', 'ride', '자전거 / 킥보드 / 자동차 / 버스 / 택시 / 소방차 / 구급차 / 경찰차 / 트랙터 / 트럭 / 기차 / 고속열차 / 오토바이 / 돛단배 / 큰 배 / 헬리콥터 / 비행기 / 풍선 / 로켓 / 비행접시'],
+    ['동물', 'animal', '강아지 / 고양이 / 토끼 / 곰 / 병아리 / 코끼리 / 사자 / 판다 / 개구리 / 펭귄 / 기린 / 돼지 / 원숭이 / 여우 / 소 / 호랑이 / 코알라 / 햄스터 / 고슴도치 / 유니콘'],
+    ['바다와 공룡', 'sea', '물고기 / 열대어 / 복어 / 게 / 새우 / 문어 / 오징어 / 거북이 / 소라 / 고래 / 돌고래 / 물범 / 상어 / 악어 / 바닷가재 / 수달 / 용 / 매머드 / 목긴공룡 / 티라노사우루스'],
+    ['하늘과 자연', 'nature', '해 / 달 / 별 / 무지개 / 구름 / 눈사람 / 눈송이 / 번개 / 불꽃 / 파도 / 벚꽃 / 해바라기 / 튤립 / 네잎클로버 / 선인장 / 버섯 / 나무 / 화산 / 지구 / 토성'],
+    ['맛있는 간식', 'snack', '딸기 / 수박 / 바나나 / 포도 / 체리 / 복숭아 / 파인애플 / 키위 / 아이스크림 / 도넛 / 쿠키 / 컵케이크 / 조각케이크 / 초콜릿 / 사탕 / 막대사탕 / 팝콘 / 피자 / 햄버거 / 생일케이크'],
+  ].map(([name, file, words]) => ({ name, file, words: words.split(' / ') }));
+  const sticker = (i) => { const b = BOOKS[Math.floor(i / PAGE) % BOOKS.length]; return { src: `images/s/${b.file}-${i % PAGE}.webp`, name: b.words[i % PAGE] }; };
+  const stickerPic = (i) => { const s = sticker(i); const e = new Image(); e.src = s.src; e.alt = s.name; e.width = 88; e.height = 88; return e; };
+  const done1 = () => habits.filter((b) => b.checked).length;
+  const starsToday = () => done1() + bonus.done.length * 2 + (stamps.has(day) ? STAMP_STARS : 0);
+  const starsAll = () => {
+    const past = store.get('earned', {}) || {};
+    let n = starsToday();
+    // 별이 생기기 전에 모은 도장과 다 해낸 날도 별로 쳐 줍니다
+    new Set([...Object.keys(past), ...stamps, ...fullDays]).forEach((d) => { if (d !== day) n += Math.max(past[d] || 0, (stamps.has(d) ? STAMP_STARS : 0) + (fullDays.has(d) ? BUILT.length : 0)); });
+    return n;
+  };
+  const stickers = () => Math.floor(starsAll() / PER);
+  const stuck = () => list('stuck');
+  const waitingStickers = () => { const on = stuck(); return [...Array(stickers()).keys()].filter((i) => !on.has(i)); };
+  const readGift = () => { const g = store.get('gift', {}) || {}; return { on: g.on === true, every: [5, 10, 15, 20].includes(g.every) ? g.every : 10, text: typeof g.text === 'string' ? g.text : '' }; };
+
+  /* 축하 화면은 한 번에 하나씩 차례로 나옵니다 */
+  const cheer = $('#cheer');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const soundOn = () => store.get('mute', false) !== true;
+  let audio = null;
+  const chime = (notes, gap = 0.1) => {
+    if (!soundOn()) return;
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== 'running') audio.resume();
+      notes.forEach((f, i) => {
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        const t = audio.currentTime + i * gap;
+        o.type = 'triangle';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + gap * 2);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + gap * 2 + 0.05);
+      });
+    } catch { /* 소리를 못 내는 기기에서는 조용히 넘어갑니다 */ }
+  };
+  const confetti = () => {
+    $('#cheer-paper').replaceChildren(...(calm.matches ? [] : Array.from({ length: 28 }, (_, i) => {
+      const e = make('i', `bit bit--${i % 4}`, '');
+      e.style.setProperty('--x', `${Math.random() * 100}%`);
+      e.style.setProperty('--turn', `${Math.random() * 720 - 360}deg`);
+      e.style.setProperty('--wait', `${Math.random() * 500}ms`);
+      return e;
+    })));
+  };
+  let queue = [];
+  const nextCheer = () => {
+    if (cheer.open || !queue.length) return;
+    const { title, art, text, go, speech } = queue.shift();
+    $('#cheer-title').textContent = title;
+    $('#cheer-art').replaceChildren();
+    if (typeof art === 'string') $('#cheer-art').innerHTML = art; else if (art) $('#cheer-art').append(art);
+    $('#cheer-text2').textContent = text;
+    $('#cheer-go').hidden = !go;
+    $('#cheer-ok').textContent = go ? '나중에' : '좋아요';
+    $('#cheer-ok').classList.toggle('btn--primary', !go);
+    confetti();
+    cheer.showModal();
+    chime([523, 659, 784, 1047, 784, 1047]);
+    if (soundOn()) say(speech ?? `${title} ${text}`);
+  };
+  const celebrate = (x) => { queue.push(x); if (queue.length === 1 && !cheer.open) setTimeout(nextCheer, 600); };
+  cheer.addEventListener('close', () => { if (canSpeak) speechSynthesis.cancel(); setTimeout(nextCheer, 200); });
+  $('#cheer-ok').addEventListener('click', () => cheer.close());
+  $('#cheer-go').addEventListener('click', () => cheer.close());
+  const PRAISE = ['스스로 해낸 네가 정말 자랑스러워!', '하기 싫은 일도 끝까지 해냈구나!', '오늘 하루도 정말 애썼어!', '이제 마음껏 놀아도 좋아!', '어제보다 한 뼘 더 자랐네!'];
+
+  /* 별, 로봇, 스티커북 그리기 */
+  const starRow = (box) => {
+    const n = starsAll();
+    const left = PER - (n % PER);
+    box.replaceChildren(...Array.from({ length: PER }, (_, i) => make('span', i < n % PER ? 'star is-on' : 'star', '')), make('span', 'stars__text', `별 ${n}개, ${left}개 더 모으면 스티커`));
+    box.querySelectorAll('.star').forEach((e) => e.setAttribute('aria-hidden', 'true'));
+  };
+  let page = null;
+  const drawBook = () => {
+    const got = stickers();
+    const on = stuck();
+    const wait = waitingStickers();
+    const now = Math.floor((wait[0] ?? Math.max(got - 1, 0)) / PAGE);
+    const last = Math.floor(Math.max(got - 1, 0) / PAGE);
+    page = Math.min(page ?? now, last);
+    const book = BOOKS[page % BOOKS.length];
+    const gift = readGift();
+    $('#book-title').textContent = `스티커북 ${page + 1}권, ${book.name}`;
+    const here = Array.from({ length: PAGE }, (_, i) => page * PAGE + i);
+    const filled = here.filter((i) => i < got && on.has(i)).length;
+    $('#book-msg').textContent = filled === PAGE ? '한 권을 다 채웠어요!' : `${PAGE}칸 가운데 ${filled}칸을 채웠어요. 다음 스티커까지 별 ${PER - (starsAll() % PER)}개.`;
+    $('#book-turn').hidden = last === 0;
+    $('#book-prev').disabled = page === 0;
+    $('#book-next').disabled = page >= last;
+    $('#page').replaceChildren(...here.map((i) => {
+      const has = i < got && on.has(i);
+      const li = make('li', has ? 'is-on' : i < got ? 'is-wait' : '', '');
+      li.dataset.i = i;
+      if (has) li.append(stickerPic(i)); else li.append(make('span', 'page__no', i % PAGE + 1));
+      if (gift.on && (i + 1) % gift.every === 0) li.append(make('span', 'page__gift', '선물'));
+      return li;
+    }));
+    const tray = wait.filter((i) => Math.floor(i / PAGE) === page);
+    $('#tray').hidden = !tray.length;
+    $('#tray-list').replaceChildren(...tray.map((i) => {
+      const li = make('li', '', '');
+      const b = make('button', 'tray__one', '');
+      b.append(stickerPic(i));
+      b.setAttribute('aria-label', `${sticker(i).name} 스티커 붙이기`);
+      b.addEventListener('click', () => stick(i, b));
+      li.append(b);
+      return li;
+    }));
+    $('#gift-msg').hidden = !gift.on;
+    $('#gift-msg').textContent = `${gift.text || '약속한 선물'}까지 스티커 ${gift.every - (got % gift.every)}장 남았어요.`;
+    $('#garage-title').textContent = fullDays.size ? `완성한 로봇 ${fullDays.size}대` : '완성한 로봇';
+    const days = [...fullDays].sort((a, b) => numOf(b) - numOf(a)).slice(0, 12);
+    $('#garage').replaceChildren(...(days.length ? days.map((d) => {
+      const li = make('li', '', '');
+      li.innerHTML = robot(d);
+      li.append(make('span', '', `${d.split('-')[1]}월 ${d.split('-')[2]}일`));
+      return li;
+    }) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 로봇이 들어와요.')]));
+  };
+  const stick = (i, b) => {
+    if (b.disabled) return;
+    $('#tray-list').querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    const cell = $(`#page [data-i="${i}"]`);
+    const land = () => {
+      const on = stuck();
+      on.add(i);
+      store.set('stuck', [...on]);
+      changed();
+      showRewards();
+      chime([1320, 660], 0.06);
+      const next = $('#tray-list button');
+      if (next) next.focus({ preventScroll: true });
+      const at = Math.floor(i / PAGE);
+      const have = stuck();
+      if (Array.from({ length: PAGE }, (_, k) => at * PAGE + k).every((k) => have.has(k))) celebrate({ title: `${at + 1}권을 다 채웠어요!`, art: stickerPic(i), text: `다음은 ${BOOKS[(at + 1) % BOOKS.length].name} 스티커북이에요.` });
+    };
+    if (calm.matches || !b.animate) { land(); return; }
+    cell.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const from = b.getBoundingClientRect();
+    const to = cell.getBoundingClientRect();
+    b.style.zIndex = 2;
+    const a = b.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + to.height / 2 - from.top - from.height / 2}px) rotate(360deg) scale(${to.width / from.width})` }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    a.onfinish = land;
+    a.oncancel = land;
+  };
+  $('#book-prev').addEventListener('click', () => { page -= 1; drawBook(); });
+  $('#book-next').addEventListener('click', () => { page += 1; drawBook(); });
+
+  // act: 방금 아이가 무엇을 해냈을 때만 축하합니다. 다른 기기에서 받은 별은 조용히 더합니다
+  const showRewards = (act = false) => {
+    if (!day) return;
+    const earned = store.get('earned', {}) || {};
+    const n = starsToday();
+    if (n || earned[day]) { earned[day] = n; store.set('earned', earned); }
+    const got = stickers();
+    const seen = store.get('shown', null);
+    const total = habits.length;
+    const did = done1();
+    const parts = did === total ? 8 : Math.min(7, Math.ceil((did * 8) / total));
+    $('#robot').innerHTML = robot(day, parts);
+    $('#robot').setAttribute('aria-label', did === total ? '완성한 오늘의 로봇' : `로봇 부품 8개 가운데 ${parts}개를 끼웠어요`);
+    if (act && did === total && store.get('robotDay', '') !== day) {
+      store.set('robotDay', day);
+      const own = store.get('cheer', '');
+      celebrate({ title: '로봇 완성!', art: robot(day), text: own || PRAISE[numOf(day) % PRAISE.length] });
+    }
+    if (act && seen !== null) {
+      const gift = readGift();
+      for (let i = seen; i < got; i += 1) {
+        const last = i === got - 1;
+        celebrate({ title: '새 스티커를 받았어요!', art: stickerPic(i), text: `${sticker(i).name} 스티커예요.`, go: last && !(gift.on && (i + 1) % gift.every === 0) });
+        if (gift.on && (i + 1) % gift.every === 0) celebrate({ title: '선물 받는 날!', art: stickerPic(i), text: `${gift.text || '약속한 선물'}. 어른에게 이 화면을 보여 줘요.`, go: last });
+      }
+    }
+    if (seen === null || got > seen) store.set('shown', got);
+    [$('#habit-stars'), $('#stamp-stars')].forEach(starRow);
+    const wait = waitingStickers().length;
+    $('#book-open').textContent = wait ? `스티커 ${wait}장 붙이기` : '스티커북 열기';
+    if (wait) $('#habit-stars .stars__text').textContent = `별 ${starsAll()}개, 붙일 스티커 ${wait}장`;
+    drawBook();
+  };
+
+  const row = (name, text, small, when, stars) => {
+    const li = make('li', '', '');
+    const l = document.createElement('label');
+    const i = document.createElement('input');
+    i.type = 'checkbox';
+    i.name = name;
+    l.append(i, make('span', '', text));
+    if (small) l.append(make('small', '', small));
+    if (when) li.dataset.when = when;
+    if (stars) li.className = 'is-bonus';
+    li.append(l);
+    return li;
+  };
+  const showHalf = () => {
+    document.querySelectorAll('#habit-list li').forEach((li) => { li.hidden = li.dataset.when !== half || readPlan().hide.includes(li.querySelector('input').name); });
+    ['am', 'pm'].forEach((w) => {
+      const mine = habits.filter((b) => b.closest('li').dataset.when === w);
+      const b = $(`#when-${w}`);
+      b.setAttribute('aria-pressed', String(w === half));
+      b.textContent = `${w === 'am' ? '아침' : '저녁'} ${mine.filter((x) => x.checked).length}/${mine.length}`;
+    });
+  };
+  ['am', 'pm'].forEach((w) => $(`#when-${w}`).addEventListener('click', () => { half = w; showHalf(); }));
+  const showHabits = (act) => {
+    const n = done1();
+    const left = habits.length - n;
     const total = fullDays.size ? ` 모두 해낸 날은 ${fullDays.size}일이에요.` : '';
-    $('#habit-msg').textContent = (n === habits.length ? '오늘 할 일을 모두 해냈어요!' : n ? `오늘 ${n}가지를 해냈어요.` : '오늘은 무엇부터 해 볼까요?') + total;
+    $('#habit-msg').textContent = (!left ? '로봇 완성! 오늘 할 일을 모두 해냈어요.' : n ? `${n}가지를 해냈어요. 로봇 완성까지 ${left}개 남았어요.` : '할 일을 하나 해낼 때마다 로봇이 조립돼요.') + total;
+    showHalf();
+    showRewards(act);
+  };
+  const drawHabits = () => {
+    const plan = readPlan();
+    document.querySelectorAll('#habit-list .is-own').forEach((li) => li.remove());
+    const own = plan.own.map((x) => { const li = row(x.id, x.text, '우리 집 할 일', x.when === 'am' ? 'am' : 'pm'); li.classList.add('is-own'); return li; });
+    $('#habit-list').append(...own);
+    habits = [...document.querySelectorAll('#habit-list input')].filter((b) => !plan.hide.includes(b.name));
+    $('#bonus-list').replaceChildren(...BONUS[new Date().getDay()].map(([name, text]) => row(name, text, '별 2개', '', true)));
   };
   const loadHabits = () => {
     if (day === today()) return;
     day = today();
+    page = null;
+    drawHabits();
     const s = store.get('habits', {}) || {};
     habits.forEach((b) => { b.checked = s.day === day && Array.isArray(s.done) && s.done.includes(b.name); });
     habitAt = (s.day === day && s.at) || {};
+    const x = store.get('bonus', {}) || {};
+    const names = BONUS[new Date().getDay()].map(([n]) => n);
+    bonus = x.day === day ? { day, done: (x.done || []).filter((n) => names.includes(n)), at: x.at || {} } : { day, done: [], at: {} };
+    document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); });
     showHabits();
   };
-  const saveHabits = () => {
+  const saveHabits = (act) => {
     const done = habits.filter((x) => x.checked).map((x) => x.name);
     store.set('habits', { day, done, at: habitAt });
     if (done.length === habits.length) fullDays.add(day); else fullDays.delete(day);
     store.set('habitDays', [...fullDays]);
-    showHabits();
+    showHabits(act);
   };
-  habits.forEach((b) => b.addEventListener('change', () => {
+  $('#habit-list').addEventListener('change', (e) => {
     if (newDay()) return;
-    habitAt[b.name] = Date.now();
-    saveHabits();
+    habitAt[e.target.name] = Date.now();
+    if (e.target.checked) chime([659, 880], 0.07);
+    saveHabits(e.target.checked);
     changed();
-  }));
+  });
+  $('#bonus-list').addEventListener('change', (e) => {
+    if (newDay()) return;
+    const { name, checked } = e.target;
+    bonus.done = checked ? [...new Set([...bonus.done, name])] : bonus.done.filter((n) => n !== name);
+    bonus.at[name] = Date.now();
+    store.set('bonus', bonus);
+    if (checked) chime([659, 880, 1175], 0.07);
+    showRewards(checked);
+    changed();
+  });
   loadHabits();
+
+  /* 어른 설정: 두 자리 곱셈을 풀어야 열리고, 다른 화면으로 가면 다시 잠깁니다 */
+  let gate = 0;
+  const shutGate = () => {
+    const a = 13 + Math.floor(Math.random() * 6);
+    const b = 6 + Math.floor(Math.random() * 4);
+    gate = a * b;
+    $('#gate-q').textContent = `${a} × ${b} =`;
+    $('#gate-in').value = '';
+    $('#gate-msg').textContent = '';
+    $('#gate').hidden = false;
+    $('#parent-in').hidden = true;
+  };
+  const OWN_MAX = 6;
+  const drawPlan = () => {
+    const plan = readPlan();
+    const save = (p) => { store.set('plan', p); drawHabits(); const s = store.get('habits', {}) || {}; habits.forEach((b) => { b.checked = s.day === day && (s.done || []).includes(b.name); }); document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); }); saveHabits(); changed(); drawPlan(); };
+    $('#plan').replaceChildren(...builtIn.map((li) => {
+      const name = li.querySelector('input').name;
+      const out = make('li', '', '');
+      const l = make('label', 'check', '');
+      const i = document.createElement('input');
+      Object.assign(i, { type: 'checkbox', checked: !plan.hide.includes(name) });
+      i.addEventListener('change', () => {
+        if (!i.checked && planned().length <= 1) { i.checked = true; $('#plan-msg').textContent = '할 일은 하나 이상 있어야 해요.'; return; }
+        $('#plan-msg').textContent = '';
+        save({ ...plan, hide: i.checked ? plan.hide.filter((n) => n !== name) : [...plan.hide, name] });
+        $(`#plan [data-name="${name}"]`)?.focus();
+      });
+      i.dataset.name = name;
+      l.append(i, make('span', '', li.querySelector('span').textContent));
+      out.append(l);
+      return out;
+    }), ...plan.own.map((x) => {
+      const out = make('li', 'plan__own', '');
+      const b = make('button', 'btn', '빼기');
+      b.setAttribute('aria-label', `${x.text} 빼기`);
+      b.addEventListener('click', () => {
+        if (planned().length <= 1) { $('#plan-msg').textContent = '할 일은 하나 이상 있어야 해요.'; return; }
+        save({ ...plan, own: plan.own.filter((o) => o.id !== x.id) });
+        $('#plan-text').focus();
+      });
+      out.append(make('span', '', `${x.text} (${x.when === 'am' ? '아침' : '저녁'})`), b);
+      return out;
+    }));
+    $('#plan-add').onsubmit = (e) => {
+      e.preventDefault();
+      const text = $('#plan-text').value.trim();
+      if (!text) { $('#plan-msg').textContent = '할 일을 적어 주세요.'; return; }
+      if (plan.own.length >= OWN_MAX) { $('#plan-msg').textContent = `우리 집 할 일은 ${OWN_MAX}개까지 더할 수 있어요.`; return; }
+      const id = `own-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => String.fromCharCode(97 + (n % 26))).join('')}`;
+      $('#plan-text').value = '';
+      $('#plan-msg').textContent = '더했어요.';
+      save({ ...plan, own: [...plan.own, { id, text, when: $('#plan-when').value }] });
+    };
+  };
+  const drawParent = () => {
+    const g = readGift();
+    $('#parent-who').textContent = kids.length > 1 ? `${nameOf(me())}의 설정이에요. 고치면 바로 저장돼요.` : '고치면 바로 저장돼요.';
+    $('#gift-on').checked = g.on;
+    $('#gift-every').value = String(g.every);
+    $('#gift-text').value = g.text;
+    $('#gift-more').hidden = !g.on;
+    $('#cheer-text').value = store.get('cheer', '');
+    $('#sound-on').checked = soundOn();
+    drawPlan();
+  };
+  $('#gate').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (Number($('#gate-in').value) !== gate) { shutGate(); $('#gate-msg').textContent = '답이 달라요. 어른에게 부탁해요.'; return; }
+    $('#gate').hidden = true;
+    $('#parent-in').hidden = false;
+    drawParent();
+  });
+  ['gift-on', 'gift-every', 'gift-text'].forEach((id) => $(`#${id}`).addEventListener('change', () => {
+    store.set('gift', { on: $('#gift-on').checked, every: Number($('#gift-every').value), text: $('#gift-text').value.trim() });
+    $('#gift-more').hidden = !$('#gift-on').checked;
+    drawBook();
+  }));
+  $('#cheer-text').addEventListener('change', (e) => store.set('cheer', e.target.value.trim()));
+  $('#sound-on').addEventListener('change', (e) => store.set('mute', !e.target.checked));
+  shutGate();
+  addEventListener('hashchange', () => { shutGate(); page = null; drawBook(); });
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('#ready input')];
@@ -698,6 +1076,7 @@
     if (canSpeak) speechSynthesis.cancel();
     kid = id;
     saveKids();
+    shutGate();
     loadKid();
     drawKids();
   };
@@ -770,7 +1149,7 @@
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { ready: 'habit', link: 'stamp', toss: 'install' };
+  const TAB = { ready: 'habit', parent: 'habit', book: 'stamp', link: 'stamp', toss: 'install' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === id) ?? (id ? null : screens[0]);
@@ -823,6 +1202,7 @@
     const on = Array.isArray(h.done) ? h.done : [];
     const flags = (names, isOn, when) => Object.fromEntries([...new Set([...names, ...Object.keys(when)])].map((n) => [n, [isOn(n), when[n] || 0]]));
     const ready = get('ready', {});
+    const extra = get('bonus', {});
     return {
       pic: [pic, picAt],
       grade: [get('grade', 1), get('gradeAt', 0)],
@@ -831,8 +1211,11 @@
       words: get('words', []),
       lines: get('lines', []),
       daily: get('daily', {}),
-      habits: { day: h.day || '', of: habits.length, marks: flags(on, (n) => on.includes(n), h.at || {}) },
+      habits: { day: h.day || '', of: planned(id).length, marks: flags(on, (n) => on.includes(n), h.at || {}) },
       ready: flags(Object.keys(ready), (n) => ready[n] === true, get('readyAt', {})),
+      earned: Object.fromEntries(Object.entries(get('earned', {})).filter(([d]) => d !== today())),
+      stuck: get('stuck', []),
+      bonus: { day: extra.day || '', marks: flags(extra.done || [], (n) => (extra.done || []).includes(n), extra.at || {}) },
     };
   };
   const records = () => ({ kids: Object.fromEntries(kids.map((x) => [x.id, recordOf(x)])), removed: store.get('removed', []) });
@@ -868,12 +1251,21 @@
     if (habitDay) {
       const [on, at] = split(marks);
       put('habits', { day: habitDay, done: on, at });
-      if (on.length === habits.length) days.add(habitDay); else days.delete(habitDay);
+      if (isFull(on, x.id)) days.add(habitDay); else days.delete(habitDay);
     }
     put('habitDays', [...days]);
     const ready = newer(mine.ready, d.ready);
     put('ready', Object.fromEntries(Object.entries(ready).map(([k, m]) => [k, m[0]])));
     put('readyAt', split(ready)[1]);
+    const earned = { ...store.get('earned', {}, x.id) };
+    Object.entries(d.earned ?? {}).forEach(([k, n]) => { if (k !== today()) earned[k] = Math.max(earned[k] || 0, n); });
+    put('earned', earned);
+    put('stuck', both(mine.stuck, d.stuck ?? []));
+    const theirs = d.bonus ?? { day: '', marks: {} };
+    const ahead = num(theirs.day) - num(mine.bonus.day);
+    const extra = ahead > 0 ? theirs.marks : ahead < 0 ? mine.bonus.marks : newer(mine.bonus.marks, theirs.marks);
+    const [did, didAt] = split(extra);
+    put('bonus', { day: ahead > 0 ? theirs.day : mine.bonus.day, done: did, at: didAt });
   };
   const receive = (d) => {
     const gone = d.removed.filter((id) => kids.some((x) => x.id === id));
@@ -891,7 +1283,7 @@
 
   /* 연결할 때 이 기기에 따로 있던 기록은 누구 것인지 물어본 뒤에 합칩니다 */
   let pending = store.get('pending', []);
-  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || [r.habits.marks, r.ready].some((m) => Object.values(m).some((v) => v[0])) || [1, 2].some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
+  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || [r.habits.marks, r.ready].some((m) => Object.values(m).some((v) => v[0])) || [1, 2].some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
   const showAsk = () => {
     const [rec] = pending;
     $('#link-ask').hidden = !rec;
@@ -1065,7 +1457,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img)])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;

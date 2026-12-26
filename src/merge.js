@@ -13,6 +13,9 @@ const marks = (v, now) => Object.fromEntries(Object.entries(obj(v))
   .filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 40)
   .map(([k, m]) => [k, [m[0] === true, count(m[1], now + 6e5)]]));
 
+const stars = (v) => Object.fromEntries(Object.entries(obj(v)).filter(([d]) => DAY.test(d)).slice(-MAX_LIST).map(([d, n]) => [d, count(n, 60)]));
+const whole = (v) => (Array.isArray(v) ? [...new Set(v.filter((n) => Number.isInteger(n) && n >= 0 && n < 10000))].slice(0, MAX_LIST) : []);
+
 const cleanRecord = (raw, now) => {
   const x = obj(raw);
   const daily = obj(x.daily);
@@ -28,6 +31,9 @@ const cleanRecord = (raw, now) => {
     daily: { day: dayOf(daily.day), 1: part(daily[1]), 2: part(daily[2]) },
     habits: { day: dayOf(habits.day), of: count(habits.of, 40), marks: marks(habits.marks, now) },
     ready: marks(x.ready, now),
+    earned: stars(x.earned),
+    stuck: whole(x.stuck),
+    bonus: { day: dayOf(obj(x.bonus).day), marks: marks(obj(x.bonus).marks, now) },
   };
 };
 
@@ -44,6 +50,7 @@ const mergeRecord = (a, b) => {
   const day = num(a.daily.day) - num(b.daily.day);
   const part = (g) => ({ words: both(a.daily[g].words, b.daily[g].words), sums: Math.max(a.daily[g].sums, b.daily[g].sums) });
   const habit = num(a.habits.day) - num(b.habits.day);
+  const extra = num(a.bonus.day) - num(b.bonus.day);
   const past = habit > 0 ? b.habits : habit < 0 ? a.habits : null;
   return {
     pic: last(a.pic, b.pic),
@@ -56,6 +63,10 @@ const mergeRecord = (a, b) => {
     daily: day > 0 ? a.daily : day < 0 ? b.daily : { day: a.daily.day, 1: part(1), 2: part(2) },
     habits: habit > 0 ? a.habits : habit < 0 ? b.habits : { day: a.habits.day, of: Math.max(a.habits.of, b.habits.of), marks: newer(a.habits.marks, b.habits.marks) },
     ready: newer(a.ready, b.ready),
+    // 별은 날마다 많은 쪽을, 붙인 스티커는 모두 남깁니다
+    earned: Object.fromEntries(both(Object.keys(a.earned), Object.keys(b.earned)).map((d) => [d, Math.max(a.earned[d] ?? 0, b.earned[d] ?? 0)])),
+    stuck: both(a.stuck, b.stuck),
+    bonus: extra > 0 ? a.bonus : extra < 0 ? b.bonus : { day: a.bonus.day, marks: newer(a.bonus.marks, b.bonus.marks) },
   };
 };
 
