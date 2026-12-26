@@ -1,16 +1,17 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  // 낱말을 더하려면 images 폴더에 사진을 넣고 이 목록에 한 줄을 추가하세요. gap은 빈칸이 될 글자의 자리(0부터)입니다.
-  const WORDS = [
-    { word: '사과', gap: 0, wrong: ['소', '시'], hint: '빨갛고 아삭한 과일이에요.', alt: '빨간 과일이 가득 담긴 바구니', img: 'images/apple.jpg' },
-    { word: '포도', gap: 1, wrong: ['두', '다'], hint: '알이 송이송이 달린 과일이에요.', alt: '잎 아래 송이로 달린 보라색 과일', img: 'images/grape.jpg' },
-    { word: '구두', gap: 0, wrong: ['가', '누'], hint: '멋진 날에 신어요.', alt: '끈을 묶는 검은 가죽 신발 한 켤레', img: 'images/shoes.jpg' },
-    { word: '자전거', gap: 0, wrong: ['저', '차'], hint: '바퀴가 두 개, 발로 굴려요.', alt: '돌담에 기대 놓은 바퀴 두 개짜리 탈것', img: 'images/bicycle.jpg' },
-    { word: '사과', gap: 1, wrong: ['가', '구'], hint: '빨갛고 아삭한 과일이에요.', alt: '빨간 과일이 가득 담긴 바구니', img: 'images/apple.jpg' },
-    { word: '포도', gap: 0, wrong: ['보', '파'], hint: '알이 송이송이 달린 과일이에요.', alt: '잎 아래 송이로 달린 보라색 과일', img: 'images/grape.jpg' },
-    { word: '구두', gap: 1, wrong: ['도', '투'], hint: '멋진 날에 신어요.', alt: '끈을 묶는 검은 가죽 신발 한 켤레', img: 'images/shoes.jpg' },
-    { word: '자전거', gap: 2, wrong: ['고', '가'], hint: '바퀴가 두 개, 발로 굴려요.', alt: '돌담에 기대 놓은 바퀴 두 개짜리 탈것', img: 'images/bicycle.jpg' },
+  // 낱말을 더하려면 images 폴더에 사진을 넣고 이 목록에 한 줄을 추가하세요.
+  // asks의 첫 번째는 첫 바퀴, 두 번째는 둘째 바퀴 문제입니다. [빈칸이 될 글자의 자리(0부터), 틀린 글자, 틀린 글자]
+  const LIST = [
+    { word: '사과', img: 'images/apple.jpg', hint: '빨갛고 아삭한 과일이에요.', alt: '빨간 과일이 가득 담긴 바구니', asks: [[0, '소', '시'], [1, '가', '구']] },
+    { word: '포도', img: 'images/grape.jpg', hint: '알이 송이송이 달린 과일이에요.', alt: '잎 아래 송이로 달린 보라색 과일', asks: [[1, '두', '다'], [0, '보', '파']] },
+    { word: '기차', img: 'images/train.jpg', hint: '칙칙폭폭, 철길 위를 달려요.', alt: '역에 서 있는 빨간 탈것', asks: [[1, '초', '처'], [0, '가', '거']] },
+    { word: '구두', img: 'images/shoes.jpg', hint: '멋진 날에 신어요.', alt: '끈을 묶는 검은 가죽 신발 한 켤레', asks: [[0, '가', '누'], [1, '도', '투']] },
+    { word: '가위', img: 'images/scissors.jpg', hint: '종이를 싹둑싹둑 잘라요.', alt: '종이 위에 놓인 자르는 도구 두 개', asks: [[0, '거', '고'], [1, '아', '이']] },
+    { word: '자전거', img: 'images/bicycle.jpg', hint: '바퀴가 두 개, 발로 굴려요.', alt: '돌담에 기대 놓은 바퀴 두 개짜리 탈것', asks: [[0, '저', '차'], [2, '고', '가']] },
+    { word: '열쇠', img: 'images/key.jpg', hint: '잠긴 문을 찰칵 열어요.', alt: '자물쇠와 함께 놓인 여는 도구 두 개', asks: [[1, '소', '수'], [0, '얼', '알']] },
   ];
+  const WORDS = [0, 1].flatMap((round) => LIST.map(({ asks, ...w }) => ({ ...w, gap: asks[round][0], wrong: asks[round].slice(1) })));
 
   const canSpeak = 'speechSynthesis' in window;
   const say = (text) => {
@@ -43,7 +44,7 @@
   let at = 0;
   const saved = store.get('words', []);
   const kept = new Set(Array.isArray(saved) ? saved.filter((w) => WORDS.some((x) => x.word === w)) : []);
-  const showKept = () => { if (kept.size) $('#word-kept').textContent = [...kept].join(' '); };
+  const showKept = () => { if (!kept.size) return; $('#word-kept').textContent = [...kept].join(' '); $('.strip__label').textContent = kept.size === LIST.length ? '낱말을 모두 모았어요!' : `내가 모은 낱말 ${kept.size}개`; };
   const watch = (img) => {
     const gone = () => img.remove();
     if (img.complete && !img.naturalWidth) gone(); else img.addEventListener('error', gone, { once: true });
