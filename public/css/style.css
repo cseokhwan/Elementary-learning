@@ -1,5 +1,5 @@
 /* Hallmark · shape: Map / Diagram · genre: playful · theme: Hum (deal 1/3, seed playful-friendly-learning-first-9f80·7c736619·2026-12-26·r0) · job: try · draw: fca146
- * hero: Counter · nav: floating pill · footer: statement · imagery: photographs, library 9, natural, inside the word game · signature: the photo word game, playable on the first screen
+ * hero: Counter · nav: floating pill · footer: statement · imagery: photographs, library 10, natural, inside the word game · signature: the photo word game, playable on the first screen
  * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a reading card could be any app; every section is a grade 1 task that works instead */
 /* Hallmark · waive 39b · three answer keys at 72px inside the word game · a 1학년 child taps the missing syllable of the 낱말 with a whole thumb, so each key outgrows a marketing button */
@@ -124,6 +124,18 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 
 .todo small { margin-left: auto; font: 500 1.125rem/1.4 var(--font-body); color: var(--color-ink-2); }
 
+/* habits */
+.habit { padding-top: var(--section-gap); }
+.habit__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md) var(--space-xl); margin-bottom: var(--space-xl); }
+.habit .lead { margin-top: var(--space-md); }
+.habit__done { min-height: 1.5em; font-weight: 600; }
+.todo--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-2xl); }
+.todo--two li { border-top: 1px solid var(--color-edge); }
+.todo--two label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xs) var(--space-lg); }
+.todo--two input { grid-row: span 2; }
+.todo--two small { margin: 0; }
+.todo input:checked ~ span { color: var(--color-mint-deep); }
+
 /* sites */
 .sites { padding-top: var(--section-gap); }
 .index { margin-top: var(--space-2xl); }
@@ -143,6 +155,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 @media (max-width: 60rem) {
   .hero, .letter { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: 0; }
+  .todo--two { grid-template-columns: minmax(0, 1fr); }
   .hero .lead { margin: var(--space-sm) 0 var(--space-lg); }
   .numbers:not(.numbers--four) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .index li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); padding-block: var(--space-md); }

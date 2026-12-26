@@ -25,7 +25,7 @@
     <input type="radio" name="grade" id="grade-2" value="2"><label for="grade-2">2학년</label>
   </fieldset>
   <nav aria-label="놀이 고르기">
-    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#ready">준비</a><a class="nav__wide" href="#sites">학습 사이트</a>
+    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#habit">습관</a><a class="nav__wide" href="#sites">학습 사이트</a>
   </nav>
 </header>
 
@@ -84,6 +84,26 @@
     </div>
   </section>
 
+  <section class="container habit" id="habit">
+    <div class="habit__head">
+      <div>
+        <h2>오늘의 생활 습관</h2>
+        <p class="lead">해낸 일에 표시해요. 내일이면 새로 시작해요.</p>
+      </div>
+      <p class="habit__done" id="habit-msg" role="status"></p>
+    </div>
+    <ul class="todo todo--two">
+      <li><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
+      <li><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
+      <li><label><input type="checkbox" name="teeth"><span>이를 깨끗이 닦아요</span><small>아침과 자기 전에</small></label></li>
+      <li><label><input type="checkbox" name="hands"><span>집에 오면 손을 씻어요</span><small>비누로 30초 동안</small></label></li>
+      <li><label><input type="checkbox" name="move"><span>몸을 움직여 놀아요</span><small>줄넘기나 달리기</small></label></li>
+      <li><label><input type="checkbox" name="tidy"><span>쓴 물건을 제자리에 둬요</span><small>장난감과 책 정리하기</small></label></li>
+      <li><label><input type="checkbox" name="screen"><span>휴대폰은 약속한 만큼만 봐요</span><small>시간이 되면 스스로 끄기</small></label></li>
+      <li><label><input type="checkbox" name="sleep"><span>정한 시간에 잠자리에 들어요</span><small>내일을 위해 푹 자기</small></label></li>
+    </ul>
+  </section>
+
   <section class="band band--paper" id="ready">
     <div class="container ready">
       <div class="ready__head">
@@ -123,7 +143,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
     <a class="btn" href="#word">낱말 놀이 또 하기</a>
-    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 글꼴: 네이버 나눔스퀘어라운드 (OFL 1.1).</p>
+    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 글꼴: 네이버 나눔스퀘어라운드 (OFL 1.1).</p>
   </div>
 </footer>
 <script src="js/app.js"></script>

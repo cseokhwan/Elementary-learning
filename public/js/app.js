@@ -12,6 +12,7 @@
     { word: '열쇠', img: 'images/key.jpg', hint: '잠긴 문을 찰칵 열어요.', alt: '자물쇠와 함께 놓인 여는 도구 두 개', asks: [[1, '소', '수'], [0, '얼', '알']] },
     { word: '고양이', img: 'images/cat.jpg', hint: '야옹 하고 울어요.', alt: '눈밭에 서서 뒤를 돌아보는 줄무늬 동물', asks: [[2, '아', '우'], [0, '구', '거']] },
     { word: '딸기', img: 'images/strawberry.jpg', hint: '빨갛고 씨가 콕콕 박힌 과일이에요.', alt: '유리그릇에 담긴 빨간 과일', asks: [[1, '가', '구'], [0, '달', '탈']] },
+    { word: '나무', img: 'images/tree.jpg', hint: '뿌리와 가지와 잎이 있어요.', alt: '풀밭에 홀로 서 있는 키 큰 식물', asks: [[0, '너', '노'], [1, '모', '머']] },
   ];
   const WORDS = [0, 1].flatMap((round) => LIST.map(({ asks, ...w }) => ({ ...w, gap: asks[round][0], wrong: asks[round].slice(1) })));
 
@@ -26,6 +27,7 @@
     ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠를', '찾았어요', '.', '차잤어요', '찾앗어요'],
     ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가 눈을', '밟아요', '.', '발바요', '밥아요'],
     ['strawberry', '유리그릇에 담긴 빨간 딸기', '그릇에 딸기를', '담았어요', '.', '다맜어요', '담앗어요'],
+    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무가 아주', '높아요', '.', '노파요', '놉아요'],
     ['apple', '바구니에 가득 담긴 빨간 사과', '사과가 참', '맛있어요', '.', '마싯어요', '맛잇어요'],
     ['grape', '잎 아래 송이로 달린 보라색 포도', '포도를', '씻어', '먹어요.', '씼어', '씨서'],
     ['train', '역에 서 있는 빨간 기차', '기차가', '늦게', '왔어요.', '늗게', '늦개'],
@@ -35,6 +37,7 @@
     ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠로 문을', '열었어요', '.', '여렀어요', '열엇어요'],
     ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이 털은', '부드러워요', '.', '부드러와요', '부드러어요'],
     ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기를 다', '먹었어요', '.', '머것어요', '먹엇어요'],
+    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무 그늘에', '앉아요', '.', '안자요', '앉자요'],
   ].map(([img, alt, pre, right, post, ...wrong]) => ({ img: `images/${img}.jpg`, alt, pre, right, post, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` }));
 
   const canSpeak = 'speechSynthesis' in window;
@@ -222,8 +225,37 @@
   document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', newSum));
   $('#op-add').checked = true;
 
+  /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
+  const habits = [...document.querySelectorAll('#habit input')];
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  let day = '';
+  const savedDays = store.get('habitDays', []);
+  const fullDays = new Set(Array.isArray(savedDays) ? savedDays : []);
+  const showHabits = () => {
+    const n = habits.filter((b) => b.checked).length;
+    const total = fullDays.size ? ` 모두 해낸 날은 ${fullDays.size}일이에요.` : '';
+    $('#habit-msg').textContent = (n === habits.length ? '오늘 할 일을 모두 해냈어요!' : n ? `오늘 ${n}가지를 해냈어요.` : '오늘은 무엇부터 해 볼까요?') + total;
+  };
+  const loadHabits = () => {
+    if (day === today()) return;
+    day = today();
+    const s = store.get('habits', {}) || {};
+    habits.forEach((b) => { b.checked = s.day === day && Array.isArray(s.done) && s.done.includes(b.name); });
+    showHabits();
+  };
+  habits.forEach((b) => b.addEventListener('change', () => {
+    if (day !== today()) { const on = b.checked; loadHabits(); b.checked = on; }
+    const done = habits.filter((x) => x.checked).map((x) => x.name);
+    store.set('habits', { day, done });
+    if (done.length === habits.length) fullDays.add(day); else fullDays.delete(day);
+    store.set('habitDays', [...fullDays]);
+    showHabits();
+  }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadHabits(); });
+  loadHabits();
+
   /* 준비 */
-  const boxes = [...document.querySelectorAll('.todo input')];
+  const boxes = [...document.querySelectorAll('#ready input')];
   const done = store.get('ready', {}) || {};
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade === String(grade));
