@@ -144,10 +144,11 @@ section[id] { scroll-margin-top: var(--space-3xl); }
   .nav nav a { flex: 1; justify-content: center; min-height: 52px; padding: 0 var(--space-2xs); font-size: 1.0625rem; }
   .band--ink { padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); }
   section[id] { scroll-margin-top: var(--space-xl); }
-  .hero { gap: var(--space-lg); padding-block: var(--space-md) 0; }
+  .hero { gap: var(--space-md); padding-block: var(--space-sm) 0; }
+  .hero .lead { margin: var(--space-xs) 0 var(--space-sm); font-size: 1rem; }
   .hero h1 { font-size: 2.125rem; }
-  .quiz { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); padding: var(--space-md); }
-  .quiz__photo { min-height: 0; aspect-ratio: 16 / 10; }
+  .quiz { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-md); }
+  .quiz__photo { min-height: 0; aspect-ratio: 2 / 1; }
   .quiz__play { gap: var(--space-sm); }
   #word-next, .hero__text .btn, .math__foot .btn { width: 100%; }
   .key { min-height: 48px; font-size: 1.375rem; }
