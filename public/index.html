@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초등학생 학습도움: 1학년 낱말과 더하기 놀이</title>
+<meta name="description" content="초등학교 1학년이 사진을 보고 낱말을 찾고, 글자를 만들고, 9까지의 수로 더하기와 빼기를 하는 한 페이지 공부방입니다.">
+<meta name="theme-color" content="#f8f5ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<link rel="preload" href="fonts/NanumSquareRoundEB.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">놀이로 바로 가기</a>
+
+<header class="nav">
+  <a class="nav__mark" href="#main" aria-label="초등학생 학습도움 처음으로">초등학생 학습도움</a>
+  <nav aria-label="놀이 고르기">
+    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#ready">준비</a><a class="nav__wide" href="#sites">학습 사이트</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero container" id="word">
+    <div class="hero__text">
+      <h1>사진 보고 글자를 찾아요</h1>
+      <p class="lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
+      <button class="btn btn--primary js-only" type="button" id="word-say">문제 듣기</button>
+    </div>
+    <div class="card quiz" aria-label="낱말 놀이" role="group">
+      <div class="quiz__photo" data-slot="hero" data-alt="빨간 사과가 가득 담긴 바구니">
+        <img id="word-img" src="images/apple.jpg" width="960" height="835" alt="빨간 과일이 가득 담긴 바구니" fetchpriority="high">
+      </div>
+      <div class="quiz__play">
+        <p class="quiz__hint" id="word-hint">빨갛고 아삭한 과일이에요.</p>
+        <p class="tiles" id="word-tiles"><span class="tile tile--gap"><span class="visually-hidden">빈칸</span></span><span class="tile">과</span></p>
+        <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
+        <p class="say" id="word-msg" role="status">어떤 글자가 들어갈까요?</p>
+        <button class="btn js-only" type="button" id="word-next">다음 낱말</button>
+      </div>
+      <p class="strip"><span class="strip__label">내가 모은 낱말</span> <span id="word-kept">맞히면 여기에 붙어요.</span></p>
+    </div>
+  </section>
+
+  <section class="band band--pear" id="letter">
+    <div class="container letter">
+      <div class="letter__out">
+        <p class="letter__big" id="letter-big" aria-live="polite">가</p>
+        <button class="btn js-only" type="button" id="letter-say">소리 듣기</button>
+      </div>
+      <div class="letter__in">
+        <h2>자음과 모음이 만나면?</h2>
+        <fieldset class="keys" id="cons"><legend>자음을 골라요</legend></fieldset>
+        <fieldset class="keys" id="vows"><legend>모음을 골라요</legend></fieldset>
+        <noscript><p>이 놀이는 자바스크립트를 켜면 할 수 있어요.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="container math" id="math">
+    <div class="math__head">
+      <h2>9까지 더하고 빼요</h2>
+      <fieldset class="seg"><legend class="visually-hidden">셈 고르기</legend>
+        <input type="radio" name="op" id="op-add" value="+" checked><label for="op-add">더하기</label>
+        <input type="radio" name="op" id="op-sub" value="-"><label for="op-sub">빼기</label>
+      </fieldset>
+    </div>
+    <p class="sum" id="sum" aria-label="3 더하기 2는?"><span class="tile">3</span><span class="sum__op">+</span><span class="tile">2</span><span class="sum__op">=</span><span class="tile tile--gap">?</span></p>
+    <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
+    <div class="math__foot">
+      <p class="say" id="math-msg" role="status">답을 눌러요. 손가락으로 세어도 좋아요.</p>
+      <button class="btn js-only" type="button" id="math-next">다음 문제</button>
+    </div>
+  </section>
+
+  <section class="band band--paper" id="ready">
+    <div class="container ready">
+      <div class="ready__head">
+        <h2>학교 갈 준비, 할 수 있어요</h2>
+        <p class="lead">해낸 일에 표시해요. 이 기기에만 저장돼요.</p>
+        <p class="ready__done" id="ready-msg" role="status"></p>
+      </div>
+      <ul class="todo">
+        <li><label><input type="checkbox" name="ready-name"><span>내 이름을 한글로 써요</span><small>성과 이름을 또박또박</small></label></li>
+        <li><label><input type="checkbox" name="ready-pencil"><span>연필을 바르게 잡아요</span><small>엄지와 검지로 살며시</small></label></li>
+        <li><label><input type="checkbox" name="ready-bag"><span>책가방을 스스로 챙겨요</span><small>필통과 물통도 잊지 않기</small></label></li>
+        <li><label><input type="checkbox" name="ready-toilet"><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
+        <li><label><input type="checkbox" name="ready-hello"><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="container sites" id="sites">
+    <h2>어른과 함께 여는 학습 사이트</h2>
+    <ul class="index">
+      <li><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a><span>게임처럼 푸는 초등 수학</span><span>한국교육학술정보원</span></li>
+      <li><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a><span>1학년 1학기 국어 강의</span><span>EBS 초등</span></li>
+      <li><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1학년 국어와 수학 강의 찾기</span><span>EBS</span></li>
+      <li><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a><span>우리말로도 듣는 그림책 영상</span><span>국립어린이청소년도서관</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="band band--ink">
+  <div class="container foot">
+    <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
+    <a class="btn" href="#word">낱말 놀이 또 하기</a>
+    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 글꼴: 네이버 나눔스퀘어라운드 (OFL 1.1).</p>
+  </div>
+</footer>
+<script src="js/app.js"></script>
+</body>
+</html>

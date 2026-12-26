@@ -1,0 +1,6 @@
+{
+  // Cloudflare 대시보드의 Worker 이름과 같아야 합니다.
+  "name": "elementary-learning",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public" }
+}
