@@ -10,8 +10,32 @@
     { word: '가위', img: 'images/scissors.jpg', hint: '종이를 싹둑싹둑 잘라요.', alt: '종이 위에 놓인 자르는 도구 두 개', asks: [[0, '거', '고'], [1, '아', '이']] },
     { word: '자전거', img: 'images/bicycle.jpg', hint: '바퀴가 두 개, 발로 굴려요.', alt: '돌담에 기대 놓은 바퀴 두 개짜리 탈것', asks: [[0, '저', '차'], [2, '고', '가']] },
     { word: '열쇠', img: 'images/key.jpg', hint: '잠긴 문을 찰칵 열어요.', alt: '자물쇠와 함께 놓인 여는 도구 두 개', asks: [[1, '소', '수'], [0, '얼', '알']] },
+    { word: '고양이', img: 'images/cat.jpg', hint: '야옹 하고 울어요.', alt: '눈밭에 서서 뒤를 돌아보는 줄무늬 동물', asks: [[2, '아', '우'], [0, '구', '거']] },
+    { word: '딸기', img: 'images/strawberry.jpg', hint: '빨갛고 씨가 콕콕 박힌 과일이에요.', alt: '유리그릇에 담긴 빨간 과일', asks: [[1, '가', '구'], [0, '달', '탈']] },
   ];
   const WORDS = [0, 1].flatMap((round) => LIST.map(({ asks, ...w }) => ({ ...w, gap: asks[round][0], wrong: asks[round].slice(1) })));
+
+  // 2학년 맞춤법 문장: [사진, 사진 설명, 빈칸 앞, 바른 말, 빈칸 뒤, 틀린 말, 틀린 말]
+  const LINES = [
+    ['apple', '바구니에 가득 담긴 빨간 사과', '사과를', '깎아', '먹어요.', '깍아', '까까'],
+    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도가', '많이', '열렸어요.', '마니', '만이'],
+    ['train', '역에 서 있는 빨간 기차', '기차에', '앉아서', '가요.', '안자서', '앉자서'],
+    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두 끈을', '묶어요', '.', '묵어요', '무꺼요'],
+    ['scissors', '종이 위에 놓인 가위 두 개', '가위로 종이를', '잘라요', '.', '짤라요', '잘나요'],
+    ['bicycle', '돌담에 기대 놓은 자전거', '자전거를 타고', '싶어요', '.', '십어요', '시퍼요'],
+    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠를', '찾았어요', '.', '차잤어요', '찾앗어요'],
+    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가 눈을', '밟아요', '.', '발바요', '밥아요'],
+    ['strawberry', '유리그릇에 담긴 빨간 딸기', '그릇에 딸기를', '담았어요', '.', '다맜어요', '담앗어요'],
+    ['apple', '바구니에 가득 담긴 빨간 사과', '사과가 참', '맛있어요', '.', '마싯어요', '맛잇어요'],
+    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도를', '씻어', '먹어요.', '씼어', '씨서'],
+    ['train', '역에 서 있는 빨간 기차', '기차가', '늦게', '왔어요.', '늗게', '늦개'],
+    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두를', '깨끗이', '닦아요.', '깨끗히', '깨끄시'],
+    ['scissors', '종이 위에 놓인 가위 두 개', '오린 종이를 풀로', '붙여요', '.', '부쳐요', '붇여요'],
+    ['bicycle', '돌담에 기대 놓은 자전거', '자전거가 돌담', '옆에', '있어요.', '엽에', '여페'],
+    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠로 문을', '열었어요', '.', '여렀어요', '열엇어요'],
+    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이 털은', '부드러워요', '.', '부드러와요', '부드러어요'],
+    ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기를 다', '먹었어요', '.', '머것어요', '먹엇어요'],
+  ].map(([img, alt, pre, right, post, ...wrong]) => ({ img: `images/${img}.jpg`, alt, pre, right, post, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` }));
 
   const canSpeak = 'speechSynthesis' in window;
   const say = (text) => {
@@ -39,18 +63,28 @@
   // 받침이 있으면 앞의 조사, 없으면 뒤의 조사
   const josa = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
 
-  /* 낱말 */
+  let grade = store.get('grade', 1) === 2 ? 2 : 1;
+
+  /* 낱말 (1학년), 맞춤법 문장 (2학년) */
   const slot = $('.quiz__photo');
-  let at = 0;
-  const saved = store.get('words', []);
-  const kept = new Set(Array.isArray(saved) ? saved.filter((w) => WORDS.some((x) => x.word === w)) : []);
-  const showKept = () => { if (!kept.size) return; $('#word-kept').textContent = [...kept].join(' '); $('.strip__label').textContent = kept.size === LIST.length ? '낱말을 모두 모았어요!' : `내가 모은 낱말 ${kept.size}개`; };
+  const at = { 1: 0, 2: 0 };
+  const quiz = () => (grade === 2 ? LINES : WORDS)[at[grade]];
+  const rightOf = (q) => q.right ?? q.word[q.gap];
+  const load = (key, ok) => { const v = store.get(key, []); return new Set(Array.isArray(v) ? v.filter(ok) : []); };
+  const kept = { 1: load('words', (w) => LIST.some((x) => x.word === w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)) };
+  const showKept = () => {
+    const set = kept[grade];
+    const [name, all] = grade === 2 ? ['내가 맞힌 말', LINES.length] : ['내가 모은 낱말', LIST.length];
+    $('#word-kept').textContent = set.size ? [...set].join(' ') : '맞히면 여기에 붙어요.';
+    $('.strip__label').textContent = !set.size ? name : set.size < all ? `${name} ${set.size}개` : grade === 2 ? '모두 바르게 맞혔어요!' : '낱말을 모두 모았어요!';
+  };
   const watch = (img) => {
     const gone = () => img.remove();
     if (img.complete && !img.naturalWidth) gone(); else img.addEventListener('error', gone, { once: true });
   };
   const drawWord = (first) => {
-    const q = WORDS[at];
+    const q = quiz();
+    const two = grade === 2;
     if (!first) {
       slot.querySelectorAll('img').forEach((i) => i.remove());
       const img = new Image();
@@ -59,50 +93,59 @@
       img.src = q.img;
       slot.append(img);
     }
-    $('#word-hint').textContent = q.hint;
-    $('#word-msg').textContent = '어떤 글자가 들어갈까요?';
-    $('#word-tiles').replaceChildren(...[...q.word].map((c, i) => {
+    $('#word-hint').hidden = two;
+    $('#word-hint').textContent = q.hint ?? '';
+    $('#word-msg').textContent = two ? '어떤 말이 바를까요?' : '어떤 글자가 들어갈까요?';
+    $('#word-tiles').classList.toggle('tiles--line', two);
+    $('#word-choices').classList.toggle('choices--line', two);
+    if (two) {
+      const g = make('span', 'blank', '');
+      g.append(make('span', 'visually-hidden', '빈칸'));
+      $('#word-tiles').replaceChildren(`${q.pre} `, g, q.post === '.' ? '.' : ` ${q.post}`);
+    } else $('#word-tiles').replaceChildren(...[...q.word].map((c, i) => {
       if (i !== q.gap) return make('span', 'tile', c);
       const g = make('span', 'tile tile--gap', '');
       g.append(make('span', 'visually-hidden', '빈칸'));
       return g;
     }));
-    $('#word-choices').replaceChildren(...shuffle([q.word[q.gap], ...q.wrong]).map((c) => {
+    $('#word-choices').replaceChildren(...shuffle([rightOf(q), ...q.wrong]).map((c) => {
       const b = make('button', 'btn pick', c);
       b.addEventListener('click', () => pickWord(b, q));
       return b;
     }));
   };
   const pickWord = (b, q) => {
-    if (b.textContent !== q.word[q.gap]) {
+    const two = grade === 2;
+    if (b.textContent !== rightOf(q)) {
+      const again = two ? '다른 말을 골라 볼까요?' : '다른 글자를 골라 볼까요?';
       b.disabled = true;
-      $('#word-msg').textContent = '다른 글자를 골라 볼까요?';
+      $('#word-msg').textContent = again;
       $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
-      say('다른 글자를 골라 볼까요?');
+      say(again);
       return;
     }
     $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
-    $('#word-tiles').children[q.gap].replaceWith(make('span', 'tile tile--in', b.textContent));
-    kept.add(q.word);
-    store.set('words', [...kept]);
+    if (two) $('#word-tiles .blank').replaceWith(make('span', 'blank blank--in', q.right));
+    else $('#word-tiles').children[q.gap].replaceWith(make('span', 'tile tile--in', b.textContent));
+    kept[grade].add(two ? q.right : q.word);
+    store.set(two ? 'lines' : 'words', [...kept[grade]]);
     showKept();
-    $('#word-msg').textContent = `맞았어요! ${josa(q.word, '이에요', '예요')}.`;
+    $('#word-msg').textContent = two ? '맞았어요! 바르게 썼어요.' : `맞았어요! ${josa(q.word, '이에요', '예요')}.`;
     $('#word-next').focus({ preventScroll: true });
-    say(q.word);
+    say(two ? q.full : q.word);
   };
-  $('#word-next').addEventListener('click', () => { at = (at + 1) % WORDS.length; drawWord(); });
-  $('#word-say').addEventListener('click', () => say(`${WORDS[at].hint} 무엇일까요? 빈칸에 들어갈 글자를 눌러요.`));
+  $('#word-next').addEventListener('click', () => { at[grade] = (at[grade] + 1) % (grade === 2 ? LINES : WORDS).length; drawWord(); });
+  $('#word-say').addEventListener('click', () => say(grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${quiz().hint} 무엇일까요? 빈칸에 들어갈 글자를 눌러요.`));
   watch($('#word-img'));
-  drawWord(true);
-  showKept();
 
   /* 글자 */
   const CONS = [['ㄱ', 0], ['ㄴ', 2], ['ㄷ', 3], ['ㄹ', 5], ['ㅁ', 6], ['ㅂ', 7], ['ㅅ', 9], ['ㅇ', 11], ['ㅈ', 12], ['ㅊ', 14], ['ㅋ', 15], ['ㅌ', 16], ['ㅍ', 17], ['ㅎ', 18]];
   const VOWS = [['ㅏ', 0], ['ㅑ', 2], ['ㅓ', 4], ['ㅕ', 6], ['ㅗ', 8], ['ㅛ', 12], ['ㅜ', 13], ['ㅠ', 17], ['ㅡ', 18], ['ㅣ', 20]];
-  const chosen = { cons: 0, vows: 0 };
-  const syllable = () => String.fromCharCode(0xac00 + (chosen.cons * 21 + chosen.vows) * 28);
-  [['cons', CONS], ['vows', VOWS]].forEach(([id, list]) => {
+  const ENDS = [['없음', 0], ['ㄱ', 1], ['ㄴ', 4], ['ㄷ', 7], ['ㄹ', 8], ['ㅁ', 16], ['ㅂ', 17], ['ㅅ', 19], ['ㅇ', 21], ['ㅈ', 22], ['ㅊ', 23], ['ㅌ', 25], ['ㅍ', 26], ['ㅎ', 27]];
+  const chosen = { cons: 0, vows: 0, ends: 0 };
+  const syllable = () => String.fromCharCode(0xac00 + (chosen.cons * 21 + chosen.vows) * 28 + (grade === 2 ? chosen.ends : 0));
+  [['cons', CONS], ['vows', VOWS], ['ends', ENDS]].forEach(([id, list]) => {
     const box = $('#' + id);
     list.forEach(([c, n]) => {
       const b = make('button', 'btn key', c);
@@ -118,63 +161,97 @@
   });
   $('#letter-say').addEventListener('click', () => say(syllable()));
 
-  /* 셈: 답과 수가 모두 9를 넘지 않습니다 */
+  /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지 */
+  const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'] };
   let sum = { a: 3, b: 2, op: '+' };
-  const answer = () => (sum.op === '+' ? sum.a + sum.b : sum.a - sum.b);
+  const answer = () => (sum.op === '+' ? sum.a + sum.b : sum.op === '-' ? sum.a - sum.b : sum.a * sum.b);
+  const options = () => {
+    if (grade === 1) return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const n = answer();
+    const near = sum.op === '×' ? [n + sum.a, n - sum.a, n + sum.b, n - sum.b, n + 1, n + 2] : [n + 10, n - 10, n + 1, n - 1, n + 2];
+    const wrong = [...new Set(near)].filter((x) => x > 0 && x !== n);
+    return shuffle([n, ...shuffle(wrong).slice(0, 3)]);
+  };
   const drawSum = () => {
     const { a, b, op } = sum;
-    const sign = op === '+' ? '+' : '\u2212';
+    const [sign, name] = OPS[op];
     $('#sum').replaceChildren(make('span', 'tile', a), make('span', 'sum__op', sign), make('span', 'tile', b), make('span', 'sum__op', '='), make('span', 'tile tile--gap', '?'));
     $('#sum').setAttribute('role', 'img');
-    $('#sum').setAttribute('aria-label', `${a} ${op === '+' ? '더하기' : '빼기'} ${b}`);
-    $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = false; x.classList.remove('is-right'); });
-    $('#math-msg').textContent = '답을 눌러요. 손가락으로 세어도 좋아요.';
+    $('#sum').setAttribute('aria-label', `${a} ${name} ${b}`);
+    $('#numbers').classList.toggle('numbers--four', grade === 2);
+    $('#numbers').replaceChildren(...options().map(numberKey));
+    $('#math-msg').textContent = grade === 2 ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : '답을 눌러요. 손가락으로 세어도 좋아요.';
   };
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const newSum = () => {
     const op = $('input[name="op"]:checked').value;
     const old = sum;
     do {
+      if (grade === 2) {
+        if (op === '×') sum = { a: rand(2, 9), b: rand(1, 9), op };
+        else if (op === '+') { const a = rand(11, 88); sum = { a, b: rand(11, 99 - a), op }; }
+        else { const a = rand(21, 99); sum = { a, b: rand(11, a - 1), op }; }
+        continue;
+      }
       const big = rand(2, 9);
       const part = rand(1, big - 1);
       sum = op === '+' ? { a: part, b: big - part, op } : { a: big, b: part, op };
     } while (sum.a === old.a && sum.b === old.b && sum.op === old.op);
     drawSum();
   };
-  for (let n = 0; n <= 9; n++) {
+  const numberKey = (n) => {
     const b = make('button', 'btn', n);
     b.addEventListener('click', () => {
       if (n !== answer()) {
         b.disabled = true;
-        $('#math-msg').textContent = '천천히 다시 세어 볼까요?';
+        $('#math-msg').textContent = grade === 2 ? '천천히 다시 풀어 볼까요?' : '천천히 다시 세어 볼까요?';
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
         return;
       }
       $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
       b.classList.add('is-right');
       $('#sum .tile--gap').replaceWith(make('span', 'tile tile--in', n));
-      $('#sum').setAttribute('aria-label', `${sum.a} ${sum.op === '+' ? '더하기' : '빼기'} ${sum.b}, 답은 ${n}`);
+      $('#sum').setAttribute('aria-label', `${sum.a} ${OPS[sum.op][1]} ${sum.b}, 답은 ${n}`);
       $('#math-msg').textContent = `맞았어요! 답은 ${n}.`;
       $('#math-next').focus({ preventScroll: true });
       say(`맞았어요! 답은 ${n}`);
     });
-    $('#numbers').append(b);
-  }
+    return b;
+  };
   $('#math-next').addEventListener('click', newSum);
   document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', newSum));
   $('#op-add').checked = true;
-  drawSum();
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('.todo input')];
   const done = store.get('ready', {}) || {};
   const showDone = () => {
-    const n = boxes.filter((b) => b.checked).length;
-    $('#ready-msg').textContent = n === boxes.length ? '모두 해냈어요. 학교 갈 준비 끝!' : n ? `${n}가지를 해냈어요.` : '';
+    const mine = boxes.filter((b) => b.closest('.todo').dataset.grade === String(grade));
+    const n = mine.filter((b) => b.checked).length;
+    $('#ready-msg').textContent = n === mine.length ? (grade === 2 ? '모두 해냈어요. 정말 멋져요!' : '모두 해냈어요. 학교 갈 준비 끝!') : n ? `${n}가지를 해냈어요.` : '';
   };
   boxes.forEach((b) => {
     b.checked = done[b.name] === true;
     b.addEventListener('change', () => { done[b.name] = b.checked; store.set('ready', done); showDone(); });
   });
-  showDone();
+
+  /* 학년 */
+  const swaps = [...document.querySelectorAll('[data-two]')].map((e) => [e, e.textContent]);
+  const setGrade = (first) => {
+    $('#grade-' + grade).checked = true;
+    swaps.forEach(([e, one]) => { e.textContent = grade === 2 ? e.dataset.two : one; });
+    document.querySelectorAll('[data-grade]').forEach((e) => { e.hidden = e.dataset.grade !== String(grade); });
+    drawWord(first && grade === 1);
+    showKept();
+    $('#letter-big').textContent = syllable();
+    if (grade === 1 && $('#op-mul').checked) $('#op-add').checked = true;
+    if (first && grade === 1) drawSum(); else newSum();
+    showDone();
+  };
+  document.querySelectorAll('input[name="grade"]').forEach((r) => r.addEventListener('change', () => {
+    grade = Number(r.value);
+    store.set('grade', grade);
+    setGrade(false);
+  }));
+  setGrade(true);
 })();

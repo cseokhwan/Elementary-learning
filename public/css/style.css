@@ -1,5 +1,5 @@
 /* Hallmark · shape: Map / Diagram · genre: playful · theme: Hum (deal 1/3, seed playful-friendly-learning-first-9f80·7c736619·2026-12-26·r0) · job: try · draw: fca146
- * hero: Counter · nav: floating pill · footer: statement · imagery: photographs, library 4, natural, inside the word game · signature: the photo word game, playable on the first screen
+ * hero: Counter · nav: floating pill · footer: statement · imagery: photographs, library 9, natural, inside the word game · signature: the photo word game, playable on the first screen
  * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a reading card could be any app; every section is a grade 1 task that works instead */
 /* Hallmark · waive 39b · three answer keys at 72px inside the word game · a 1학년 child taps the missing syllable of the 낱말 with a whole thumb, so each key outgrows a marketing button */
@@ -55,6 +55,9 @@ html:not(.js) .js-only { display: none; }
 .nav nav a:hover { background: var(--color-paper-3); }
 section[id] { scroll-margin-top: var(--space-3xl); }
 
+.grade { margin-left: auto; }
+.grade label { min-height: 44px; padding: 0 var(--space-md); font-weight: 600; white-space: nowrap; }
+
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; min-height: calc(100svh - 76px); padding-block: var(--space-lg) var(--space-xl); }
 .hero h1 { font-size: clamp(2.5rem, 4.6vw + 0.4rem, 4.75rem); }
@@ -67,6 +70,10 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .tiles { display: flex; gap: var(--space-xs); }
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); width: 100%; }
 .pick { min-height: 72px; padding: 0; font-size: 2.25rem; }
+.choices--line .pick { font-size: 1.375rem; }
+.tiles--line { display: block; font: 600 clamp(1.625rem, 2.4vw, 2.25rem)/1.6 var(--font-display); }
+.blank { display: inline-block; min-width: 3.4em; min-height: 1.35em; padding: 0 0.25em; border-radius: var(--radius-input); vertical-align: middle; line-height: 1.35; text-align: center; box-shadow: inset 0 0 0 3px var(--color-muted); }
+.blank--in { min-width: 0; background: var(--color-mint); box-shadow: none; }
 .say { min-height: 1.5em; line-height: 1.5; }
 .strip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); min-height: 56px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); background: var(--grain), var(--fibre), color-mix(in oklab, var(--color-sand) 45%, var(--color-card)); line-height: 1.4; }
 .strip__label { font-size: var(--text-md); }
@@ -90,6 +97,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .keys legend { margin-bottom: var(--space-xs); padding: 0; }
 .key { padding: 0; font-size: 1.625rem; }
 .key[aria-pressed="true"] { --stock: var(--color-ink); --edge-c: var(--color-ink-2); color: var(--color-paper); }
+#ends .key:first-of-type { font-size: 1.0625rem; letter-spacing: -0.04em; }
 
 /* sums */
 .math { padding-top: var(--section-gap); }
@@ -102,6 +110,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .sum { --text-tile: clamp(3.25rem, 13vw, 11rem); display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-block: var(--space-2xl); }
 .sum__op { font: 600 clamp(2rem, 8vw, 6rem)/1 var(--font-display); }
 .numbers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-md) var(--space-sm); margin-bottom: var(--space-xl); }
+.numbers--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .numbers .btn { min-height: 80px; padding: 0; font-size: 2.25rem; font-variant-numeric: tabular-nums; }
 
 /* ready */
@@ -135,7 +144,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
   .hero, .letter { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: 0; }
   .hero .lead { margin: var(--space-sm) 0 var(--space-lg); }
-  .numbers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .numbers:not(.numbers--four) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .index li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); padding-block: var(--space-md); }
 }
 @media (max-width: 40rem) {
@@ -148,7 +157,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
   .hero .lead { margin: var(--space-xs) 0 var(--space-sm); font-size: 1rem; }
   .hero h1 { font-size: 2.125rem; }
   .quiz { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-md); }
-  .quiz__photo { min-height: 0; aspect-ratio: 2 / 1; }
+  .quiz__photo { min-height: 0; aspect-ratio: 9 / 4; }
   .quiz__play { gap: var(--space-sm); }
   #word-next, .hero__text .btn, .math__foot .btn { width: 100%; }
   .key { min-height: 48px; font-size: 1.375rem; }
