@@ -30,7 +30,7 @@
 <a class="skip" href="#main">놀이로 바로 가기</a>
 
 <header class="nav">
-  <a class="nav__mark" href="#main" aria-label="초등학생 학습도움 처음으로"><span>초등학생 </span>학습도움</a>
+  <a class="nav__mark" href="#word" aria-label="초등학생 학습도움 처음으로"><span>초등학생 </span>학습도움</a>
   <button class="who-open js-only" id="who-open" type="button" aria-haspopup="dialog">아이 추가</button>
   <fieldset class="seg grade js-only"><legend class="visually-hidden">학년 고르기</legend>
     <input type="radio" name="grade" id="grade-1" value="1" checked><label for="grade-1">1학년</label>
@@ -68,7 +68,7 @@
   </form>
 </dialog>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero container" id="word">
     <div class="hero__text">
       <h1 data-two="바르게 쓴 말을 찾아요">사진 보고 글자를 찾아요</h1>
@@ -153,6 +153,7 @@
       </div>
       <p class="habit__done" id="habit-msg" role="status"></p>
     </div>
+    <p class="turn"><a href="#ready">학교 갈 준비도 해 보기</a></p>
     <ul class="todo todo--two">
       <li><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
       <li><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
@@ -171,6 +172,7 @@
         <h2 data-two="스스로 하는 2학년이에요">학교 갈 준비, 할 수 있어요</h2>
         <p class="lead">해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
         <p class="ready__done" id="ready-msg" role="status"></p>
+        <p class="turn"><a href="#habit">생활 습관으로 돌아가기</a></p>
       </div>
       <ul class="todo" data-grade="1">
         <li><label><input type="checkbox" name="ready-name"><span>내 이름을 한글로 써요</span><small>성과 이름을 또박또박</small></label></li>
@@ -193,6 +195,7 @@
     <div class="link__head">
       <h2>다른 기기와 이어 쓰기</h2>
       <p class="lead">휴대폰에서 모은 도장을 태블릿에서도 봐요. 어른과 함께 연결해요.</p>
+      <p class="turn"><a href="#stamp">도장으로 돌아가기</a></p>
     </div>
     <div class="link__off" id="link-off">
       <div>

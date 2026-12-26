@@ -575,6 +575,26 @@
   // 아이가 둘 이상이면 하루에 한 번, 처음 열 때 누구인지 물어봅니다
   if (kids.length > 1 && store.get('asked', '') !== today()) { store.set('asked', today()); showWho(); }
 
+  /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
+  const screens = [...document.querySelectorAll('main > section')];
+  const TAB = { ready: 'habit', link: 'stamp' };
+  const openTab = () => {
+    const id = location.hash.slice(1);
+    const next = screens.find((x) => x.id === id) ?? (id ? null : screens[0]);
+    if (!next && document.querySelector('.is-on')) return;
+    const shown = next ?? screens[0];
+    if (canSpeak) speechSynthesis.cancel();
+    screens.forEach((x) => x.classList.toggle('is-on', x === shown));
+    document.documentElement.dataset.tab = shown.id;
+    document.querySelectorAll('.nav nav a').forEach((a) => {
+      if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    scrollTo({ top: 0, behavior: 'instant' });
+  };
+  addEventListener('hashchange', openTab);
+  openTab();
+  document.documentElement.classList.add('tabs');
+
   /* 기기 연결: 연결한 기기끼리만 기록을 주고받습니다. 연결하지 않으면 아무것도 보내지 않습니다 */
   let link = store.get('link', null);
   let devices = [];
