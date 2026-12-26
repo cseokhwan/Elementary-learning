@@ -4,7 +4,7 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a reading card could be any app; every section is a grade 1 task that works instead */
 /* Hallmark · waive 39b · three answer keys at 72px inside the word game · a 1학년 child taps the missing syllable of the 낱말 with a whole thumb, so each key outgrows a marketing button */
 /* Hallmark · dismissed F4 · only the listen button is filled navy; the syllable keys are answer choices on plain paper */
-/* Hallmark · dismissed 40 · the red margin line sits at 31px (7px on phones), always inside the gutter, so no text crosses it; the grid lines behind text are 94% light */
+/* Hallmark · dismissed 40 · the red margin line sits at 31px (11px on tablets, 7px on phones), always inside the gutter, so no text crosses it; the grid lines behind text are 94% light */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -153,6 +153,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .foot :focus-visible { outline-color: var(--color-accent); }
 
 @media (max-width: 60rem) {
+  :root { --margin-at: 11px; }
   .hero, .letter { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: 0; }
   .todo--two { grid-template-columns: minmax(0, 1fr); }
