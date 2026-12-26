@@ -1,87 +1,224 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  // 낱말을 더하려면 images 폴더에 사진을 넣고 이 목록에 한 줄을 추가하세요.
-  // asks의 첫 번째는 첫 바퀴, 두 번째는 둘째 바퀴 문제입니다. [빈칸이 될 글자의 자리(0부터), 틀린 글자, 틀린 글자]
-  const LIST = [
-    { word: '사과', img: 'images/apple.jpg', hint: '빨갛고 아삭한 과일이에요.', alt: '빨간 과일이 가득 담긴 바구니', asks: [[0, '소', '시'], [1, '가', '구']] },
-    { word: '포도', img: 'images/grape.jpg', hint: '알이 송이송이 달린 과일이에요.', alt: '잎 아래 송이로 달린 보라색 과일', asks: [[1, '두', '다'], [0, '보', '파']] },
-    { word: '기차', img: 'images/train.jpg', hint: '칙칙폭폭, 철길 위를 달려요.', alt: '역에 서 있는 빨간 탈것', asks: [[1, '초', '처'], [0, '가', '거']] },
-    { word: '구두', img: 'images/shoes.jpg', hint: '멋진 날에 신어요.', alt: '끈을 묶는 검은 가죽 신발 한 켤레', asks: [[0, '가', '누'], [1, '도', '투']] },
-    { word: '가위', img: 'images/scissors.jpg', hint: '종이를 싹둑싹둑 잘라요.', alt: '종이 위에 놓인 자르는 도구 두 개', asks: [[0, '거', '고'], [1, '아', '이']] },
-    { word: '자전거', img: 'images/bicycle.jpg', hint: '바퀴가 두 개, 발로 굴려요.', alt: '돌담에 기대 놓은 바퀴 두 개짜리 탈것', asks: [[0, '저', '차'], [2, '고', '가']] },
-    { word: '열쇠', img: 'images/key.jpg', hint: '잠긴 문을 찰칵 열어요.', alt: '자물쇠와 함께 놓인 여는 도구 두 개', asks: [[1, '소', '수'], [0, '얼', '알']] },
-    { word: '고양이', img: 'images/cat.jpg', hint: '야옹 하고 울어요.', alt: '눈밭에 서서 뒤를 돌아보는 줄무늬 동물', asks: [[2, '아', '우'], [0, '구', '거']] },
-    { word: '딸기', img: 'images/strawberry.jpg', hint: '빨갛고 씨가 콕콕 박힌 과일이에요.', alt: '유리그릇에 담긴 빨간 과일', asks: [[1, '가', '구'], [0, '달', '탈']] },
-    { word: '나무', img: 'images/tree.jpg', hint: '뿌리와 가지와 잎이 있어요.', alt: '풀밭에 홀로 서 있는 키 큰 식물', asks: [[0, '너', '노'], [1, '모', '머']] },
-    { word: '레몬', img: 'images/lemon.jpg', hint: '노랗고 아주 신 과일이에요.', alt: '통째로 놓인 노란 과일과 반으로 자른 조각', asks: [[0, '라', '네'], [1, '문', '논']] },
-    { word: '병아리', img: 'images/chick.jpg', hint: '삐악삐악, 아기 닭이에요.', alt: '짚 위에 선 보송보송한 아기 새', asks: [[2, '라', '루'], [0, '방', '봉']] },
-  ];
-  const WORDS = [0, 1].flatMap((round) => LIST.map(({ asks, ...w }) => ({ ...w, gap: asks[round][0], wrong: asks[round].slice(1) })));
-
-  // 날마다 앞에서부터 6문제씩 나옵니다. 한 묶음(6줄) 안에서는 사진이 겹치지 않게 적어 주세요.
-  // 2학년 맞춤법 문장: [사진, 사진 설명, 빈칸 앞, 바른 말, 빈칸 뒤, 틀린 말, 틀린 말]
-  const LINES = [
-    ['apple', '바구니에 가득 담긴 빨간 사과', '사과를', '깎아', '먹어요.', '깍아', '까까'],
-    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도가', '많이', '열렸어요.', '마니', '만이'],
-    ['train', '역에 서 있는 빨간 기차', '기차에', '앉아서', '가요.', '안자서', '앉자서'],
-    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두 끈을', '묶어요', '.', '묵어요', '무꺼요'],
-    ['scissors', '종이 위에 놓인 가위 두 개', '가위로 종이를', '잘라요', '.', '짤라요', '잘나요'],
-    ['bicycle', '돌담에 기대 놓은 자전거', '자전거를 타고', '싶어요', '.', '십어요', '시퍼요'],
-    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠를', '찾았어요', '.', '차잤어요', '찾앗어요'],
-    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가 눈을', '밟아요', '.', '발바요', '밥아요'],
-    ['strawberry', '유리그릇에 담긴 빨간 딸기', '그릇에 딸기를', '담았어요', '.', '다맜어요', '담앗어요'],
-    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무가 아주', '높아요', '.', '노파요', '놉아요'],
-    ['lemon', '통째로 놓인 레몬과 반으로 자른 조각', '레몬을 반으로', '나눴어요', '.', '나눳어요', '나누었서요'],
-    ['chick', '짚 위에 선 보송보송한 병아리', '병아리가 짚 위에', '있어요', '.', '잇어요', '이써요'],
-    ['apple', '바구니에 가득 담긴 빨간 사과', '사과가 참', '맛있어요', '.', '마싯어요', '맛잇어요'],
-    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도를', '씻어', '먹어요.', '씼어', '씨서'],
-    ['train', '역에 서 있는 빨간 기차', '기차가', '늦게', '왔어요.', '늗게', '늦개'],
-    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두를', '깨끗이', '닦아요.', '깨끗히', '깨끄시'],
-    ['scissors', '종이 위에 놓인 가위 두 개', '오린 종이를 풀로', '붙여요', '.', '부쳐요', '붇여요'],
-    ['bicycle', '돌담에 기대 놓은 자전거', '자전거가 돌담', '옆에', '있어요.', '엽에', '여페'],
-    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠로 문을', '열었어요', '.', '여렀어요', '열엇어요'],
-    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이 털은', '부드러워요', '.', '부드러와요', '부드러어요'],
-    ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기를 다', '먹었어요', '.', '머것어요', '먹엇어요'],
-    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무 그늘에', '앉아요', '.', '안자요', '앉자요'],
-    ['lemon', '통째로 놓인 레몬과 반으로 자른 조각', '레몬은 맛이', '시어요', '.', '시여요', '싀어요'],
-    ['chick', '짚 위에 선 보송보송한 병아리', '병아리가 작은 발로', '걸어요', '.', '거러요', '걷어요'],
-    ['apple', '바구니에 가득 담긴 빨간 사과', '사과 껍질을', '벗겨요', '.', '벋겨요', '벗껴요'],
-    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도알이', '굵어요', '.', '굴거요', '국어요'],
-    ['train', '역에 서 있는 빨간 기차', '기차가 터널을', '지나갔어요', '.', '지나갓어요', '지나가써요'],
-    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두가 발에 꼭', '맞아요', '.', '마자요', '맏아요'],
-    ['scissors', '종이 위에 놓인 가위 두 개', '가위는', '조심해서', '써요.', '조심헤서', '조심애서'],
-    ['bicycle', '돌담에 기대 놓은 자전거', '자전거를 타다', '넘어졌어요', '.', '넘어젔어요', '너머졌어요'],
-    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠를 서랍에', '두었어요', '.', '두엇어요', '두워써요'],
-    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가', '낮잠을', '자요.', '낫잠을', '낮짬을'],
-    ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기가 빨갛게', '익었어요', '.', '이겄어요', '익엇어요'],
-    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나뭇잎이 바람에', '떨어져요', '.', '떠러져요', '떨어저요'],
-    ['lemon', '통째로 놓인 레몬과 반으로 자른 조각', '레몬 껍질이', '얇아요', '.', '얄바요', '얇바요'],
-    ['chick', '짚 위에 선 보송보송한 병아리', '병아리가 물을', '마셔요', '.', '마서요', '마쎠요'],
-    ['apple', '바구니에 가득 담긴 빨간 사과', '사과 하나를', '골랐어요', '.', '골랏어요', '골라써요'],
-    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도를 접시에', '얹어요', '.', '언저요', '얺어요'],
-    ['train', '역에 서 있는 빨간 기차', '기차를', '놓치지', '않았어요.', '놋치지', '노치지'],
-    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두를', '벗고', '들어가요.', '벋고', '벗꼬'],
-    ['scissors', '종이 위에 놓인 가위 두 개', '가위를 제자리에', '넣었어요', '.', '너었어요', '넣엇어요'],
-    ['bicycle', '돌담에 기대 놓은 자전거', '자전거 바퀴가', '굴러가요', '.', '굴어가요', '굴러까요'],
-    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠로 문을', '잠가요', '.', '잠궈요', '잠거요'],
-    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가 문 뒤에', '숨었어요', '.', '숨엇어요', '수멌어요'],
-    ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기를 꼭꼭', '씹어요', '.', '씨버요', '씹워요'],
-    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무 아래에', '모였어요', '.', '모엿어요', '모여써요'],
-    ['lemon', '통째로 놓인 레몬과 반으로 자른 조각', '레몬 향기가', '좋아요', '.', '조아요', '좋와요'],
-    ['chick', '짚 위에 선 보송보송한 병아리', '병아리가 어미 닭을', '쫓아가요', '.', '쪼차가요', '쫒아가요'],
-    ['apple', '바구니에 가득 담긴 빨간 사과', '사과를 동생과', '나누어', '먹어요.', '나누워', '나눠어'],
-    ['grape', '잎 아래 송이로 달린 보라색 포도', '포도가 다', '없어졌어요', '.', '업서졌어요', '없서졌어요'],
-    ['train', '역에 서 있는 빨간 기차', '기차에서', '내렸어요', '.', '내렷어요', '네렸어요'],
-    ['shoes', '끈을 묶는 검은 구두 한 켤레', '구두에 흙이', '묻었어요', '.', '뭇었어요', '무덨어요'],
-    ['scissors', '종이 위에 놓인 가위 두 개', '가위질을', '가르쳐', '주세요.', '가르켜', '가리쳐'],
-    ['bicycle', '돌담에 기대 놓은 자전거', '자전거를', '끌고', '가요.', '끓고', '끌꼬'],
-    ['key', '자물쇠와 함께 놓인 열쇠 두 개', '열쇠를', '꽂아', '돌려요.', '꼽아', '꼬자'],
-    ['cat', '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', '고양이가 꼬리를', '흔들어요', '.', '흔드러요', '흔들러요'],
-    ['strawberry', '유리그릇에 담긴 빨간 딸기', '딸기가', '몇', '개 있나요?', '멷', '멪'],
-    ['tree', '풀밭에 홀로 서 있는 키 큰 나무', '나무를', '심었어요', '.', '시멌어요', '심엇어요'],
-    ['lemon', '통째로 놓인 레몬과 반으로 자른 조각', '레몬차를 따뜻하게', '끓여요', '.', '끌여요', '끓려요'],
-    ['chick', '짚 위에 선 보송보송한 병아리', '병아리를 살며시', '만졌어요', '.', '만젔어요', '만져써요'],
-  ].map(([img, alt, pre, right, post, ...wrong]) => ({ img: `images/${img}.jpg`, alt, pre, right, post, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` }));
+  // 사진 이름과 낱말. 아이를 나타내는 사진으로도 씁니다
+  const PICS = { apple: '사과', grape: '포도', train: '기차', shoes: '구두', scissors: '가위', bicycle: '자전거', key: '열쇠', cat: '고양이', strawberry: '딸기', tree: '나무', lemon: '레몬', chick: '병아리' };
+  const ALT = { apple: '바구니에 가득 담긴 빨간 사과', grape: '잎 아래 송이로 달린 보라색 포도', train: '역에 서 있는 빨간 기차', shoes: '끈을 묶는 검은 구두 한 켤레', scissors: '종이 위에 놓인 가위 두 개', bicycle: '돌담에 기대 놓은 자전거', key: '자물쇠와 함께 놓인 열쇠 두 개', cat: '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', strawberry: '유리그릇에 담긴 빨간 딸기', tree: '풀밭에 홀로 서 있는 키 큰 나무', lemon: '통째로 놓인 레몬과 반으로 자른 조각', chick: '짚 위에 선 보송보송한 병아리' };
+  // 하루에 한 묶음(글자 하나, 문제 6개)씩 차례로 나옵니다. 묶음마다 꼭 6줄이어야 합니다.
+  // 1학년: [오늘의 글자, 주제 자음, [낱말, 그림, 빈칸이 될 글자의 자리(0부터), 틀린 글자, 틀린 글자, 설명]]
+  const TOPICS = { 1: [
+    ['가', 'ㄱ', [
+      ['가방', 'bag', 0, '거', '고', '책과 필통을 넣어 등에 메요.'],
+      ['고양이', 'cat', 0, '구', '거', '야옹 하고 울어요.'],
+      ['가지', 'eggplant', 0, '거', '구', '길쭉한 보라색 채소예요.'],
+      ['기차', 'train', 0, '가', '거', '칙칙폭폭, 철길 위를 달려요.'],
+      ['거북이', 'turtle', 0, '가', '고', '등딱지를 메고 엉금엉금 기어요.'],
+      ['가위', 'scissors', 0, '거', '고', '종이를 싹둑싹둑 잘라요.'],
+    ]],
+    ['나', 'ㄴ', [
+      ['나비', 'butterfly', 0, '너', '노', '꽃 사이를 팔랑팔랑 날아요.'],
+      ['나무', 'tree', 0, '너', '노', '뿌리와 가지와 잎이 있어요.'],
+      ['바나나', 'banana', 2, '너', '노', '길고 노란 껍질을 벗겨 먹어요.'],
+      ['눈사람', 'snowman', 0, '논', '난', '겨울에 눈을 굴려 만들어요.'],
+      ['나팔', 'trumpet', 0, '너', '누', '입으로 불면 빰빰빰 소리가 나요.'],
+      ['비누', 'soap', 1, '노', '너', '손을 씻을 때 거품이 나요.'],
+    ]],
+    ['도', 'ㄷ', [
+      ['도넛', 'donut', 0, '다', '두', '가운데가 뻥 뚫린 달콤한 빵이에요.'],
+      ['포도', 'grape', 1, '두', '다', '알이 송이송이 달린 과일이에요.'],
+      ['다람쥐', 'squirrel', 0, '도', '더', '도토리를 좋아하고 나무를 잘 타요.'],
+      ['구두', 'shoes', 1, '도', '다', '멋진 날에 신어요.'],
+      ['당근', 'carrot', 0, '동', '덩', '토끼가 좋아하는 주황색 채소예요.'],
+      ['돼지', 'pig', 0, '대', '도', '꿀꿀 하고 울어요.'],
+    ]],
+    ['리', 'ㄹ', [
+      ['오리', 'duck', 1, '라', '로', '꽥꽥, 물 위를 헤엄쳐요.'],
+      ['로봇', 'robot', 0, '라', '루', '사람처럼 움직이는 기계예요.'],
+      ['개구리', 'frog', 2, '러', '로', '개굴개굴, 폴짝 뛰어요.'],
+      ['라면', 'ramen', 0, '러', '로', '꼬불꼬불한 면을 끓여 먹어요.'],
+      ['병아리', 'chick', 2, '라', '루', '삐악삐악, 아기 닭이에요.'],
+      ['레몬', 'lemon', 0, '라', '로', '노랗고 아주 신 과일이에요.'],
+    ]],
+    ['무', 'ㅁ', [
+      ['무지개', 'rainbow', 0, '모', '머', '비가 그친 하늘에 뜨는 일곱 빛깔이에요.'],
+      ['문어', 'octopus', 0, '몬', '먼', '바다에 살고 다리가 여덟 개예요.'],
+      ['나무', 'tree', 1, '모', '머', '뿌리와 가지와 잎이 있어요.'],
+      ['모자', 'hat', 0, '무', '마', '햇볕을 가리려고 머리에 써요.'],
+      ['거미', 'spider', 1, '마', '모', '실을 뽑아 집을 지어요.'],
+      ['목도리', 'scarf', 0, '먹', '막', '추운 날 목에 둘러요.'],
+    ]],
+    ['바', 'ㅂ', [
+      ['바나나', 'banana', 0, '버', '보', '길고 노란 껍질을 벗겨 먹어요.'],
+      ['버스', 'bus', 0, '바', '보', '여러 사람이 함께 타는 큰 차예요.'],
+      ['바지', 'pants', 0, '버', '부', '두 다리를 넣어 입어요.'],
+      ['나비', 'butterfly', 1, '바', '부', '꽃 사이를 팔랑팔랑 날아요.'],
+      ['수박', 'watermelon', 1, '벅', '복', '겉은 초록, 속은 빨간 여름 과일이에요.'],
+      ['비행기', 'plane', 0, '바', '부', '하늘을 나는 탈것이에요.'],
+    ]],
+    ['사', 'ㅅ', [
+      ['사과', 'apple', 0, '소', '시', '빨갛고 아삭한 과일이에요.'],
+      ['상어', 'shark', 0, '성', '송', '바다에 살고 이빨이 뾰족해요.'],
+      ['사자', 'lion', 0, '서', '소', '갈기가 멋진 동물의 왕이에요.'],
+      ['수박', 'watermelon', 0, '소', '사', '겉은 초록, 속은 빨간 여름 과일이에요.'],
+      ['사탕', 'candy', 0, '서', '수', '입에 넣고 살살 녹여 먹어요.'],
+      ['신발', 'sneaker', 0, '산', '순', '밖에 나갈 때 발에 신어요.'],
+    ]],
+    ['우', 'ㅇ', [
+      ['우산', 'umbrella', 0, '오', '아', '비 오는 날에 써요.'],
+      ['오리', 'duck', 0, '아', '우', '꽥꽥, 물 위를 헤엄쳐요.'],
+      ['우유', 'milk', 0, '오', '어', '하얗고 고소한 마실 것이에요.'],
+      ['여우', 'fox', 1, '오', '아', '꼬리가 풍성한 주황색 동물이에요.'],
+      ['오이', 'cucumber', 1, '아', '우', '길쭉한 초록 채소예요.'],
+      ['양말', 'socks', 0, '영', '용', '신발을 신기 전에 발에 신어요.'],
+    ]],
+    ['자', 'ㅈ', [
+      ['자동차', 'car', 0, '저', '조', '바퀴 네 개로 도로를 달려요.'],
+      ['모자', 'hat', 1, '저', '조', '햇볕을 가리려고 머리에 써요.'],
+      ['자전거', 'bicycle', 0, '저', '주', '바퀴가 두 개, 발로 굴려요.'],
+      ['지구', 'earth', 0, '자', '주', '우리가 사는 둥근 별이에요.'],
+      ['사자', 'lion', 1, '저', '주', '갈기가 멋진 동물의 왕이에요.'],
+      ['주사위', 'dice', 0, '자', '조', '던지면 점이 몇 개 나올까요?'],
+    ]],
+    ['차', 'ㅊ', [
+      ['기차', 'train', 1, '초', '처', '칙칙폭폭, 철길 위를 달려요.'],
+      ['치즈', 'cheese', 0, '차', '추', '우유로 만든 노란 먹을거리예요.'],
+      ['자동차', 'car', 2, '초', '추', '바퀴 네 개로 도로를 달려요.'],
+      ['초콜릿', 'chocolate', 0, '차', '추', '달콤하고 쌉싸름한 갈색 간식이에요.'],
+      ['축구공', 'ball', 0, '착', '촉', '발로 뻥 차며 놀아요.'],
+      ['칫솔', 'toothbrush', 0, '찻', '춧', '이를 닦을 때 써요.'],
+    ]],
+    ['코', 'ㅋ', [
+      ['코끼리', 'elephant', 0, '카', '쿠', '코가 아주 긴 큰 동물이에요.'],
+      ['쿠키', 'cookie', 0, '코', '카', '바삭하게 구운 과자예요.'],
+      ['코알라', 'koala', 0, '커', '쿠', '나무에 매달려 잠을 많이 자요.'],
+      ['카메라', 'camera', 0, '커', '코', '찰칵, 사진을 찍어요.'],
+      ['초콜릿', 'chocolate', 1, '칼', '컬', '달콤하고 쌉싸름한 갈색 간식이에요.'],
+      ['케이크', 'cake', 2, '코', '카', '생일에 촛불을 꽂아요.'],
+    ]],
+    ['토', 'ㅌ', [
+      ['토끼', 'rabbit', 0, '타', '투', '귀가 길고 깡충깡충 뛰어요.'],
+      ['택시', 'taxi', 0, '톡', '턱', '손님이 가자는 곳으로 가 줘요.'],
+      ['토마토', 'tomato', 0, '터', '티', '빨갛고 동글동글한 채소예요.'],
+      ['트럭', 'truck', 0, '토', '타', '무거운 짐을 싣고 달려요.'],
+      ['텐트', 'tent', 0, '탄', '톤', '캠핑 가서 그 안에서 자요.'],
+      ['태양', 'sun', 0, '토', '터', '낮에 하늘에서 밝게 빛나요.'],
+    ]],
+    ['피', 'ㅍ', [
+      ['피자', 'pizza', 0, '파', '푸', '동그란 빵 위에 치즈가 쭉 늘어나요.'],
+      ['포도', 'grape', 0, '파', '피', '알이 송이송이 달린 과일이에요.'],
+      ['피아노', 'piano', 0, '파', '포', '하얀 건반과 까만 건반을 눌러요.'],
+      ['풍선', 'balloon', 0, '팡', '핑', '바람을 넣으면 둥둥 떠요.'],
+      ['편지', 'letter', 0, '판', '푼', '하고 싶은 말을 써서 보내요.'],
+      ['펭귄', 'penguin', 0, '팽', '퐁', '얼음 나라에서 뒤뚱뒤뚱 걸어요.'],
+    ]],
+    ['하', 'ㅎ', [
+      ['하마', 'hippo', 0, '허', '호', '입이 아주 크고 물을 좋아해요.'],
+      ['호랑이', 'tiger', 0, '하', '허', '어흥! 줄무늬가 있어요.'],
+      ['하트', 'heart', 0, '호', '후', '사랑하는 마음을 그린 모양이에요.'],
+      ['휴지', 'tissue', 0, '하', '호', '둘둘 풀어서 닦을 때 써요.'],
+      ['햄버거', 'burger', 0, '함', '험', '빵 사이에 고기와 채소를 넣어요.'],
+      ['화분', 'plant', 0, '하', '호', '흙을 담아 식물을 키워요.'],
+    ]],
+  // 2학년: [오늘의 글자, 주제, [사진, 빈칸 앞, 바른 말, 빈칸 뒤, 틀린 말, 틀린 말]]
+  ], 2: [
+    ['먹', '받침 ㄱ', [
+      ['apple', '사과를', '깎아', '먹어요.', '깍아', '까까'],
+      ['shoes', '구두 끈을', '묶어요', '.', '묵어요', '무꺼요'],
+      ['strawberry', '딸기를 다', '먹었어요', '.', '머것어요', '먹엇어요'],
+      ['chick', '병아리가 아직', '작아요', '.', '자가요', '작가요'],
+      ['strawberry', '딸기가 빨갛게', '익었어요', '.', '이겄어요', '익엇어요'],
+      ['grape', '포도알이', '굵어요', '.', '굴거요', '국어요'],
+    ]],
+    ['담', '받침 ㅁ', [
+      ['strawberry', '그릇에 딸기를', '담았어요', '.', '다맜어요', '담앗어요'],
+      ['cat', '고양이가 문 뒤에', '숨었어요', '.', '숨엇어요', '수멌어요'],
+      ['tree', '나무를', '심었어요', '.', '시멌어요', '심엇어요'],
+      ['bicycle', '자전거를 타다', '넘어졌어요', '.', '넘어젔어요', '너머졌어요'],
+      ['key', '열쇠로 문을', '잠가요', '.', '잠궈요', '잠거요'],
+      ['scissors', '가위는', '조심해서', '써요.', '조심헤서', '조심애서'],
+    ]],
+    ['좋', '받침 ㅎ', [
+      ['lemon', '레몬 향기가', '좋아요', '.', '조아요', '좋와요'],
+      ['grape', '포도가', '많이', '열렸어요.', '마니', '만이'],
+      ['lemon', '레몬차를 따뜻하게', '끓여요', '.', '끌여요', '끓려요'],
+      ['train', '기차를', '놓치지', '않았어요.', '놋치지', '노치지'],
+      ['cat', '고양이는 물을 좋아하지', '않아요', '.', '안아요', '않하요'],
+      ['scissors', '가위를 제자리에', '넣었어요', '.', '너었어요', '넣엇어요'],
+    ]],
+    ['잡', '받침 ㅂ', [
+      ['strawberry', '딸기를 꼭꼭', '씹어요', '.', '씨버요', '씹워요'],
+      ['grape', '포도알을', '집어', '먹어요.', '지버', '집워'],
+      ['apple', '사과를 두 손으로', '잡아요', '.', '자바요', '잡바요'],
+      ['cat', '고양이가 눈을', '밟아요', '.', '발바요', '밥아요'],
+      ['grape', '포도가 다', '없어졌어요', '.', '업서졌어요', '없서졌어요'],
+      ['lemon', '레몬 껍질이', '얇아요', '.', '얄바요', '얇바요'],
+    ]],
+    ['씻', '받침 ㅅ', [
+      ['grape', '포도를', '씻어', '먹어요.', '씼어', '씨서'],
+      ['apple', '사과가 참', '맛있어요', '.', '마싯어요', '맛잇어요'],
+      ['shoes', '구두를', '벗고', '들어가요.', '벋고', '벗꼬'],
+      ['tree', '가을 바람에', '나뭇잎이', '떨어져요.', '나문잎이', '나뭍잎이'],
+      ['shoes', '구두를', '깨끗이', '닦아요.', '깨끗히', '깨끄시'],
+      ['apple', '사과 껍질을', '벗겨요', '.', '벋겨요', '벗껴요'],
+    ]],
+    ['찾', '받침 ㅈ, ㅊ', [
+      ['key', '열쇠를', '찾았어요', '.', '차잤어요', '찾앗어요'],
+      ['chick', '병아리가 어미 닭을', '쫓아가요', '.', '쪼차가요', '쫒아가요'],
+      ['shoes', '구두가 발에 꼭', '맞아요', '.', '마자요', '맏아요'],
+      ['cat', '고양이가', '낮잠을', '자요.', '낫잠을', '낮짬을'],
+      ['key', '열쇠를', '꽂아', '돌려요.', '꼽아', '꼬자'],
+      ['train', '기차가', '늦게', '왔어요.', '늗게', '늦개'],
+    ]],
+    ['높', '받침 ㅌ, ㅍ', [
+      ['tree', '나무가 아주', '높아요', '.', '노파요', '놉아요'],
+      ['scissors', '오린 종이를 풀로', '붙여요', '.', '부쳐요', '붇여요'],
+      ['bicycle', '자전거를 타고', '싶어요', '.', '십어요', '시퍼요'],
+      ['strawberry', '딸기는', '잎이', '초록색이에요.', '입이', '이피'],
+      ['bicycle', '자전거가 돌담', '옆에', '있어요.', '엽에', '여페'],
+      ['tree', '나무가 모이면', '숲이', '돼요.', '숩이', '수피'],
+    ]],
+    ['열', '받침 ㄹ', [
+      ['key', '열쇠로 문을', '열었어요', '.', '여렀어요', '열엇어요'],
+      ['tree', '나뭇잎이 바람에', '떨어져요', '.', '떠러져요', '떨어저요'],
+      ['cat', '고양이가 꼬리를', '흔들어요', '.', '흔드러요', '흔들러요'],
+      ['bicycle', '자전거를', '끌고', '가요.', '끓고', '끌꼬'],
+      ['scissors', '가위로 종이를', '잘라요', '.', '짤라요', '잘나요'],
+      ['chick', '병아리가 작은 발로', '걸어요', '.', '거러요', '걷어요'],
+    ]],
+    ['있', '받침 ㅆ', [
+      ['chick', '병아리가 짚 위에', '있어요', '.', '잇어요', '이써요'],
+      ['lemon', '레몬을 반으로', '나눴어요', '.', '나눳어요', '나누었서요'],
+      ['train', '기차가 터널을', '지나갔어요', '.', '지나갓어요', '지나가써요'],
+      ['key', '열쇠를 서랍에', '두었어요', '.', '두엇어요', '두워써요'],
+      ['train', '기차에서', '내렸어요', '.', '내렷어요', '네렸어요'],
+      ['tree', '나무 아래에', '모였어요', '.', '모엿어요', '모여써요'],
+    ]],
+    ['앉', '받침 ㄴ, ㄵ', [
+      ['train', '기차에', '앉아서', '가요.', '안자서', '앉자서'],
+      ['shoes', '구두를 발에', '신어요', '.', '시너요', '신워요'],
+      ['tree', '나무 그늘에', '앉아요', '.', '안자요', '앉자요'],
+      ['chick', '병아리를 살며시', '만졌어요', '.', '만젔어요', '만져써요'],
+      ['grape', '포도를 접시에', '얹어요', '.', '언저요', '얺어요'],
+      ['chick', '병아리를 살포시', '안아요', '.', '않아요', '아나요'],
+    ]],
+    ['셔', '모음 ㅓ, ㅕ, ㅝ', [
+      ['chick', '병아리가 물을', '마셔요', '.', '마서요', '마쎠요'],
+      ['lemon', '레몬은 맛이', '시어요', '.', '시여요', '싀어요'],
+      ['apple', '사과를 동생과', '나누어', '먹어요.', '나누워', '나눠어'],
+      ['scissors', '가위질을', '가르쳐', '주세요.', '가르켜', '가리쳐'],
+      ['cat', '고양이 털은', '부드러워요', '.', '부드러와요', '부드러어요'],
+      ['bicycle', '자전거 바퀴가', '굴러가요', '.', '굴어가요', '굴러까요'],
+    ]],
+    ['샀', '받침 ㅆ', [
+      ['apple', '사과 하나를', '골랐어요', '.', '골랏어요', '골라써요'],
+      ['train', '기차가 역에', '섰어요', '.', '섯어요', '서써요'],
+      ['bicycle', '새 자전거를', '샀어요', '.', '삿어요', '사써요'],
+      ['cat', '고양이가 쿨쿨', '잤어요', '.', '잣어요', '자써요'],
+      ['shoes', '구두에 흙이', '묻었어요', '.', '뭇었어요', '무덨어요'],
+      ['tree', '나무가 쑥쑥', '자랐어요', '.', '자랏어요', '자라써요'],
+    ]],
+  ] };
+  const WORDS = TOPICS[1].flatMap(([, , rows]) => rows.map(([word, img, gap, a, b, hint]) => ({ word, img: PICS[img] ? `images/${img}.jpg` : `images/w/${img}.webp`, alt: '', drawing: !PICS[img], gap, wrong: [a, b], hint })));
+  const LINES = TOPICS[2].flatMap(([, , rows]) => rows.map(([img, pre, right, post, ...wrong]) => ({ img: `images/${img}.jpg`, alt: ALT[img], pre, right, post, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` })));
 
   const canSpeak = 'speechSynthesis' in window;
   const say = (text) => {
@@ -94,10 +231,10 @@
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   };
-  if (!canSpeak) ['#word-say', '#letter-say'].forEach((s) => { $(s).hidden = true; });
+  if (!canSpeak) $('#word-say').hidden = true;
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt'];
+  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -105,7 +242,6 @@
     set(k, v, id = kid) { try { localStorage.setItem(place(k, id), JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
   };
   /* 아이들: 이름 대신 낱말 사진 하나로 구별합니다 */
-  const PICS = Object.fromEntries(LIST.map((x) => [x.img.slice(7, -4), x.word]));
   const MAX_KIDS = 6;
   const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, '0')).join('');
   let kid = 'first';
@@ -134,6 +270,7 @@
   const key = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   const today = () => key(new Date());
   const bank = (g) => (g === 2 ? LINES : WORDS);
+  const topicAt = (n) => TOPICS[grade][Math.floor(n / DAILY_WORDS)];
   const startOf = (g) => { const d = new Date(); return (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * DAILY_WORDS) % bank(g).length; };
   const readDaily = () => {
     const s = store.get('daily', {}) || {};
@@ -158,9 +295,10 @@
   };
   const showDaily = () => {
     const { words, sums } = daily[grade];
-    const [thing, ask] = grade === 2 ? ['문장', '바른 말을 눌러요.'] : ['낱말', '알맞은 글자를 눌러요.'];
+    const thing = grade === 2 ? '문장' : '낱말';
+    const [syl, about] = topicAt(startOf(grade));
     $('#word-lead').textContent = wordsDone() ? `오늘의 ${josa(thing, '을', '를')} 다 풀었어요. 더 풀어도 좋아요.`
-      : words.length ? `오늘의 ${thing} ${DAILY_WORDS}문제 중 ${words.length}문제를 풀었어요.` : `오늘의 ${thing} ${DAILY_WORDS}문제예요. ${ask}`;
+      : words.length ? `오늘의 ${thing} ${DAILY_WORDS}문제 중 ${words.length}문제를 풀었어요.` : `오늘의 글자는 ‘${syl}’, ${about} ${thing} ${DAILY_WORDS}문제예요.`;
     $('#math-lead').textContent = sumsDone() ? '오늘의 셈을 다 풀었어요. 더 풀어도 좋아요.'
       : sums ? `오늘의 셈 ${DAILY_SUMS}문제 중 ${sums}문제를 풀었어요.` : `오늘의 셈은 ${DAILY_SUMS}문제예요.`;
     const [to, label] = !wordsDone() ? ['#word', `${thing} 풀러 가기`] : !sumsDone() ? ['#math', '셈 풀러 가기'] : ['#stamp', '도장 보러 가기'];
@@ -203,11 +341,12 @@
   };
   const rightOf = (q) => q.right ?? q.word[q.gap];
   const load = (key, ok) => { const v = store.get(key, []); return new Set(Array.isArray(v) ? v.filter(ok) : []); };
-  const loadKept = () => ({ 1: load('words', (w) => LIST.some((x) => x.word === w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)) });
+  const NAMES = new Set([...Object.values(PICS), ...WORDS.map((x) => x.word)]);
+  const loadKept = () => ({ 1: load('words', (w) => NAMES.has(w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)) });
   let kept = loadKept();
   const showKept = () => {
     const set = kept[grade];
-    const [name, all] = grade === 2 ? ['내가 맞힌 말', LINES.length] : ['내가 모은 낱말', LIST.length];
+    const [name, all] = grade === 2 ? ['내가 맞힌 말', LINES.length] : ['내가 모은 낱말', NAMES.size];
     $('#word-kept').textContent = set.size ? [...set].slice(-12).join(' ') : '맞히면 여기에 붙어요.';
     $('.strip__label').textContent = !set.size ? name : set.size < all ? `${name} ${set.size}개` : grade === 2 ? '모두 바르게 맞혔어요!' : '낱말을 모두 모았어요!';
   };
@@ -215,9 +354,80 @@
     const gone = () => img.remove();
     if (img.complete && !img.naturalWidth) gone(); else img.addEventListener('error', gone, { once: true });
   };
+  /* 오늘의 글자 만들기: 그날 첫 문제 앞에 나오고, 글자 단추를 누르면 다시 할 수 있습니다 */
+  const CONS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const VOWS = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const ENDS = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  const EASY = [[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'], [...'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'], [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅌㅍㅎ']];
+  const SOUND = { ㄱ: '기역', ㄴ: '니은', ㄷ: '디귿', ㄹ: '리을', ㅁ: '미음', ㅂ: '비읍', ㅅ: '시옷', ㅇ: '이응', ㅈ: '지읒', ㅊ: '치읓', ㅋ: '키읔', ㅌ: '티읕', ㅍ: '피읖', ㅎ: '히읗', ㅆ: '쌍시옷', ㄵ: '니은 지읒', ㅏ: '아', ㅑ: '야', ㅓ: '어', ㅕ: '여', ㅗ: '오', ㅛ: '요', ㅜ: '우', ㅠ: '유', ㅡ: '으', ㅣ: '이' };
+  const partsOf = (syl) => { const n = syl.charCodeAt(0) - 0xac00; const p = [CONS[Math.floor(n / 588)], VOWS[Math.floor(n / 28) % 21]]; if (n % 28) p.push(ENDS[n % 28]); return p; };
+  const STEP = ['첫소리', '모음', '받침'];
+  const madeKey = () => `${today()}/${grade}`;
+  let remake = false;
+  let step = 0;
+  const making = () => remake || (store.get('made', '') !== madeKey() && !daily[grade].words.length);
+  const showTopic = () => {
+    const [syl] = topicAt(startOf(grade));
+    $('#word-topic').replaceChildren(...partsOf(syl).flatMap((c, i) => [...(i ? [make('span', 'topic__op', '+')] : []), make('span', 'topic__jamo', c)]), make('span', 'topic__op', '='), make('span', 'topic__jamo topic__syl', syl));
+    $('#word-topic').setAttribute('aria-label', `오늘의 글자 ${syl}, 다시 만들기`);
+  };
+  const drawMake = () => {
+    const [syl] = topicAt(startOf(grade));
+    const parts = partsOf(syl);
+    const last = step >= parts.length;
+    slot.querySelectorAll('img').forEach((i) => i.remove());
+    slot.classList.remove('is-drawing');
+    $('#word-big').textContent = syl;
+    $('#word-title').textContent = '오늘의 글자를 만들어요';
+    $('#word-hint').hidden = false;
+    $('#word-hint').textContent = last ? `${parts.join(' + ')} = ${syl}` : `‘${syl}’의 ${josa(STEP[step], '을', '를')} 골라요.`;
+    $('#word-tiles').classList.remove('tiles--line');
+    $('#word-choices').classList.remove('choices--line');
+    $('#word-tiles').replaceChildren(...parts.map((c, i) => {
+      if (i < step) return make('span', 'tile tile--in', c);
+      const g = make('span', 'tile tile--gap', '');
+      g.append(make('span', 'visually-hidden', `${STEP[i]} 빈칸`));
+      return g;
+    }));
+    $('#word-next').textContent = grade === 2 ? '문장 풀러 가기' : '낱말 풀러 가기';
+    if (last) return;
+    $('#word-msg').textContent = '어떤 것이 들어갈까요?';
+    const right = parts[step];
+    $('#word-choices').replaceChildren(...shuffle([right, ...shuffle(EASY[step].filter((c) => c !== right && !(right === 'ㅆ' && c === 'ㅅ') && !(right === 'ㄵ' && 'ㄴㅈ'.includes(c)))).slice(0, 2)]).map((c) => {
+      const b = make('button', 'btn pick', c);
+      b.setAttribute('aria-label', SOUND[c]);
+      b.addEventListener('click', () => {
+        if (newDay()) return;
+        if (c !== right) {
+          b.disabled = true;
+          $('#word-msg').textContent = '다른 것을 골라 볼까요?';
+          $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
+          say(SOUND[c]);
+          return;
+        }
+        step += 1;
+        if (step < parts.length) { drawMake(); $('#word-choices .btn').focus({ preventScroll: true }); say(SOUND[c]); return; }
+        $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
+        b.classList.add('is-right');
+        store.set('made', madeKey());
+        remake = true;
+        drawMake();
+        $('#word-msg').textContent = `맞았어요! ‘${syl}’가 되었어요.`.replace('’가', (syl.charCodeAt(0) - 0xac00) % 28 ? '’이' : '’가');
+        $('#word-next').focus({ preventScroll: true });
+        say(`${parts.map((x) => SOUND[x]).join(', ')}. ${syl}.`);
+      });
+      return b;
+    }));
+  };
   const drawWord = () => {
+    showTopic();
+    step = 0;
+    if (making()) { drawMake(); return; }
     const q = quiz();
     const two = grade === 2;
+    $('#word-title').textContent = two ? '바르게 쓴 말을 찾아요' : '그림 보고 글자를 찾아요';
+    $('#word-next').textContent = two ? '다음 문장' : '다음 낱말';
+    slot.classList.toggle('is-drawing', !!q.drawing);
     slot.querySelectorAll('img').forEach((i) => i.remove());
     const img = new Image();
     img.alt = q.alt;
@@ -275,30 +485,13 @@
     $(end ? '#word-go' : '#word-next').focus({ preventScroll: true });
     say((two ? q.full : q.word) + '.' + end);
   };
-  $('#word-next').addEventListener('click', () => { if (newDay()) return; nextWord(); drawWord(); });
-  $('#word-say').addEventListener('click', () => say(grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${quiz().hint} 무엇일까요? 빈칸에 들어갈 글자를 눌러요.`));
-
-  /* 글자 */
-  const CONS = [['ㄱ', 0], ['ㄴ', 2], ['ㄷ', 3], ['ㄹ', 5], ['ㅁ', 6], ['ㅂ', 7], ['ㅅ', 9], ['ㅇ', 11], ['ㅈ', 12], ['ㅊ', 14], ['ㅋ', 15], ['ㅌ', 16], ['ㅍ', 17], ['ㅎ', 18]];
-  const VOWS = [['ㅏ', 0], ['ㅑ', 2], ['ㅓ', 4], ['ㅕ', 6], ['ㅗ', 8], ['ㅛ', 12], ['ㅜ', 13], ['ㅠ', 17], ['ㅡ', 18], ['ㅣ', 20]];
-  const ENDS = [['없음', 0], ['ㄱ', 1], ['ㄴ', 4], ['ㄷ', 7], ['ㄹ', 8], ['ㅁ', 16], ['ㅂ', 17], ['ㅅ', 19], ['ㅇ', 21], ['ㅈ', 22], ['ㅊ', 23], ['ㅌ', 25], ['ㅍ', 26], ['ㅎ', 27]];
-  const chosen = { cons: 0, vows: 0, ends: 0 };
-  const syllable = () => String.fromCharCode(0xac00 + (chosen.cons * 21 + chosen.vows) * 28 + (grade === 2 ? chosen.ends : 0));
-  [['cons', CONS], ['vows', VOWS], ['ends', ENDS]].forEach(([id, list]) => {
-    const box = $('#' + id);
-    list.forEach(([c, n]) => {
-      const b = make('button', 'btn key', c);
-      b.setAttribute('aria-pressed', String(n === 0));
-      b.addEventListener('click', () => {
-        box.querySelectorAll('.key').forEach((k) => k.setAttribute('aria-pressed', String(k === b)));
-        chosen[id] = n;
-        $('#letter-big').textContent = syllable();
-        say(syllable());
-      });
-      box.append(b);
-    });
+  $('#word-next').addEventListener('click', () => {
+    if (newDay()) return;
+    if (making()) { remake = false; store.set('made', madeKey()); } else nextWord();
+    drawWord();
   });
-  $('#letter-say').addEventListener('click', () => say(syllable()));
+  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); say(topicAt(startOf(grade))[0]); });
+  $('#word-say').addEventListener('click', () => say(making() ? `오늘의 글자는 ${topicAt(startOf(grade))[0]}. 소리를 듣고 알맞은 것을 골라요.` : grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${quiz().hint} 무엇일까요? 빈칸에 들어갈 글자를 눌러요.`));
 
   /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지 */
   const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'] };
@@ -433,9 +626,9 @@
     $('#grade-' + grade).checked = true;
     swaps.forEach(([e, one]) => { e.textContent = grade === 2 ? e.dataset.two : one; });
     document.querySelectorAll('[data-grade]').forEach((e) => { e.hidden = e.dataset.grade !== String(grade); });
+    remake = false;
     drawWord();
     showKept();
-    $('#letter-big').textContent = syllable();
     if (grade === 1 && $('#op-mul').checked) $('#op-add').checked = true;
     picked = false;
     newSum();
@@ -469,7 +662,7 @@
     }
     // 다른 기기에서 이미 푼 문제가 나와 있고 아직 누르지 않았다면 다음 문제로 바꿉니다
     [1, 2].forEach((g) => {
-      if (!daily[g].words.includes(spot(g)) || (g === grade && $('#word-choices .btn:disabled'))) return;
+      if (remake || !daily[g].words.includes(spot(g)) || (g === grade && $('#word-choices .btn:disabled'))) return;
       at[g] = firstOf(g);
       if (g === grade) drawWord();
     });
@@ -577,7 +770,7 @@
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { ready: 'habit', link: 'stamp' };
+  const TAB = { ready: 'habit', link: 'stamp', toss: 'install' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === id) ?? (id ? null : screens[0]);
@@ -844,4 +1037,80 @@
   showLink();
   showAsk();
   sync();
+
+  /* 설치: 앱처럼 설치하기, 인터넷 없이 쓰기, 전체 화면 */
+  const note = (text) => { $('#install-msg').textContent = text; };
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const HOW = {
+    아이폰: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’를 골라요.',
+    아이패드: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’를 골라요.',
+    안드로이드폰: '브라우저 메뉴를 열고 ‘홈 화면에 추가’나 ‘앱 설치’를 골라요.',
+    태블릿: '브라우저 메뉴를 열고 ‘홈 화면에 추가’나 ‘앱 설치’를 골라요.',
+    컴퓨터: '크롬이나 엣지 주소창 오른쪽 끝의 설치 단추를 눌러요.',
+  };
+  let prompt = null;
+  const showInstall = () => {
+    $('#install-go').hidden = !prompt || standalone;
+    $('#install-how').textContent = standalone ? '이미 앱으로 열었어요. 이대로 쓰면 돼요.' : prompt ? '단추 하나로 이 기기에 앱처럼 넣을 수 있어요.' : `${/KAKAOTALK|Instagram|NAVER|FBAN|FBAV/i.test(navigator.userAgent) ? '지금은 다른 앱 안에서 열렸어요. 먼저 크롬이나 사파리로 열어 주세요. ' : ''}${HOW[kind()]}`;
+  };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; showInstall(); });
+  addEventListener('appinstalled', () => { prompt = null; showInstall(); note('설치했어요! 이제 홈 화면에서 바로 열어요.'); });
+  $('#install-go').addEventListener('click', async () => {
+    const p = prompt;
+    prompt = null;
+    p.prompt();
+    const { outcome } = await p.userChoice;
+    note(outcome === 'accepted' ? '설치하고 있어요.' : '나중에 다시 설치할 수 있어요.');
+    showInstall();
+  });
+  // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
+  const offline = 'serviceWorker' in navigator && 'caches' in window;
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img)])];
+  const keep = async (loud) => {
+    try {
+      await navigator.serviceWorker.ready;
+      await (await caches.open('school')).addAll(files());
+      store.set('offline', true);
+      if (loud) note('다 받았어요! 이제 인터넷이 없어도 문제를 풀 수 있어요.');
+    } catch { if (loud) note('지금은 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  };
+  $('#install-keep').hidden = !offline;
+  $('#install-keep').addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; note('그림과 글꼴을 받고 있어요.'); await keep(true); b.disabled = false; });
+  if (offline) navigator.serviceWorker.register('sw.js').then(() => { if (standalone && !store.get('offline', false)) keep(false); }).catch(() => { $('#install-keep').hidden = true; });
+  const root = document.documentElement;
+  $('#install-full').hidden = !root.requestFullscreen || standalone;
+  $('#install-full').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => note('이 기기에서는 전체 화면을 쓸 수 없어요.')); });
+  document.addEventListener('fullscreenchange', () => { $('#install-full').textContent = document.fullscreenElement ? '전체 화면 끝내기' : '전체 화면으로 쓰기'; });
+  // 세워 두고 쓰는 기기를 위해 화면이 꺼지지 않게 합니다. 다른 앱에 다녀오면 풀리므로 다시 겁니다
+  const awake = $('#install-awake');
+  let wake = null;
+  const holdAwake = async () => {
+    try {
+      if (!wake || wake.released) wake = await navigator.wakeLock.request('screen');
+      return true;
+    } catch { return false; }
+  };
+  const showAwake = (on) => { awake.setAttribute('aria-pressed', on); awake.textContent = on ? '화면 켜 두기 끝내기' : '화면 켜 두기'; };
+  awake.hidden = !('wakeLock' in navigator);
+  if (!awake.hidden) {
+    awake.addEventListener('click', async () => {
+      const on = !store.get('awake', false);
+      if (on && !await holdAwake()) { note('이 기기에서는 설정에서 화면 자동 꺼짐을 길게 바꿔 주세요.'); return; }
+      if (!on) { await wake?.release(); wake = null; }
+      store.set('awake', on);
+      showAwake(on);
+      note(on ? '이 사이트를 보는 동안 화면이 꺼지지 않아요.' : '이제 화면이 평소처럼 꺼져요.');
+    });
+    showAwake(store.get('awake', false));
+    const again = () => { if (!document.hidden && store.get('awake', false)) holdAwake(); };
+    document.addEventListener('visibilitychange', again);
+    again();
+  }
+  $('#install-share').addEventListener('click', async () => {
+    const url = $('#install-url').textContent;
+    try {
+      if (navigator.share) await navigator.share({ title: '초등학생 학습도움', url }); else { await navigator.clipboard.writeText(url); note('주소를 복사했어요. 다른 기기에 붙여 넣어 열어요.'); }
+    } catch (e) { if (e.name !== 'AbortError') note('주소를 직접 적어 주세요.'); }
+  });
+  showInstall();
 })();

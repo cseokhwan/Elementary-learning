@@ -37,7 +37,7 @@
     <input type="radio" name="grade" id="grade-2" value="2"><label for="grade-2">2학년</label>
   </fieldset>
   <nav aria-label="놀이 고르기">
-    <a href="#word">낱말</a><a href="#letter">글자</a><a href="#math">셈</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#sites">사이트</a>
+    <a href="#word">낱말</a><a href="#math">셈</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#install">설치</a><a href="#sites">사이트</a>
   </nav>
 </header>
 
@@ -71,12 +71,16 @@
 <main id="main" tabindex="-1">
   <section class="hero container" id="word">
     <div class="hero__text">
-      <h1 data-two="바르게 쓴 말을 찾아요">사진 보고 글자를 찾아요</h1>
+      <h1 id="word-title">그림 보고 글자를 찾아요</h1>
       <p class="lead" id="word-lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
-      <button class="btn btn--primary js-only" type="button" id="word-say">문제 듣기</button>
+      <div class="hero__do js-only">
+        <button class="btn btn--primary" type="button" id="word-say">문제 듣기</button>
+        <button class="topic" type="button" id="word-topic"></button>
+      </div>
     </div>
     <div class="card quiz" aria-label="낱말 놀이" role="group">
       <div class="quiz__photo" data-slot="hero" data-alt="빨간 사과가 가득 담긴 바구니">
+        <p class="quiz__big" id="word-big" aria-hidden="true"></p>
         <img id="word-img" src="images/apple.jpg" width="960" height="835" alt="빨간 과일이 가득 담긴 바구니" fetchpriority="high">
       </div>
       <div class="quiz__play">
@@ -84,26 +88,10 @@
         <p class="tiles" id="word-tiles"><span class="tile tile--gap"><span class="visually-hidden">빈칸</span></span><span class="tile">과</span></p>
         <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
         <p class="say" id="word-msg" role="status">어떤 글자가 들어갈까요?</p>
-        <button class="btn js-only" type="button" id="word-next" data-two="다음 문장">다음 낱말</button>
+        <button class="btn js-only" type="button" id="word-next">다음 낱말</button>
         <a class="btn btn--primary" id="word-go" href="#math" hidden>셈 풀러 가기</a>
       </div>
       <p class="strip"><span class="strip__label">내가 모은 낱말</span> <span id="word-kept">맞히면 여기에 붙어요.</span></p>
-    </div>
-  </section>
-
-  <section class="band band--pale" id="letter">
-    <div class="container letter">
-      <div class="letter__out">
-        <p class="letter__big" id="letter-big" aria-live="polite">가</p>
-        <button class="btn js-only" type="button" id="letter-say">소리 듣기</button>
-      </div>
-      <div class="letter__in">
-        <h2 data-two="받침까지 넣어 봐요">자음과 모음이 만나면?</h2>
-        <fieldset class="keys" id="cons"><legend>자음을 골라요</legend></fieldset>
-        <fieldset class="keys" id="vows"><legend>모음을 골라요</legend></fieldset>
-        <fieldset class="keys" id="ends" data-grade="2" hidden><legend>받침을 골라요</legend></fieldset>
-        <noscript><p>이 놀이는 자바스크립트를 켜면 할 수 있어요.</p></noscript>
-      </div>
     </div>
   </section>
 
@@ -234,6 +222,59 @@
     <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 사진과 학년, 맞힌 낱말, 도장, 할 일 표시, 그리고 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
+  <section class="container install" id="install">
+    <h2>어느 기기에서나 써요</h2>
+    <p class="lead">앱처럼 설치하거나, 주소만 열어도 돼요. 무료예요.</p>
+    <div class="install__two">
+      <div>
+        <h3>이 기기에 설치하기</h3>
+        <p id="install-how">브라우저 메뉴에서 ‘홈 화면에 추가’를 골라요.</p>
+        <div class="install__do js-only">
+          <button class="btn btn--primary" id="install-go" type="button" hidden>지금 설치하기</button>
+          <button class="btn" id="install-keep" type="button">인터넷 없이도 쓰기</button>
+          <button class="btn" id="install-full" type="button">전체 화면으로 쓰기</button>
+          <button class="btn" id="install-awake" type="button" aria-pressed="false">화면 켜 두기</button>
+        </div>
+        <p class="install__msg" id="install-msg" role="status"></p>
+      </div>
+      <div class="install__other">
+        <img src="images/qr.svg" width="148" height="148" alt="이 사이트를 여는 큐알 코드">
+        <div>
+          <h3>다른 기기에서 열기</h3>
+          <p>카메라로 큐알 코드를 비추거나 주소를 넣어요.</p>
+          <p class="install__url" id="install-url">https://el-school.kljuisky3.workers.dev</p>
+          <button class="btn js-only" id="install-share" type="button">주소 보내기</button>
+        </div>
+      </div>
+    </div>
+    <dl class="ways">
+      <div><dt>아이폰, 아이패드</dt><dd>사파리에서 공유 단추, 홈 화면에 추가. 설치한 앱은 기록이 새로 시작돼요.</dd></div>
+      <div><dt>갤럭시, 안드로이드</dt><dd>크롬이나 삼성 인터넷 메뉴에서 홈 화면에 추가나 앱 설치.</dd></div>
+      <div><dt>컴퓨터, 크롬북</dt><dd>크롬이나 엣지 주소창 오른쪽 끝의 설치 단추.</dd></div>
+      <div><dt>키오스크, 티브이</dt><dd>인터넷 브라우저가 있으면 주소를 열고 전체 화면으로 써요.</dd></div>
+      <div><dt>토스 프론트 단말기</dt><dd>안 쓰는 기기를 안드로이드 태블릿으로 바꾸면 쓸 수 있어요. <a href="#toss">방법 보기</a></dd></div>
+    </dl>
+    <p class="turn js-only"><a href="#link">여러 기기의 도장과 기록 이어 쓰기</a></p>
+  </section>
+
+  <section class="container install" id="toss">
+    <h2>안 쓰는 토스 기기로 공부해요</h2>
+    <p class="lead">가게에서 쓰던 토스 프론트를 태블릿처럼 써요. 어른이 해 주세요.</p>
+    <ol class="ways ways--steps">
+      <li><h3>바뀐 기기 구하기</h3><p>중고 장터에서 ‘토스 프론트 리니지’를 찾아요. 결제 화면 대신 안드로이드 바탕화면이 나오고 와이파이가 되는지 물어봐요.</p></li>
+      <li><h3>인터넷 앱 준비하기</h3><p>크롬이 안 되면 Fennec 브라우저를 깔아요. 문제를 소리로 들으려면 한국어 음성도 있어야 해요.</p></li>
+      <li><h3>주소 열기</h3><p>브라우저에 el-school.kljuisky3.workers.dev 를 넣고, 메뉴에서 홈 화면에 추가를 골라요.</p></li>
+      <li><h3>세워 두고 쓰기</h3><p>전원선을 꽂아 두고 설정에서 화면 자동 꺼짐을 가장 길게 바꿔요. 배터리가 없어서 선을 빼면 꺼져요.</p></li>
+    </ol>
+    <h3>사기 전에 꼭 확인해요</h3>
+    <ul class="care">
+      <li>계약이 끝난 기기만 사요. 바꾸고 나면 결제 기능은 쓸 수 없어요.</li>
+      <li>토스의 공식 방법이 아니에요. 모델이 다르면 기기가 켜지지 않을 수도 있어요.</li>
+    </ul>
+    <p class="turn"><a href="https://kids-routine-bice.vercel.app/toss" target="_blank" rel="noopener">직접 해 본 리또네의 자세한 설명</a></p>
+    <p class="turn"><a href="#install">설치로 돌아가기</a></p>
+  </section>
+
   <section class="container sites" id="sites">
     <h2>어른과 함께 여는 학습 사이트</h2>
     <ul class="index">
@@ -249,7 +290,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
     <a class="btn" href="#word">낱말 놀이 또 하기</a>
-    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 글꼴: 고운바탕, 고운돋움 (OFL 1.1).</p>
+    <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 낱말 그림: Fluent Emoji, Microsoft (MIT). 글꼴: 고운바탕, 고운돋움 (OFL 1.1).</p>
   </div>
 </footer>
 <script src="js/app.js"></script>
