@@ -112,6 +112,7 @@
       <div class="stamp__week">
         <ul class="week" id="week" aria-label="이번 주 도장"></ul>
         <p id="stamp-total"></p>
+        <p class="stamp__link"><a href="#link">다른 기기에서도 도장 모으기</a></p>
       </div>
     </div>
   </section>
@@ -140,7 +141,7 @@
     <div class="container ready">
       <div class="ready__head">
         <h2 data-two="스스로 하는 2학년이에요">학교 갈 준비, 할 수 있어요</h2>
-        <p class="lead">해낸 일에 표시해요. 이 기기에만 저장돼요.</p>
+        <p class="lead">해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
         <p class="ready__done" id="ready-msg" role="status"></p>
       </div>
       <ul class="todo" data-grade="1">
@@ -158,6 +159,43 @@
         <li><label><input type="checkbox" name="two-friend"><span>친구 말을 끝까지 들어요</span><small>다 듣고 내 생각 말하기</small></label></li>
       </ul>
     </div>
+  </section>
+
+  <section class="container link js-only" id="link">
+    <div class="link__head">
+      <h2>다른 기기와 이어 쓰기</h2>
+      <p class="lead">휴대폰에서 모은 도장을 태블릿에서도 봐요. 어른과 함께 연결해요.</p>
+    </div>
+    <div class="link__off" id="link-off">
+      <div>
+        <h3>처음 연결해요</h3>
+        <p>지금 쓰는 기기에서 번호를 만들어요.</p>
+        <button class="btn btn--primary" id="link-start" type="button">연결 번호 만들기</button>
+      </div>
+      <form id="link-join" novalidate>
+        <h3><label for="link-input">번호를 받았어요</label></h3>
+        <p>다른 기기에 나온 숫자 8개를 넣어요.</p>
+        <div class="link__row">
+          <input id="link-input" name="code" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000">
+          <button class="btn" type="submit">연결하기</button>
+        </div>
+      </form>
+    </div>
+    <div class="link__on" id="link-on" hidden>
+      <div>
+        <h3>연결한 기기</h3>
+        <ul class="devices" id="devices"></ul>
+      </div>
+      <div>
+        <button class="btn btn--primary" id="link-more" type="button">기기 더 연결하기</button>
+        <div id="link-code" tabindex="-1" hidden>
+          <p class="link__number" id="link-number"></p>
+          <p>다른 기기에서 이 사이트를 열고, 같은 자리에 번호를 넣어요. 10분 동안 한 번만 쓸 수 있어요.</p>
+        </div>
+      </div>
+    </div>
+    <p class="link__msg" id="link-msg" role="status"></p>
+    <p class="link__note">한 아이의 기록을 함께 써요. 맞힌 낱말, 도장, 습관 표시, 기기 종류만 저장하고 이름은 묻지 않아요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
   <section class="container sites" id="sites">

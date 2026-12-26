@@ -1,6 +1,19 @@
 {
   // Cloudflare 대시보드의 Worker 이름과 같아야 합니다.
   "name": "el-school",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // 기기 연결: 아이 한 명의 기록(Book)과 10분짜리 연결 번호(Pair)
+  "durable_objects": {
+    "bindings": [
+      { "name": "BOOK", "class_name": "Book" },
+      { "name": "PAIR", "class_name": "Pair" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Book", "Pair"] }],
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "7101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "JOIN_LIMIT", "namespace_id": "7102", "simple": { "limit": 8, "period": 60 } }
+  ]
 }

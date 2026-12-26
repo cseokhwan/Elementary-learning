@@ -98,7 +98,7 @@
 
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
   };
   const shuffle = (a) => {
     const b = [...a];
@@ -134,6 +134,7 @@
   const allDone = () => wordsDone() && sumsDone();
   const saveDaily = () => {
     store.set('daily', daily);
+    changed();
     if (allDone() && !stamps.has(daily.day)) { stamps.add(daily.day); store.set('stamps', [...stamps]); }
     showDaily();
   };
@@ -243,6 +244,7 @@
     kept[grade].delete(got);
     kept[grade].add(got);
     store.set(two ? 'lines' : 'words', [...kept[grade]]);
+    changed();
     showKept();
     $('#word-msg').textContent = two ? '맞았어요! 바르게 썼어요.' : `맞았어요! ${josa(q.word, '이에요', '예요')}.`;
     const p = spot(grade);
@@ -350,6 +352,7 @@
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
   const habits = [...document.querySelectorAll('#habit input')];
   let day = '';
+  let habitAt = {};
   const fullDays = list('habitDays');
   const showHabits = () => {
     const n = habits.filter((b) => b.checked).length;
@@ -361,21 +364,28 @@
     day = today();
     const s = store.get('habits', {}) || {};
     habits.forEach((b) => { b.checked = s.day === day && Array.isArray(s.done) && s.done.includes(b.name); });
+    habitAt = (s.day === day && s.at) || {};
+    showHabits();
+  };
+  const saveHabits = () => {
+    const done = habits.filter((x) => x.checked).map((x) => x.name);
+    store.set('habits', { day, done, at: habitAt });
+    if (done.length === habits.length) fullDays.add(day); else fullDays.delete(day);
+    store.set('habitDays', [...fullDays]);
     showHabits();
   };
   habits.forEach((b) => b.addEventListener('change', () => {
     if (newDay()) return;
-    const done = habits.filter((x) => x.checked).map((x) => x.name);
-    store.set('habits', { day, done });
-    if (done.length === habits.length) fullDays.add(day); else fullDays.delete(day);
-    store.set('habitDays', [...fullDays]);
-    showHabits();
+    habitAt[b.name] = Date.now();
+    saveHabits();
+    changed();
   }));
   loadHabits();
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('#ready input')];
   const done = store.get('ready', {}) || {};
+  const readyAt = store.get('readyAt', {}) || {};
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade === String(grade));
     const n = mine.filter((b) => b.checked).length;
@@ -383,7 +393,7 @@
   };
   boxes.forEach((b) => {
     b.checked = done[b.name] === true;
-    b.addEventListener('change', () => { done[b.name] = b.checked; store.set('ready', done); showDone(); });
+    b.addEventListener('change', () => { done[b.name] = b.checked; readyAt[b.name] = Date.now(); store.set('ready', done); store.set('readyAt', readyAt); showDone(); changed(); });
   });
 
   /* 학년 */
@@ -397,7 +407,7 @@
     setGrade();
     return true;
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { newDay(); sync(); } else if (waiting) sync(); });
   const setGrade = () => {
     $('#grade-' + grade).checked = true;
     swaps.forEach(([e, one]) => { e.textContent = grade === 2 ? e.dataset.two : one; });
@@ -417,4 +427,177 @@
     if (!newDay()) setGrade();
   }));
   setGrade();
+
+  /* 기기 연결: 연결한 기기끼리만 기록을 주고받습니다. 연결하지 않으면 아무것도 보내지 않습니다 */
+  let link = store.get('link', null);
+  let devices = [];
+  let waiting = 0;
+  let busy = false;
+  let watching = 0;
+  const WHY = {
+    code: '번호가 맞지 않거나 시간이 지났어요. 새 번호를 만들어 주세요.',
+    gone: '이미 연결을 끊은 번호예요. 새 번호를 만들어 주세요.',
+    full: '기기는 10대까지 연결할 수 있어요. 안 쓰는 기기를 먼저 끊어 주세요.',
+    busy: '너무 자주 눌렀어요. 1분 뒤에 다시 해 주세요.',
+    unlinked: '연결이 끊겼어요. 기록은 이 기기에 그대로 있어요.',
+    net: '인터넷에 연결되지 않았어요. 잠시 뒤에 다시 해 주세요.',
+    store: '이 브라우저는 저장을 막아 두어 연결할 수 없어요.',
+  };
+  const kind = () => {
+    const ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) return '아이폰';
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return '아이패드';
+    if (/Android/.test(ua)) return /Mobile/.test(ua) ? '안드로이드폰' : '태블릿';
+    return '컴퓨터';
+  };
+  const call = async (action, body = {}) => {
+    try {
+      const r = await fetch(`api/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link, ...body }), keepalive: action === 'sync' });
+      return await r.json();
+    } catch { return { error: 'net' }; }
+  };
+  const records = () => ({
+    stamps: [...stamps],
+    habitDays: [...fullDays].filter((d) => d !== day),
+    words: [...kept[1]],
+    lines: [...kept[2]],
+    daily,
+    habits: { day, of: habits.length, marks: Object.fromEntries(habits.filter((b) => b.checked || habitAt[b.name]).map((b) => [b.name, [b.checked, habitAt[b.name] || 0]])) },
+    ready: Object.fromEntries(boxes.filter((b) => b.checked || readyAt[b.name]).map((b) => [b.name, [b.checked, readyAt[b.name] || 0]])),
+  });
+  // 다른 기기의 기록을 더합니다. 보내는 사이에 이 기기에서 누른 것은 그대로 둡니다
+  const receive = (d) => {
+    d.stamps.forEach((x) => stamps.add(x));
+    d.habitDays.forEach((x) => fullDays.add(x));
+    d.words.filter((w) => LIST.some((x) => x.word === w)).forEach((w) => kept[1].add(w));
+    d.lines.filter((w) => LINES.some((x) => x.right === w)).forEach((w) => kept[2].add(w));
+    if (d.daily.day === daily.day) {
+      [1, 2].forEach((g) => {
+        daily[g].words = [...new Set([...daily[g].words, ...d.daily[g].words.filter((n) => n < DAILY_WORDS)])];
+        daily[g].sums = Math.min(Math.max(daily[g].sums, d.daily[g].sums), DAILY_SUMS);
+        if (daily[g].words.length >= DAILY_WORDS && daily[g].sums >= DAILY_SUMS && !stamps.has(daily.day)) { stamps.add(daily.day); changed(); }
+      });
+    }
+    const mark = (list, at, from) => list.forEach((b) => {
+      const m = from[b.name];
+      if (m && m[1] >= (at[b.name] || 0)) { b.checked = m[0]; if (m[1]) at[b.name] = m[1]; }
+    });
+    if (d.habits.day === day) mark(habits, habitAt, d.habits.marks);
+    mark(boxes, readyAt, d.ready);
+    boxes.forEach((b) => { if (b.checked || b.name in done) done[b.name] = b.checked; });
+    store.set('daily', daily);
+    store.set('stamps', [...stamps]);
+    store.set('words', [...kept[1]]);
+    store.set('lines', [...kept[2]]);
+    store.set('ready', done);
+    store.set('readyAt', readyAt);
+    saveHabits();
+    // 다른 기기에서 이미 푼 문제가 나와 있고 아직 누르지 않았다면 다음 문제로 바꿉니다
+    [1, 2].forEach((g) => {
+      if (!daily[g].words.includes(spot(g)) || (g === grade && $('#word-choices .btn:disabled'))) return;
+      at[g] = firstOf(g);
+      if (g === grade) drawWord();
+    });
+    showDaily();
+    showKept();
+    showDone();
+  };
+  const tell = (text) => { $('#link-msg').textContent = text; };
+  const hideCode = () => { clearInterval(watching); watching = 0; $('#link-code').hidden = true; $('#link-more').hidden = !link; };
+  const when = (t) => { const d = new Date(t); return key(d) === today() ? '오늘 썼어요' : `${d.getMonth() + 1}월 ${d.getDate()}일에 썼어요`; };
+  const showLink = () => {
+    $('#link-off').hidden = !!link;
+    $('#link-on').hidden = !link;
+    $('#ready-where').textContent = link ? '연결한 기기에 함께 저장돼요.' : '이 기기에만 저장돼요.';
+    if (!link) { hideCode(); return; }
+    $('#link-more').hidden = !!watching;
+    $('#devices').replaceChildren(...devices.map((d) => {
+      const me = d.id === link.id;
+      const li = make('li', '', '');
+      const b = make('button', 'btn', '끊기');
+      b.setAttribute('aria-label', `${d.kind}${me ? ' (이 기기)' : ''} 연결 끊기`);
+      b.addEventListener('click', () => cut(b, d, me));
+      li.append(make('strong', '', d.kind), make('span', '', me ? '이 기기' : when(d.seen)), b);
+      return li;
+    }));
+  };
+  const forget = (text) => { link = null; devices = []; clearTimeout(waiting); waiting = 0; store.set('link', null); showLink(); tell(text); };
+  // 실수로 누르지 않게 두 번 눌러야 끊깁니다
+  const cut = async (b, d, me) => {
+    if (!b.dataset.sure) {
+      b.dataset.sure = '1';
+      b.textContent = '한 번 더 누르기';
+      b.removeAttribute('aria-label');
+      tell(devices.length === 1 ? '끊으면 서버에 저장한 기록을 지워요. 이 기기의 기록은 남아요.' : me ? '이 기기의 연결을 끊을까요? 기록은 이 기기에 남아요.' : `${d.kind}의 연결을 끊을까요? 지금까지 받은 기록은 그 기기에 남아요.`);
+      return;
+    }
+    b.disabled = true;
+    const r = await call('remove', { target: d.id });
+    if (r.error && r.error !== 'unlinked') { b.disabled = false; tell(WHY[r.error] ?? WHY.net); return; }
+    if (me || r.error) { forget(WHY.unlinked); return; }
+    devices = r.devices;
+    showLink();
+    tell(`${d.kind}의 연결을 끊었어요.`);
+  };
+  const sync = async () => {
+    if (!link) return;
+    clearTimeout(waiting);
+    waiting = 0;
+    if (busy) { changed(); return; }
+    busy = true;
+    const mine = link;
+    const before = devices.length;
+    const r = await call('sync', { data: records() });
+    busy = false;
+    if (link !== mine) return;
+    if (r.error === 'unlinked') { forget(WHY.unlinked); return; }
+    if (r.error) return;
+    const same = JSON.stringify(devices) === JSON.stringify(r.devices);
+    devices = r.devices;
+    receive(r.data);
+    if (watching && before && devices.length > before) { hideCode(); tell('새 기기와 연결했어요!'); }
+    if (!same) showLink();
+  };
+  const changed = () => { if (link) { clearTimeout(waiting); waiting = setTimeout(sync, 1500); } };
+  const linked = (r) => { link = r.link; devices = r.devices; store.set('link', link); receive(r.data); showLink(); };
+  const lock = async (b, work) => { b.disabled = true; tell('잠시만 기다려 주세요.'); try { await work(); } finally { b.disabled = false; } };
+  const showCode = async () => {
+    const r = await call('code');
+    if (r.error === 'unlinked') { forget(WHY.unlinked); return; }
+    if (r.error) { tell(WHY[r.error] ?? WHY.net); return; }
+    $('#link-number').textContent = `${r.code.slice(0, 4)} ${r.code.slice(4)}`;
+    $('#link-code').hidden = false;
+    $('#link-more').hidden = true;
+    tell('다른 기기에서 이 번호를 넣어 주세요.');
+    clearInterval(watching);
+    const end = Date.now() + 6e5;
+    watching = setInterval(() => {
+      if (Date.now() > end) { hideCode(); tell('번호 시간이 지났어요. 새 번호를 만들어 주세요.'); } else if (!document.hidden) sync();
+    }, 5000);
+  };
+  $('#link-start').addEventListener('click', (e) => lock(e.currentTarget, async () => {
+    if (!store.set('link', null)) { tell(WHY.store); return; }
+    const r = await call('start', { kind: kind(), data: records() });
+    if (r.error) { tell(WHY[r.error] ?? WHY.net); return; }
+    linked(r);
+    await showCode();
+    $('#link-code').focus({ preventScroll: true });
+  }));
+  $('#link-more').addEventListener('click', (e) => lock(e.currentTarget, showCode));
+  addEventListener('online', () => sync());
+  $('#link-join').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = $('#link-input').value.replace(/\D/g, '');
+    if (code.length !== 8) { tell('숫자 8개를 모두 넣어 주세요.'); $('#link-input').focus(); return; }
+    lock($('#link-join button'), async () => {
+      if (!store.set('link', null)) { tell(WHY.store); return; }
+      const r = await call('join', { code, kind: kind(), data: records() });
+      if (r.error) { tell(WHY[r.error] ?? WHY.net); return; }
+      $('#link-input').value = '';
+      linked(r);
+      tell('연결했어요! 이제 도장과 기록을 함께 모아요.');
+    });
+  });
+  showLink();
+  sync();
 })();
