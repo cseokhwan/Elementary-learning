@@ -1,6 +1,7 @@
 // 두 기기의 기록을 합칩니다. 맞힌 것과 도장은 더하기만 하고, 껐다 켤 수 있는 표시는 나중에 누른 쪽을 따릅니다.
 const DAY = /^\d{4}-\d{1,2}-\d{1,2}$/;
 const WORD = /^[가-힣]{1,10}$/;
+const TERM = /^[가-힣][가-힣 ]{0,13}$/;
 const NAME = /^[a-z][a-z-]{0,19}$/;
 const MAX_LIST = 4000;
 
@@ -21,14 +22,17 @@ const cleanRecord = (raw, now) => {
   const daily = obj(x.daily);
   const habits = obj(x.habits);
   const part = (p) => ({ words: Array.isArray(obj(p).words) ? [...new Set(p.words.filter((n) => Number.isInteger(n) && n >= 0 && n < 50))] : [], sums: count(obj(p).sums, 50) });
+  const spots = (v) => [...new Set((Array.isArray(v) ? v : []).filter((n) => Number.isInteger(n) && n >= 0 && n < 50))];
+  const more = Object.fromEntries(Object.entries(obj(daily.more)).filter(([k]) => NAME.test(k)).slice(0, 40).map(([k, v]) => [k, spots(v)]));
   return {
     pic: [typeof x.pic?.[0] === 'string' && NAME.test(x.pic[0]) ? x.pic[0] : '', count(x.pic?.[1], now + 6e5)],
-    grade: [count(x.grade?.[0], 2), count(x.grade?.[1], now + 6e5)],
+    grade: [count(x.grade?.[0], 3), count(x.grade?.[1], now + 6e5)],
     stamps: strings(x.stamps, DAY),
     habitDays: strings(x.habitDays, DAY),
     words: strings(x.words, WORD),
     lines: strings(x.lines, WORD),
-    daily: { day: dayOf(daily.day), 1: part(daily[1]), 2: part(daily[2]) },
+    terms: strings(x.terms, TERM),
+    daily: { day: dayOf(daily.day), 1: part(daily[1]), 2: part(daily[2]), 3: part(daily[3]), more },
     habits: { day: dayOf(habits.day), of: count(habits.of, 40), marks: marks(habits.marks, now) },
     ready: marks(x.ready, now),
     earned: stars(x.earned),
@@ -60,7 +64,8 @@ const mergeRecord = (a, b) => {
     habitDays: both(both(a.habitDays, b.habitDays), past && past.day && full(past) ? [past.day] : []),
     words: both(a.words, b.words),
     lines: both(a.lines, b.lines),
-    daily: day > 0 ? a.daily : day < 0 ? b.daily : { day: a.daily.day, 1: part(1), 2: part(2) },
+    terms: both(a.terms, b.terms),
+    daily: day > 0 ? a.daily : day < 0 ? b.daily : { day: a.daily.day, 1: part(1), 2: part(2), 3: part(3), more: Object.fromEntries(both(Object.keys(a.daily.more), Object.keys(b.daily.more)).map((k) => [k, both(a.daily.more[k] ?? [], b.daily.more[k] ?? [])])) },
     habits: habit > 0 ? a.habits : habit < 0 ? b.habits : { day: a.habits.day, of: Math.max(a.habits.of, b.habits.of), marks: newer(a.habits.marks, b.habits.marks) },
     ready: newer(a.ready, b.ready),
     // 별은 날마다 많은 쪽을, 붙인 스티커는 모두 남깁니다

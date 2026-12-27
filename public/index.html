@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>초등 1, 2학년 한글과 셈 무료 놀이 | 학습도움</title>
+<title>초등 1~3학년 국어 수학 영어 무료 문제 | 학습도움</title>
 <meta name="naver-site-verification" content="5c8c680c7275546383513132234f7fd681044d27" />
 <meta name="google-site-verification" content="icWwFIRCczPzLjm2o_6G-A-EG24eXzxgaeT2YOX2Ll8" />
-<meta name="description" content="초등 1, 2학년을 위한 한글, 맞춤법, 덧셈 뺄셈, 곱셈구구 놀이. 가입 없이 휴대폰에서 바로 풀어요. 지금 시작해 보세요.">
+<meta name="description" content="초등 1~3학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="초등학생 학습도움">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://el-school.kljuisky3.workers.dev/">
-<meta property="og:title" content="초등 1, 2학년 한글과 셈 무료 놀이 | 학습도움">
-<meta property="og:description" content="초등 1, 2학년을 위한 한글, 맞춤법, 덧셈 뺄셈, 곱셈구구 놀이. 가입 없이 휴대폰에서 바로 풀어요. 지금 시작해 보세요.">
-<meta property="og:image" content="https://el-school.kljuisky3.workers.dev/images/share.jpg">
+<meta property="og:title" content="초등 1~3학년 국어 수학 영어 무료 문제 | 학습도움">
+<meta property="og:description" content="초등 1~3학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
+<meta property="og:image" content="https://el-school.kljuisky3.workers.dev/images/share.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
@@ -31,14 +31,11 @@
 <a class="skip" href="#main">놀이로 바로 가기</a>
 
 <header class="nav">
-  <a class="nav__mark" href="#word" aria-label="초등학생 학습도움 처음으로"><span>초등학생 </span>학습도움</a>
+  <a class="nav__mark" href="#study" aria-label="초등학생 학습도움 처음으로"><span>초등학생 </span>학습도움</a>
   <button class="who-open js-only" id="who-open" type="button" aria-haspopup="dialog">이름 넣기</button>
-  <fieldset class="seg grade js-only"><legend class="visually-hidden">학년 고르기</legend>
-    <input type="radio" name="grade" id="grade-1" value="1" checked><label for="grade-1">1학년</label>
-    <input type="radio" name="grade" id="grade-2" value="2"><label for="grade-2">2학년</label>
-  </fieldset>
-  <nav aria-label="놀이 고르기">
-    <a href="#word">낱말</a><a href="#math">셈</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#install">설정</a><a href="#sites">사이트</a>
+  <label class="grade js-only"><span class="visually-hidden">학년 고르기</span><select id="grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></label>
+  <nav aria-label="화면 고르기">
+    <a href="#study">학습관</a><a href="#stamp">도장</a><a href="#habit">습관</a><a href="#install">설정</a><a href="#sites">사이트</a>
   </nav>
 </header>
 
@@ -64,6 +61,7 @@
     <fieldset class="seg" id="who-grade"><legend class="visually-hidden">학년</legend>
       <input type="radio" name="new-grade" id="new-1" value="1" checked><label for="new-1">1학년</label>
       <input type="radio" name="new-grade" id="new-2" value="2"><label for="new-2">2학년</label>
+      <input type="radio" name="new-grade" id="new-3" value="3"><label for="new-3">3학년</label>
     </fieldset>
     <div class="who__more">
       <button class="btn btn--primary" id="who-save" type="submit">시작하기</button>
@@ -73,9 +71,16 @@
 </dialog>
 
 <main id="main" tabindex="-1">
+  <section class="container study" id="study">
+    <h1>오늘은 무엇을 공부할까요?</h1>
+    <p class="lead">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
+    <ul class="rooms" id="study-list"><li><a class="room" href="#word">국어</a></li><li><a class="room" href="#math">수학</a></li></ul>
+  </section>
+
   <section class="hero container" id="word">
     <div class="hero__text">
-      <h1 id="word-title">그림 보고 글자를 찾아요</h1>
+      <p class="turn js-only"><a href="#study">학습관으로</a></p>
+      <h2 id="word-title">그림 보고 글자를 찾아요</h2>
       <p class="lead" id="word-lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
       <div class="hero__do js-only">
         <button class="btn btn--primary" type="button" id="word-say">문제 듣기</button>
@@ -93,19 +98,21 @@
         <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
         <p class="say" id="word-msg" role="status"></p>
         <button class="btn js-only" type="button" id="word-next">다음 낱말</button>
-        <a class="btn btn--primary" id="word-go" href="#math" hidden>셈 풀러 가기</a>
+        <a class="btn btn--primary" id="word-go" href="#math" hidden>수학 풀러 가기</a>
       </div>
       <p class="strip"><span class="strip__label">내가 모은 낱말</span> <span id="word-kept">맞히면 여기에 붙어요.</span></p>
     </div>
   </section>
 
   <section class="container math" id="math">
+    <p class="turn js-only"><a href="#study">학습관으로</a></p>
     <div class="math__head">
-      <h2 data-two="두 자리 수와 곱셈구구">9까지 더하고 빼요</h2>
+      <h2 data-two="두 자리 수와 곱셈구구" data-three="세 자리 수와 나눗셈">9까지 더하고 빼요</h2>
       <fieldset class="seg"><legend class="visually-hidden">셈 고르기</legend>
         <input type="radio" name="op" id="op-add" value="+" checked><label for="op-add">더하기</label>
         <input type="radio" name="op" id="op-sub" value="-"><label for="op-sub">빼기</label>
-        <input type="radio" name="op" id="op-mul" value="×" data-grade="2" hidden><label for="op-mul" data-grade="2" hidden>곱하기</label>
+        <input type="radio" name="op" id="op-mul" value="×" data-grade="23" hidden><label for="op-mul" data-grade="23" hidden>곱하기</label>
+        <input type="radio" name="op" id="op-div" value="÷" data-grade="3" hidden><label for="op-div" data-grade="3" hidden>나누기</label>
       </fieldset>
     </div>
     <p class="lead math__lead" id="math-lead"></p>
@@ -118,6 +125,24 @@
     </div>
   </section>
 
+  <section class="container more js-only" id="more">
+    <p class="turn"><a href="#study">학습관으로</a></p>
+    <h2 id="more-title"></h2>
+    <p class="lead math__lead" id="more-lead"></p>
+    <div class="card more__card">
+      <div class="more__pic" id="more-pic" hidden></div>
+      <button class="more__word" id="more-word" type="button" hidden></button>
+      <p class="more__ask" id="more-ask"></p>
+      <div class="choices choices--line" id="more-choices" role="group" aria-label="답 고르기"></div>
+      <p class="say more__msg" id="more-msg" role="status"></p>
+      <div class="more__do">
+        <button class="btn" type="button" id="more-say">문제 듣기</button>
+        <button class="btn" type="button" id="more-next">다음 문제</button>
+        <a class="btn btn--primary" id="more-go" href="#study" hidden></a>
+      </div>
+    </div>
+  </section>
+
   <section class="band band--pale js-only" id="stamp">
     <div class="container stamp">
       <div class="stamp__today">
@@ -126,7 +151,7 @@
         <div>
           <h2>오늘의 도장</h2>
           <p class="lead" id="stamp-msg" role="status"></p>
-          <a class="btn btn--primary" id="stamp-go" href="#word">낱말 풀러 가기</a>
+          <a class="btn btn--primary" id="stamp-go" href="#word">국어 풀러 가기</a>
         </div>
       </div>
       <div class="stamp__week">
@@ -175,7 +200,7 @@
   <section class="band band--pale" id="ready">
     <div class="container ready">
       <div class="ready__head">
-        <h2 data-two="스스로 하는 2학년이에요">학교 갈 준비, 할 수 있어요</h2>
+        <h2 data-two="스스로 하는 2학년이에요" data-three="스스로 하는 3학년이에요">학교 갈 준비, 할 수 있어요</h2>
         <p class="lead">해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
         <p class="ready__done" id="ready-msg" role="status"></p>
         <p class="turn"><a href="#habit">생활 습관으로 돌아가기</a></p>
@@ -187,7 +212,7 @@
         <li><label><input type="checkbox" name="ready-toilet"><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
         <li><label><input type="checkbox" name="ready-hello"><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
       </ul>
-      <ul class="todo" data-grade="2" hidden>
+      <ul class="todo" data-grade="23" hidden>
         <li><label><input type="checkbox" name="two-homework"><span>숙제를 스스로 해요</span><small>놀기 전에 먼저 하기</small></label></li>
         <li><label><input type="checkbox" name="two-bag"><span>준비물을 전날 챙겨요</span><small>알림장을 보고 하나씩</small></label></li>
         <li><label><input type="checkbox" name="two-clock"><span>시계를 보고 몇 시 몇 분인지 말해요</span><small>긴바늘과 짧은바늘 살피기</small></label></li>
@@ -387,9 +412,10 @@
   <section class="container sites" id="sites">
     <h2>어른과 함께 여는 학습 사이트</h2>
     <ul class="index">
+      <li><a href="https://pengtalk-student.ebse.co.kr/" target="_blank" rel="noopener">AI 펭톡</a><span>3학년부터 하는 영어 말하기 연습. EBS 회원으로 로그인해요.</span><span>EBS</span></li>
       <li><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a><span>게임처럼 푸는 초등 수학</span><span>한국교육학술정보원</span></li>
       <li><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a><span>1학년 1학기 국어 강의</span><span>EBS 초등</span></li>
-      <li><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1, 2학년 국어와 수학 강의 찾기</span><span>EBS</span></li>
+      <li><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1~3학년 과목별 강의 찾기</span><span>EBS</span></li>
       <li><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a><span>우리말로도 듣는 그림책 영상</span><span>국립어린이청소년도서관</span></li>
     </ul>
   </section>
@@ -406,10 +432,11 @@
 <footer class="band band--ink">
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
-    <a class="btn" href="#word">낱말 놀이 또 하기</a>
+    <a class="btn" href="#study">학습관으로 가기</a>
     <p class="foot__small" data-credits>사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 로봇은 직접 만든 3D 그림. 낱말 그림, 아이 그림, 스티커: Fluent Emoji, Microsoft (MIT). 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
+<script src="js/more.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
