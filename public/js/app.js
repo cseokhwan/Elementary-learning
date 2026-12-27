@@ -233,11 +233,15 @@
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     u.rate = 0.8;
-    const v = speechSynthesis.getVoices().find((x) => x.lang.replace('_', '-').startsWith('ko'));
+    // 한국어 목소리가 여럿이면 자연스러운 것부터. 인터넷이 끊기면 기기 안의 목소리만 씁니다
+    const nice = (x) => (/natural|online|premium|enhanced|google/i.test(x.name) ? 1 : 0);
+    const v = speechSynthesis.getVoices().filter((x) => x.lang.replace('_', '-').startsWith('ko') && (navigator.onLine || x.localService)).sort((a, b) => nice(b) - nice(a))[0];
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   };
-  if (!canSpeak) $('#word-say').hidden = true;
+  if (canSpeak) speechSynthesis.getVoices(); else $('#word-say').hidden = true;
+  // 누르지 않아도 저절로 나오는 말은 어른 설정에서 끌 수 있습니다
+  const chat = (text) => { if (soundOn()) say(text); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
   const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name'];
@@ -371,6 +375,17 @@
   const SOUND = { ㄱ: '기역', ㄴ: '니은', ㄷ: '디귿', ㄹ: '리을', ㅁ: '미음', ㅂ: '비읍', ㅅ: '시옷', ㅇ: '이응', ㅈ: '지읒', ㅊ: '치읓', ㅋ: '키읔', ㅌ: '티읕', ㅍ: '피읖', ㅎ: '히읗', ㅆ: '쌍시옷', ㄵ: '니은 지읒', ㅏ: '아', ㅑ: '야', ㅓ: '어', ㅕ: '여', ㅗ: '오', ㅛ: '요', ㅜ: '우', ㅠ: '유', ㅡ: '으', ㅣ: '이' };
   const partsOf = (syl) => { const n = syl.charCodeAt(0) - 0xac00; const p = [CONS[Math.floor(n / 588)], VOWS[Math.floor(n / 28) % 21]]; if (n % 28) p.push(ENDS[n % 28]); return p; };
   const STEP = ['첫소리', '모음', '받침'];
+  // 누르면 읽어 주는 글자 칸
+  const hearTile = (c, more = '') => {
+    if (!canSpeak) return make('span', `tile${more}`, c);
+    const b = make('button', `tile tile--say${more}`, c);
+    b.type = 'button';
+    b.setAttribute('aria-label', `${SOUND[c] ?? c} 소리 듣기`);
+    b.addEventListener('click', () => say(SOUND[c] ?? c));
+    return b;
+  };
+  const askMake = () => { const [syl] = topicAt(startOf(grade)); return `오늘의 글자는 ${syl}. ${syl}의 ${josa(STEP[Math.min(step, partsOf(syl).length - 1)], '을', '를')} 골라요.`; };
+  const askWord = () => `${quiz().hint} 무엇일까요?`;
   const madeKey = () => `${today()}/${grade}`;
   let remake = false;
   let step = 0;
@@ -387,13 +402,15 @@
     slot.querySelectorAll('img').forEach((i) => i.remove());
     slot.classList.remove('is-drawing');
     $('#word-big').textContent = syl;
+    $('#word-big').disabled = !canSpeak;
+    $('#word-big').setAttribute('aria-label', `${syl} 소리 듣기`);
     $('#word-title').textContent = '오늘의 글자를 만들어요';
     $('#word-hint').hidden = false;
     $('#word-hint').textContent = last ? `${parts.join(' + ')} = ${syl}` : `‘${syl}’의 ${josa(STEP[step], '을', '를')} 골라요.`;
     $('#word-tiles').classList.remove('tiles--line');
     $('#word-choices').classList.remove('choices--line');
     $('#word-tiles').replaceChildren(...parts.map((c, i) => {
-      if (i < step) return make('span', 'tile tile--in', c);
+      if (i < step) return hearTile(c, ' tile--in');
       const g = make('span', 'tile tile--gap', '');
       g.append(make('span', 'visually-hidden', `${STEP[i]} 빈칸`));
       return g;
@@ -411,11 +428,11 @@
           b.disabled = true;
           $('#word-msg').textContent = '다른 것을 골라 볼까요?';
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
-          say(SOUND[c]);
+          chat(`${SOUND[c]}. 다른 것을 골라 볼까요?`);
           return;
         }
         step += 1;
-        if (step < parts.length) { drawMake(); $('#word-choices .btn').focus({ preventScroll: true }); say(SOUND[c]); return; }
+        if (step < parts.length) { drawMake(); $('#word-choices .btn').focus({ preventScroll: true }); chat(`${SOUND[c]}. 이제 ${josa(STEP[step], '을', '를')} 골라요.`); return; }
         $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
         b.classList.add('is-right');
         store.set('made', madeKey());
@@ -423,7 +440,7 @@
         drawMake();
         $('#word-msg').textContent = `맞았어요! ‘${syl}’가 되었어요.`.replace('’가', (syl.charCodeAt(0) - 0xac00) % 28 ? '’이' : '’가');
         $('#word-next').focus({ preventScroll: true });
-        say(`${parts.map((x) => SOUND[x]).join(', ')}. ${syl}.`);
+        chat(`${parts.map((x) => SOUND[x]).join(', ')}. ${syl}. 맞았어요!`);
       });
       return b;
     }));
@@ -432,6 +449,7 @@
     showTopic();
     step = 0;
     if (making()) { drawMake(); return; }
+    $('#word-big').disabled = true;
     const q = quiz();
     const two = grade === 2;
     $('#word-title').textContent = two ? '바르게 쓴 말을 찾아요' : '그림 보고 글자를 찾아요';
@@ -453,7 +471,7 @@
       g.append(make('span', 'visually-hidden', '빈칸'));
       $('#word-tiles').replaceChildren(`${q.pre} `, g, q.post === '.' ? '.' : ` ${q.post}`);
     } else $('#word-tiles').replaceChildren(...[...q.word].map((c, i) => {
-      if (i !== q.gap) return make('span', 'tile', c);
+      if (i !== q.gap) return hearTile(c);
       const g = make('span', 'tile tile--gap', '');
       g.append(make('span', 'visually-hidden', '빈칸'));
       return g;
@@ -472,13 +490,13 @@
       b.disabled = true;
       $('#word-msg').textContent = again;
       $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
-      say(again);
+      chat(`${b.textContent}. ${again}`);
       return;
     }
     $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
     if (two) $('#word-tiles .blank').replaceWith(make('span', 'blank blank--in', q.right));
-    else $('#word-tiles').children[q.gap].replaceWith(make('span', 'tile tile--in', b.textContent));
+    else $('#word-tiles').children[q.gap].replaceWith(hearTile(b.textContent, ' tile--in'));
     const got = two ? q.right : q.word;
     kept[grade].delete(got);
     kept[grade].add(got);
@@ -492,15 +510,17 @@
     const end = fresh && wordsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ` 오늘의 ${two ? '문장' : '낱말'} 끝!`) : '';
     $('#word-msg').textContent += end;
     $(end ? '#word-go' : '#word-next').focus({ preventScroll: true });
-    say((two ? q.full : q.word) + '.' + end);
+    chat(two ? `${q.full}${end}` : `${b.textContent}. ${q.word}.${end}`);
   };
   $('#word-next').addEventListener('click', () => {
     if (newDay()) return;
     if (making()) { remake = false; store.set('made', madeKey()); } else nextWord();
     drawWord();
+    if (grade === 1) chat(askWord());
   });
-  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); say(topicAt(startOf(grade))[0]); });
-  $('#word-say').addEventListener('click', () => say(making() ? `오늘의 글자는 ${topicAt(startOf(grade))[0]}. 소리를 듣고 알맞은 것을 골라요.` : grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${quiz().hint} 무엇일까요? 빈칸에 들어갈 글자를 눌러요.`));
+  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); chat(askMake()); });
+  $('#word-big').addEventListener('click', () => say(topicAt(startOf(grade))[0]));
+  $('#word-say').addEventListener('click', () => say(making() ? askMake() : grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${askWord()} 빈칸에 들어갈 글자를 눌러요.`));
 
   /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지 */
   const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'] };
@@ -563,7 +583,7 @@
       const end = fresh && sumsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ' 오늘의 셈 끝!') : '';
       $('#math-msg').textContent = `맞았어요! 답은 ${n}.${end}`;
       $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
-      say(`맞았어요! 답은 ${n}.${end}`);
+      chat(`맞았어요! 답은 ${n}.${end}`);
     });
     return b;
   };
