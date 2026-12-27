@@ -236,7 +236,8 @@
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === 'en' ? 'en-US' : 'ko-KR';
-    u.rate = 0.8;
+    // 한국어를 느리게 늘리면 ‘토끼’의 ㄲ 같은 짧은 소리가 뭉개집니다
+    u.rate = lang === 'en' ? 0.8 : 0.95;
     // 한국어 목소리가 여럿이면 자연스러운 것부터. 인터넷이 끊기면 기기 안의 목소리만 씁니다
     const nice = (x) => (/natural|online|premium|enhanced|google/i.test(x.name) ? 1 : 0);
     const v = speechSynthesis.getVoices().filter((x) => x.lang.replace('_', '-').startsWith(lang) && (navigator.onLine || x.localService)).sort((a, b) => nice(b) - nice(a))[0];
@@ -868,11 +869,14 @@
   let half = new Date().getHours() < 12 ? 'am' : 'pm';
   const fullDays = list('habitDays');
 
-  /* 로봇: 할 일을 해낸 만큼 여덟 부품이 차례로 끼워지고, 날마다 여섯 로봇이 돌아가며 나옵니다 */
+  /* 만들기: 할 일을 해낸 만큼 여덟 조각이 차례로 끼워집니다. 날마다 다른 것이 나오고, 로봇은 사흘에 한 번 나옵니다 */
   const BITS = 8;
   const numOf = (d) => { const [y, m, n] = d.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, n) / 864e5); };
-  const BOTS = ['번개', '새싹', '불꽃', '햇살', '반짝', '파도'];
-  const botOf = (d) => numOf(d) % BOTS.length;
+  const BOTS = ['로봇 번개', '로봇 새싹', '로봇 불꽃', '로봇 햇살', '로봇 반짝', '로봇 파도', '공룡', '로켓', '성', '기차', '케이크', '돛단배'];
+  const TURNS = [6, 7, 0, 8, 9, 1, 10, 11, 2, 6, 9, 3, 7, 10, 4, 8, 11, 5];
+  // 그 전에 완성한 날은 그때 만든 로봇 그대로 둡니다
+  const TURN_DAY = Math.floor(Date.UTC(2026, 11, 28) / 864e5);
+  const botOf = (d) => (numOf(d) < TURN_DAY ? numOf(d) % 6 : TURNS[(numOf(d) - TURN_DAY) % TURNS.length]);
   const robotPic = (file, cls) => { const e = new Image(); e.src = `images/r/${file}.webp`; e.alt = ''; e.className = cls; e.decoding = 'async'; return e; };
   // 아직 끼우지 않은 부품은 흐린 그림자로 비칩니다
   const robot = (d, parts = BITS) => {
@@ -1012,13 +1016,13 @@
     }));
     $('#gift-msg').hidden = !gift.on;
     $('#gift-msg').textContent = `${gift.text || '약속한 선물'}까지 스티커 ${gift.every - (got % gift.every)}장 남았어요.`;
-    $('#garage-title').textContent = fullDays.size ? `완성한 로봇 ${fullDays.size}대` : '완성한 로봇';
+    $('#garage-title').textContent = fullDays.size ? `완성한 작품 ${fullDays.size}개` : '완성한 작품';
     const days = [...fullDays].sort((a, b) => numOf(b) - numOf(a)).slice(0, 12);
     $('#garage').replaceChildren(...(days.length ? days.map((d) => {
       const li = make('li', '', '');
       li.append(robot(d), make('strong', '', BOTS[botOf(d)]), make('span', '', `${d.split('-')[1]}월 ${d.split('-')[2]}일`));
       return li;
-    }) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 로봇이 들어와요.')]));
+    }) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 작품이 들어와요.')]));
   };
   const stick = (i, b) => {
     if (b.disabled) return;
@@ -1062,11 +1066,12 @@
     const parts = did === total ? 8 : Math.min(7, Math.ceil((did * 8) / total));
     const look = `${botOf(day)}-${parts}`;
     if ($('#robot').dataset.look !== look) { $('#robot').dataset.look = look; $('#robot').replaceChildren(robot(day, parts)); }
-    $('#robot').setAttribute('aria-label', did === total ? `완성한 로봇 ${BOTS[botOf(day)]}` : `로봇 부품 8개 가운데 ${parts}개를 끼웠어요`);
+    $('#robot-title').textContent = `오늘은 ${josa(BOTS[botOf(day)], '을', '를')} 만들어요`;
+    $('#robot').setAttribute('aria-label', did === total ? `완성한 ${BOTS[botOf(day)]}` : `${BOTS[botOf(day)]} 조각 8개 가운데 ${parts}개를 끼웠어요`);
     if (act && did === total && store.get('robotDay', '') !== day) {
       store.set('robotDay', day);
       const own = store.get('cheer', '');
-      celebrate({ title: `로봇 ‘${BOTS[botOf(day)]}’ 완성!`, art: robot(day), text: own || PRAISE[numOf(day) % PRAISE.length] });
+      celebrate({ title: `${BOTS[botOf(day)]} 완성!`, art: robot(day), text: own || PRAISE[numOf(day) % PRAISE.length] });
     }
     if (act && seen !== null) {
       const gift = readGift();
@@ -1111,7 +1116,7 @@
     const n = done1();
     const left = habits.length - n;
     const total = fullDays.size ? ` 모두 해낸 날은 ${fullDays.size}일이에요.` : '';
-    $('#habit-msg').textContent = (!left ? '로봇 완성! 오늘 할 일을 모두 해냈어요.' : n ? `${n}가지를 해냈어요. 로봇 완성까지 ${left}개 남았어요.` : '할 일을 하나 해낼 때마다 로봇이 조립돼요.') + total;
+    $('#habit-msg').textContent = (!left ? '완성! 오늘 할 일을 모두 해냈어요.' : n ? `${n}가지를 해냈어요. 완성까지 ${left}개 남았어요.` : '할 일을 하나 해낼 때마다 조각이 하나씩 끼워져요.') + total;
     showHalf();
     showRewards(act);
   };
@@ -1358,6 +1363,7 @@
     delete $('#kid-drop').dataset.sure;
   };
   const switchTo = (id) => {
+    hush();
     if (canSpeak) speechSynthesis.cancel();
     kid = id;
     saveKids();
@@ -1778,7 +1784,32 @@
   pen.addEventListener('pointermove', (e) => { if (pen.dataset.id !== String(e.pointerId)) return; strokes[strokes.length - 1].push(penAt(e)); drawInk(); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => pen.addEventListener(n, (e) => { if (pen.dataset.id === String(e.pointerId)) pen.dataset.id = ''; }));
   addEventListener('resize', drawInk);
-  const readDict = () => say(`${dictText()} ${grade > 1 ? '' : ', '}${dictText()}`);
+  // 받아쓰기는 휴대폰 목소리 대신 녹음한 소리로 두 번 읽습니다. 녹음을 못 받았을 때만 휴대폰 목소리를 씁니다
+  const clipOf = (g, i) => { const all = bank(g).map((q) => q.full ?? q.word); return `sounds/${g}-${all.indexOf(all[i])}.mp3`; };
+  const dictClip = (i = dictAt) => clipOf(grade, (startOf(grade) + i) % bank(grade).length);
+  const player = new Audio();
+  const clips = {};
+  const loadClip = async (src) => { try { if (!clips[src]) { const got = await fetch(src); if (got.ok) clips[src] = URL.createObjectURL(await got.blob()); } } catch { /* 누를 때 다시 받습니다 */ } };
+  let plays = 0;
+  let again = 0;
+  const hush = () => { plays = 0; clearTimeout(again); player.pause(); };
+  const playDict = () => {
+    const text = dictText();
+    player.play().catch((e) => {
+      if (e.name === 'AbortError' || !plays) return;
+      plays = 0;
+      if (canSpeak) say(`${text}. ${text}.`); else $('#dict-quiet').hidden = false;
+    });
+  };
+  const readDict = () => {
+    hush();
+    if (canSpeak) speechSynthesis.cancel();
+    plays = 2;
+    player.src = clips[dictClip()] ?? dictClip();
+    playDict();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+  player.addEventListener('ended', () => { plays -= 1; if (plays > 0) again = setTimeout(playDict, 1200); });
   const drawDict = () => {
     const text = dictText();
     const one = grade === 1;
@@ -1796,8 +1827,9 @@
     ['#dict-yes', '#dict-no'].forEach((x) => { $(x).hidden = true; });
     $('#dict-go').hidden = !moreDone('dictation');
   };
-  const openDict = () => { const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? 0; $('#dict-msg').textContent = ''; drawDict(); };
+  const openDict = () => { const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? 0; $('#dict-msg').textContent = ''; hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
   const endDict = (right) => {
+    hush();
     if (newDay()) { openDict(); return; }
     if (!right) wrongOn('dictation', dictKey());
     rightOn('dictation', dictKey());
@@ -1812,8 +1844,6 @@
     $(end ? '#dict-go' : '#dict-say').focus({ preventScroll: true });
     if (!end && soundOn()) readDict();
   };
-  $('#dict-quiet').hidden = canSpeak;
-  $('#dict-say').hidden = !canSpeak;
   $('#dict-say').addEventListener('click', readDict);
   $('#dict-wipe').addEventListener('click', () => { strokes = []; drawInk(); });
   $('#dict-show').addEventListener('click', () => {
@@ -1983,6 +2013,7 @@
     const shown = next ?? screens[0];
     if (shown.id === 'more' && id !== subject.id) openMore(id);
     if (subjectIds.includes(id) && id !== subject.id) { location.replace('#study'); return; }
+    hush();
     if (canSpeak) speechSynthesis.cancel();
     screens.forEach((x) => x.classList.toggle('is-on', x === shown));
     document.documentElement.dataset.tab = shown.id;
@@ -2356,7 +2387,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
