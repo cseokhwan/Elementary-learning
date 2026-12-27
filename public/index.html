@@ -75,6 +75,7 @@
     <h1>오늘은 무엇을 공부할까요?</h1>
     <p class="lead">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
     <ul class="rooms" id="study-list"><li><a class="room" href="#word">국어</a></li><li><a class="room" href="#math">수학</a></li></ul>
+    <p class="turn js-only"><a href="#print">종이 학습지 뽑기</a></p>
   </section>
 
   <section class="hero container" id="word">
@@ -143,6 +144,63 @@
     </div>
   </section>
 
+  <section class="container again js-only" id="again">
+    <p class="turn"><a href="#study">학습관으로</a></p>
+    <h2>틀렸던 문제를 다시 풀어요</h2>
+    <p class="lead math__lead" id="again-lead" role="status"></p>
+    <div class="card more__card" id="again-card">
+      <div class="more__pic" id="again-pic" hidden></div>
+      <p class="more__ask" id="again-ask"></p>
+      <p class="again__line" id="again-line" hidden></p>
+      <div class="choices choices--line" id="again-choices" role="group" aria-label="답 고르기"></div>
+      <p class="say more__msg" id="again-msg" role="status"></p>
+      <div class="more__do">
+        <button class="btn" type="button" id="again-say">문제 듣기</button>
+        <button class="btn btn--primary" type="button" id="again-next" hidden>다음 문제</button>
+      </div>
+    </div>
+    <a class="btn btn--primary" id="again-end" href="#study" hidden>학습관으로 가기</a>
+  </section>
+
+  <section class="container dict js-only" id="dictation">
+    <p class="turn"><a href="#study">학습관으로</a></p>
+    <h2>듣고 받아써요</h2>
+    <p class="lead math__lead" id="dict-lead"></p>
+    <div class="card dict__card">
+      <div class="dict__top">
+        <button class="btn btn--primary" type="button" id="dict-say">1번 듣기</button>
+        <button class="btn" type="button" id="dict-wipe">지우기</button>
+      </div>
+      <p class="link__note" id="dict-quiet" hidden>이 기기에는 읽어 주는 목소리가 없어요. ‘답 보기’를 어른이 먼저 보고 읽어 주세요.</p>
+      <div class="dict__paper" id="dict-paper"><canvas id="dict-pen" role="img" aria-label="손가락으로 글씨를 쓰는 칸이에요. 종이에 써도 돼요."></canvas></div>
+      <p class="dict__right" id="dict-right" tabindex="-1" hidden></p>
+      <p class="say more__msg" id="dict-msg" role="status"></p>
+      <div class="more__do">
+        <button class="btn" type="button" id="dict-show">답 보기</button>
+        <button class="btn btn--primary" type="button" id="dict-yes" hidden>맞게 썼어요</button>
+        <button class="btn" type="button" id="dict-no" hidden>틀렸어요</button>
+        <a class="btn btn--primary" id="dict-go" href="#study" hidden>학습관으로 가기</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container print js-only" id="print">
+    <div class="print__set">
+      <p class="turn"><a href="#study">학습관으로</a></p>
+      <h2>종이 학습지를 뽑아요</h2>
+      <p class="lead">넣을 것을 고르고 A4 종이에 인쇄해요. 답지는 맨 뒤에 따로 나와요.</p>
+      <div class="print__pick" id="print-pick">
+        <label class="check"><input type="checkbox" value="word" checked><span>국어</span></label>
+        <label class="check"><input type="checkbox" value="math" checked><span>수학</span></label>
+        <label class="check"><input type="checkbox" value="dictation" checked><span>받아쓰기</span></label>
+        <label class="check" id="print-again"><input type="checkbox" value="again" checked><span>틀렸던 문제</span></label>
+      </div>
+      <div class="cal__do"><button class="btn btn--primary" type="button" id="print-go">인쇄하기</button><button class="btn" type="button" id="print-new">셈 문제 바꾸기</button></div>
+      <p role="status" id="print-msg"></p>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
   <section class="band band--pale js-only" id="stamp">
     <div class="container stamp">
       <div class="stamp__today">
@@ -161,8 +219,35 @@
           <p class="stars" id="stamp-stars"></p>
           <a class="btn" href="#book" id="book-open">스티커북 열기</a>
         </div>
+        <p class="turn"><a href="#report">부모님 주간 리포트</a></p>
       </div>
     </div>
+  </section>
+
+  <section class="container report js-only" id="report">
+    <div class="cal__head">
+      <h2 id="report-title"></h2>
+      <button class="btn cal__step" type="button" id="report-prev" aria-label="지난주"><span class="cal__arrow"></span></button>
+      <button class="btn cal__step" type="button" id="report-next" aria-label="다음 주"><span class="cal__arrow cal__arrow--next"></span></button>
+    </div>
+    <p class="lead" id="report-sum"></p>
+    <div class="report__two">
+      <div>
+        <h3>날마다 푼 문제</h3>
+        <div class="bars" id="report-bars"></div>
+        <p class="report__day" id="report-day" role="status"></p>
+        <p id="report-more"></p>
+      </div>
+      <div>
+        <h3>과목마다 한 번에 맞힌 문제</h3>
+        <table class="marks"><thead><tr><th scope="col">과목</th><th scope="col">한 번에 맞힘</th><th scope="col">맞힌 문제</th></tr></thead><tbody id="report-marks"></tbody></table>
+        <p id="report-tip"></p>
+      </div>
+    </div>
+    <h3>다시 풀 문제</h3>
+    <ul class="wrongs" id="report-wrongs"></ul>
+    <p class="link__note">리포트는 이 기능이 생긴 2026년 12월 말부터 푼 문제로 만들어요. 연결한 기기가 있으면 함께 모아요.</p>
+    <p class="turn"><a href="#stamp">도장으로 돌아가기</a></p>
   </section>
 
   <section class="container habit" id="habit">
@@ -330,7 +415,7 @@
         <p role="status" id="cal-out-msg"></p>
       </div>
     </div>
-    <p class="link__note">일정은 이 기기에만 저장하고 다른 기기로 보내지 않아요. 다른 휴대폰에서도 보려면 달력 파일을 받아 보내요.</p>
+    <p class="link__note"><span id="cal-where"></span> <a href="#link">가족 휴대폰 연결하기</a></p>
   </section>
 
   <section class="container pre js-only" id="pre">
@@ -342,7 +427,7 @@
     </div>
     <p class="pre__count" id="pre-count" role="status"></p>
     <div id="pre-list"></div>
-    <p class="link__note">교육부와 질병관리청 안내를 확인해 2026년 12월에 정리했어요. 학교와 지역마다 날짜가 다르니 학교 안내문을 먼저 따라요. 한 일 표시는 연결한 기기와 함께 써요.</p>
+    <p class="link__note">교육부와 질병관리청 안내를 확인해 2026년 12월에 정리했어요. 학교와 지역마다 날짜가 다르니 학교 안내문을 먼저 따라요. 한 일 표시와 날짜는 연결한 기기와 함께 써요.</p>
     <p class="turn"><a href="#cal">달력으로 돌아가기</a></p>
   </section>
 
@@ -391,7 +476,7 @@
       <ul class="kids" id="ask-kids"></ul>
     </div>
     <p class="link__msg" id="link-msg" role="status"></p>
-    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 그림과 학년, 맞힌 낱말, 도장, 별과 스티커, 할 일 표시, 그리고 기기 종류만 저장해요. 아이 이름은 보내지 않아서 기기마다 따로 적어요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
+    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 그림과 학년, 맞힌 낱말, 도장, 별과 스티커, 할 일 표시, 푼 문제와 틀린 문제 기록, 달력에 적은 일정, 그리고 기기 종류만 저장해요. 아이 이름은 보내지 않아서 기기마다 따로 적어요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
   <section class="container install" id="install">
