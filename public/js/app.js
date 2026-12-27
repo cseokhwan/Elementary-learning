@@ -1207,8 +1207,10 @@
     drawWord();
     showKept();
     if (!Object.values(TURN[grade]).includes($('input[name="op"]:checked').value)) $('#op-add').checked = true;
-    openMore(subject.id);
-    if (subjectIds.includes(location.hash.slice(1)) && location.hash.slice(1) !== subject.id) location.hash = '#study';
+    const asked = location.hash.slice(1);
+    openMore(subjectIds.includes(asked) ? asked : subject.id);
+    // 다른 학년의 과목을 보고 있었다면 학습관으로 돌아갑니다
+    if (subjectIds.includes(asked) && asked !== subject.id) location.hash = '#study';
     picked = false;
     newSum();
     showDaily();
