@@ -248,7 +248,7 @@
   const chat = (text) => { if (soundOn()) say(text); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'pre', 'preDates'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -1176,6 +1176,7 @@
   const boxes = [...document.querySelectorAll('#ready input')];
   let done = {};
   let readyAt = {};
+  const markReady = (name, on) => { done[name] = on; readyAt[name] = Date.now(); store.set('ready', done); store.set('readyAt', readyAt); changed(); };
   const loadReady = () => { done = store.get('ready', {}) || {}; readyAt = store.get('readyAt', {}) || {}; boxes.forEach((b) => { b.checked = done[b.name] === true; }); };
   loadReady();
   const showDone = () => {
@@ -1184,7 +1185,7 @@
     $('#ready-msg').textContent = n === mine.length ? (grade > 1 ? '모두 해냈어요. 정말 멋져요!' : '모두 해냈어요. 학교 갈 준비 끝!') : n ? `${n}가지를 해냈어요.` : '';
   };
   boxes.forEach((b) => {
-    b.addEventListener('change', () => { done[b.name] = b.checked; readyAt[b.name] = Date.now(); store.set('ready', done); store.set('readyAt', readyAt); showDone(); changed(); });
+    b.addEventListener('change', () => { markReady(b.name, b.checked); showDone(); });
   });
 
   /* 학년 */
@@ -1236,6 +1237,9 @@
     day = '';
     loadHabits();
     loadReady();
+    closeForm();
+    drawCal();
+    drawPre();
     if (!keep || grade !== before) {
       GRADES.forEach((g) => { at[g] = firstOf(g); });
       setGrade();
@@ -1356,9 +1360,258 @@
   // 아이가 둘 이상이면 하루에 한 번, 처음 열 때 누구인지 물어봅니다
   if (kids.length > 1 && store.get('asked', '') !== today()) { store.set('asked', today()); showWho(); }
 
+  /* 달력: 아이마다 적은 일정과 공휴일, 켜 두면 예비초 준비. 일정의 글은 이 기기에만 둡니다 */
+  const { holidays: HOLIDAYS, prep: PREP } = window.CAL;
+  const two = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  const dateOf = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(dateOf(s)) === s;
+  const later = (s, n) => { const d = dateOf(s); d.setDate(d.getDate() + n); return iso(d); };
+  const WEEK = '일월화수목금토';
+  const sayDay = (s) => { const d = dateOf(s); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  const sayFull = (s) => `${sayDay(s)} ${WEEK[dateOf(s).getDay()]}요일`;
+  const sayTime = (t) => { const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; };
+  const holiday = (s) => HOLIDAYS[s.slice(0, 4)]?.[s.slice(5)] ?? '';
+  const eventsOf = (id) => { const v = store.get('events', [], id); return Array.isArray(v) ? v.filter((e) => e && typeof e.t === 'string' && isDay(e.d)) : []; };
+  const falls = (e, s) => e.d === s || (s > e.d && ((e.r === 'w' && dateOf(e.d).getDay() === dateOf(s).getDay()) || (e.r === 'y' && e.d.slice(5) === s.slice(5))));
+
+  // 준비 목록의 날짜를 입학하는 해에 맞춥니다. 앞에 -가 있으면 입학 전해입니다
+  const prepOf = (year, id = kid) => {
+    const own = store.get('preDates', {}, id) || {};
+    return PREP.map((x) => {
+      const y = { ...x, ...x.exact?.[year] };
+      const at = (v) => (v[0] === '-' ? `${year - 1}${v}` : `${year}-${v}`);
+      const mine = x.own && isDay(own[x.id]) ? own[x.id] : '';
+      return { ...y, mine, from: at(y.from), to: at(y.to) };
+    });
+  };
+  const nextYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() > 5 ? 1 : 0); };
+  const preYear = (id = kid) => { const v = store.get('pre', null, id); return { year: Number.isInteger(v?.year) ? v.year : nextYear(), on: v?.on === true }; };
+  const prepDone = (id, name) => (id === kid ? done : store.get('ready', {}, id) || {})[name] === true;
+
+  let calDay = iso(new Date());
+  let calAt = calDay.slice(0, 7);
+  let fixing = '';
+  // 달력에 올릴 모든 것. 아이가 둘 이상이면 누구의 일정인지 함께 적습니다
+  const gather = () => kids.flatMap((k) => {
+    const who = kids.length > 1 ? nameOf(k) : '';
+    const { year, on } = preYear(k.id);
+    const prep = !on ? [] : prepOf(year, k.id).filter((x) => !x.only && !prepDone(k.id, x.id) && (!x.own || x.mine || x.id === 'pre-first'))
+      .map((x) => ({ id: x.id, kid: k.id, who, prep: true, d: x.mine || x.to, h: '', r: '', t: x.own ? x.what : `${x.what} (이날까지)` }));
+    return [...eventsOf(k.id).map((e) => ({ ...e, kid: k.id, who })), ...prep];
+  });
+  const onDay = (all, s) => all.filter((e) => falls(e, s)).sort((a, b) => (a.h || '').localeCompare(b.h || ''));
+
+  const planRow = (e, day) => {
+    const li = make('li', e.prep ? 'prep' : 'mine', '');
+    const body = make('div', '', '');
+    if (day) body.append(make('small', '', sayFull(day)));
+    body.append(make('span', 'plans__what', e.t));
+    const about = [e.h && sayTime(e.h), e.who, { w: '매주', y: '해마다' }[e.r]].filter(Boolean).join(', ');
+    if (about) body.append(make('small', '', about));
+    li.append(body);
+    return li;
+  };
+  const drawCal = () => {
+    const [y, m] = calAt.split('-').map(Number);
+    const all = gather();
+    const now = iso(new Date());
+    $('#cal-title').textContent = `${y}년 ${m}월`;
+    $('#cal-none').hidden = !!HOLIDAYS[y];
+    $('#cal-none').textContent = `${y}년 공휴일은 아직 넣지 않았어요.`;
+    $('.cal__key').hidden = !all.some((e) => e.prep);
+    const first = new Date(y, m - 1, 1).getDay();
+    const size = new Date(y, m, 0).getDate();
+    $('#cal-days').replaceChildren(...Array.from({ length: size }, (_, i) => {
+      const s = `${calAt}-${two(i + 1)}`;
+      const its = onDay(all, s);
+      const rest = holiday(s);
+      const b = make('button', 'day', '');
+      if (!i) b.style.gridColumnStart = first + 1;
+      b.append(make('span', 'day__n', String(i + 1)));
+      if (rest) b.append(make('span', 'day__rest', rest));
+      const marks = make('span', 'day__marks', '');
+      its.slice(0, 3).forEach((e) => marks.append(make('span', e.prep ? 'prep' : 'mine', e.t)));
+      b.append(marks);
+      b.classList.toggle('day--red', !!rest || (first + i) % 7 === 0);
+      b.setAttribute('aria-pressed', String(s === calDay));
+      if (s === now) b.setAttribute('aria-current', 'date');
+      b.setAttribute('aria-label', [sayFull(s), s === now && '오늘', rest, its.length && `일정 ${its.length}개`].filter(Boolean).join(', '));
+      b.dataset.day = s;
+      return b;
+    }));
+    const its = onDay(all, calDay);
+    $('#cal-day').textContent = `${sayFull(calDay)}${holiday(calDay) ? `, ${holiday(calDay)}` : ''}`;
+    $('#cal-list').replaceChildren(...(its.length ? its.map((e) => {
+      const li = planRow(e);
+      if (e.prep) { const a = make('a', '', '자세히'); a.href = '#pre'; if (e.kid === kid) li.append(a); return li; }
+      if (e.kid !== kid) return li;
+      const fix = make('button', 'plans__do', '고치기');
+      fix.setAttribute('aria-label', `${e.t} 고치기`);
+      fix.addEventListener('click', () => openForm(e));
+      const del = make('button', 'plans__do', '지우기');
+      del.setAttribute('aria-label', `${e.t} 지우기`);
+      del.addEventListener('click', () => {
+        if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = e.r ? '반복 모두 지우기' : '정말 지우기'; del.setAttribute('aria-label', `${e.t} ${del.textContent}`); return; }
+        if (fixing === e.id) closeForm();
+        store.set('events', eventsOf(kid).filter((x) => x.id !== e.id));
+        drawCal();
+        $('#cal-msg').textContent = `‘${e.t}’ 일정을 지웠어요.`;
+        $('#cal-new').focus();
+      });
+      li.append(fix, del);
+      return li;
+    }) : [make('li', 'plans__none', '이날은 일정이 없어요.')]));
+    const soon = [];
+    for (let n = 0; n < 60 && soon.length < 5; n++) { const s = later(now, n); onDay(all, s).forEach((e) => { if (soon.length < 5) soon.push(planRow(e, s)); }); }
+    $('#cal-soon').replaceChildren(...(soon.length ? soon : [make('li', 'plans__none', '두 달 안에 잡힌 일정이 없어요.')]));
+    const { year, on } = preYear();
+    const mine = prepOf(year).filter((x) => !x.only);
+    const n = mine.filter((x) => done[x.id] === true).length;
+    $('#cal-pre').textContent = on || n ? `${year}년 입학 준비 ${mine.length}가지 중 ${n}가지를 했어요.` : '취학통지서부터 입학식까지, 할 일을 때에 맞춰 알려 줘요.';
+  };
+  const goMonth = (n) => {
+    const [y, m] = calAt.split('-').map(Number);
+    calAt = iso(new Date(y, m - 1 + n, 1)).slice(0, 7);
+    calDay = calAt === iso(new Date()).slice(0, 7) ? iso(new Date()) : `${calAt}-01`;
+    closeForm();
+    drawCal();
+  };
+  const closeForm = () => { fixing = ''; $('#cal-form').hidden = true; $('#cal-new').hidden = false; $('#cal-new').setAttribute('aria-expanded', 'false'); $('#cal-msg').textContent = ''; };
+  const openForm = (e) => {
+    fixing = e?.id ?? '';
+    $('#cal-what').value = e?.t ?? '';
+    $('#cal-date').value = e?.d ?? calDay;
+    $('#cal-time').value = e?.h ?? '';
+    $('#cal-again').value = e?.r ?? '';
+    $('#cal-save').textContent = e ? '고친 대로 저장하기' : '저장하기';
+    $('#cal-msg').textContent = '';
+    $('#cal-form').hidden = false;
+    $('#cal-new').hidden = true;
+    $('#cal-new').setAttribute('aria-expanded', 'true');
+    $('#cal-what').focus();
+  };
+  $('#cal-prev').addEventListener('click', () => goMonth(-1));
+  $('#cal-next').addEventListener('click', () => goMonth(1));
+  $('#cal-today').addEventListener('click', () => { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); });
+  $('#cal-days').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.day');
+    if (!b) return;
+    calDay = b.dataset.day;
+    // 새 일정을 적는 중이면 글은 두고 날짜만 바꿉니다
+    if (!$('#cal-form').hidden && !fixing) $('#cal-date').value = calDay; else closeForm();
+    drawCal();
+    $(`[data-day="${calDay}"]`).focus({ preventScroll: true });
+  });
+  $('#cal-new').addEventListener('click', () => openForm());
+  $('#cal-cancel').addEventListener('click', () => { closeForm(); $('#cal-new').focus(); });
+  $('#cal-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const t = $('#cal-what').value.trim().slice(0, 30);
+    const d = $('#cal-date').value;
+    if (!t || !isDay(d)) { $('#cal-msg').textContent = t ? '날짜를 골라 주세요.' : '무슨 일정인지 적어 주세요.'; return; }
+    const e = { id: fixing || newId(), t, d, h: $('#cal-time').value, r: $('#cal-again').value };
+    const ok = store.set('events', [...eventsOf(kid).filter((x) => x.id !== e.id), e]);
+    if (!ok) { $('#cal-msg').textContent = '이 브라우저는 저장을 막아 두어 적을 수 없어요.'; return; }
+    closeForm();
+    calDay = d;
+    calAt = d.slice(0, 7);
+    drawCal();
+    $('#cal-msg').textContent = `${sayDay(d)}에 ‘${t}’ 일정을 적었어요.`;
+    $('#cal-new').focus();
+  });
+
+  /* 휴대폰 달력이 읽는 파일(.ics). 시간이 있으면 한 시간 전, 없으면 전날 아침 9시에 알립니다 */
+  const icsOf = (all) => {
+    const text = (v) => v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, ' ');
+    const flat = (s) => s.replace(/-/g, '');
+    // 한 줄은 75바이트까지라 넘으면 접습니다
+    const bytes = (v) => new TextEncoder().encode(v).length;
+    const fold = (v) => [...v].reduce((a, c) => { if (bytes(a[a.length - 1] + c) > 74) a.push(''); a[a.length - 1] += c; return a; }, ['']).join('\r\n ');
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//el-school//calendar//KO', 'CALSCALE:GREGORIAN', ...all.flatMap((e) => [
+      'BEGIN:VEVENT', `UID:${e.kid}-${e.id}@el-school`, `DTSTAMP:${stamp}`,
+      ...(e.h ? [`DTSTART:${flat(e.d)}T${e.h.replace(':', '')}00`, 'DURATION:PT1H'] : [`DTSTART;VALUE=DATE:${flat(e.d)}`, `DTEND;VALUE=DATE:${flat(later(e.d, 1))}`]),
+      ...(e.r ? [`RRULE:FREQ=${e.r === 'w' ? 'WEEKLY' : 'YEARLY'}`] : []),
+      `SUMMARY:${text(e.who ? `${e.who}: ${e.t}` : e.t)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text(e.t)}`, `TRIGGER:${e.h ? '-PT1H' : '-PT15H'}`, 'END:VALARM', 'END:VEVENT',
+    ]), 'END:VCALENDAR', ''].map(fold).join('\r\n');
+  };
+  $('#cal-out').addEventListener('click', () => {
+    const now = iso(new Date());
+    const all = gather().filter((e) => e.r || e.d >= now);
+    if (!all.length) { $('#cal-out-msg').textContent = '보낼 일정이 아직 없어요.'; return; }
+    const a = make('a', '', '');
+    a.href = URL.createObjectURL(new Blob([icsOf(all)], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'school-calendar.ics';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+    $('#cal-out-msg').textContent = `일정 ${all.length}개를 담았어요. 받은 파일을 열면 달력에 넣을 수 있어요. 카카오톡에서 안 받아지면 다른 브라우저로 열어요.`;
+  });
+
+  /* 예비초 준비: 오늘 날짜를 보고 지금 할 일부터 보여 줍니다 */
+  const countPre = () => {
+    const mine = prepOf(preYear().year).filter((x) => !x.only);
+    const n = mine.filter((x) => done[x.id] === true).length;
+    $('#pre-count').textContent = n === mine.length ? '모두 했어요. 입학을 축하해요!' : `${mine.length}가지 중 ${n}가지를 했어요.`;
+  };
+  const drawPre = () => {
+    const { year, on } = preYear();
+    const base = nextYear();
+    const years = [...new Set([year, base, base + 1, base + 2, base + 3])].sort();
+    $('#pre-year').replaceChildren(...years.map((y) => { const o = make('option', '', `${y}년 (${y - 7}년에 태어났어요)`); o.value = y; o.selected = y === year; return o; }));
+    $('#pre-on').checked = on;
+    const now = iso(new Date());
+    const long = (s) => `${s.slice(0, 4)}년 ${sayDay(s)}`;
+    const span = (x) => (x.mine ? sayFull(x.mine) : x.from === x.to ? long(x.from) : `${long(x.from)}부터 ${x.from.slice(0, 4) === x.to.slice(0, 4) ? sayDay(x.to) : long(x.to)}까지`);
+    const groups = [['지금 할 일', []], ['기간이 지났어요', []], ['다음에 할 일', []], ['해낸 일', []]];
+    prepOf(year).forEach((x) => {
+      const end = x.mine || x.to;
+      const g = done[x.id] === true ? 3 : end < now ? 1 : x.from <= now ? 0 : 2;
+      if (g === 1 && x.only) return;
+      const li = make('li', '', '');
+      const label = make('label', '', '');
+      const box = make('input', '', '');
+      box.type = 'checkbox';
+      box.name = x.id;
+      box.checked = g === 3;
+      box.addEventListener('change', () => { markReady(x.id, box.checked); countPre(); });
+      const words = make('span', 'steps__what', x.what);
+      label.append(box, words);
+      const body = make('div', '', '');
+      body.append(make('p', 'steps__when', span(x)), make('p', '', g === 1 && x.late ? x.late : x.how));
+      if (x.link) { const a = make('a', '', x.link[1]); a.href = x.link[0]; a.target = '_blank'; a.rel = 'noopener'; const p = make('p', 'turn', ''); p.append(a); body.append(p); }
+      if (x.own) {
+        const lab = make('label', 'lab', x.own);
+        const at = make('input', 'field', '');
+        at.type = 'date';
+        at.value = x.mine;
+        at.id = `${x.id}-at`;
+        lab.htmlFor = at.id;
+        at.addEventListener('change', () => {
+          const own = store.get('preDates', {}) || {};
+          if (isDay(at.value)) own[x.id] = at.value; else delete own[x.id];
+          store.set('preDates', own);
+          // 날짜를 적으면 달력에도 바로 보이게 합니다
+          if (isDay(at.value)) { store.set('pre', { year, on: true }); $('#pre-on').checked = true; }
+          body.querySelector('.steps__when').textContent = span({ ...x, mine: isDay(at.value) ? at.value : '' });
+        });
+        body.append(lab, at);
+      }
+      li.append(label, body);
+      groups[g][1].push(li);
+    });
+    $('#pre-list').replaceChildren(...groups.filter(([, all]) => all.length).flatMap(([name, all]) => { const ul = make('ul', 'steps', ''); ul.append(...all); return [make('h3', '', name), ul]; }));
+    countPre();
+  };
+  $('#pre-year').addEventListener('change', () => { store.set('pre', { year: Number($('#pre-year').value), on: $('#pre-on').checked }); drawPre(); });
+  $('#pre-on').addEventListener('change', () => { store.set('pre', { year: Number($('#pre-year').value), on: $('#pre-on').checked }); });
+
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { word: 'study', math: 'study', more: 'study', ready: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install' };
+  const TAB = { word: 'study', math: 'study', more: 'study', ready: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -1369,6 +1622,8 @@
     if (canSpeak) speechSynthesis.cancel();
     screens.forEach((x) => x.classList.toggle('is-on', x === shown));
     document.documentElement.dataset.tab = shown.id;
+    if (shown.id === 'cal') { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); }
+    if (shown.id === 'pre') drawPre();
     document.querySelectorAll('.nav nav a').forEach((a) => {
       if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -1715,7 +1970,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
