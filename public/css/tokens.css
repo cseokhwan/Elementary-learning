@@ -21,6 +21,7 @@
   --bot-0: oklch(66% 0.09 250); --bot-1: oklch(70% 0.09 155); --bot-2: oklch(70% 0.11 40);
   --face-pink: oklch(92% 0.045 5); --face-butter: oklch(94% 0.055 95); --face-sky: oklch(92% 0.04 235); --face-mint: oklch(93% 0.045 160); --face-lilac: oklch(91% 0.045 300); --face-peach: oklch(92% 0.05 55);
   --color-star: oklch(76% 0.135 82);
+  --color-plan: oklch(52% 0.17 256); --color-plan-pale: oklch(93% 0.04 250); --color-prep: oklch(66% 0.17 52); --color-prep-pale: oklch(94% 0.05 72);
   --radius-card: 6px; --radius-stock: 4px; --radius-input: 4px; --radius-pill: 6px; --rule-hair: 1px;
   --shadow-card: 0 0 0 1px var(--color-rule);
   --tracking-display: -0.02em; --display-weight: 600;

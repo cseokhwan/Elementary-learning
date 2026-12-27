@@ -1483,6 +1483,7 @@
   const planRow = (e, day) => {
     const li = make('li', e.prep ? 'prep' : 'mine', '');
     const body = make('div', '', '');
+    body.append(make('small', 'plans__tag', e.prep ? '예비초 준비' : '우리 집 일정'));
     if (day) body.append(make('small', '', sayFull(day)));
     body.append(make('span', 'plans__what', e.t));
     const about = [e.h && sayTime(e.h), e.who, { w: '매주', y: '해마다' }[e.r]].filter(Boolean).join(', ');
@@ -1497,7 +1498,6 @@
     $('#cal-title').textContent = `${y}년 ${m}월`;
     $('#cal-none').hidden = !!HOLIDAYS[y];
     $('#cal-none').textContent = `${y}년 공휴일은 아직 넣지 않았어요.`;
-    $('.cal__key').hidden = !all.some((e) => e.prep);
     const first = new Date(y, m - 1, 1).getDay();
     const size = new Date(y, m, 0).getDate();
     $('#cal-days').replaceChildren(...Array.from({ length: size }, (_, i) => {
