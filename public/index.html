@@ -262,19 +262,19 @@
 
   <section class="container link js-only" id="link">
     <div class="link__head">
-      <h2>다른 기기와 이어 쓰기</h2>
-      <p class="lead">휴대폰에서 모은 도장을 태블릿에서도 봐요. 어른과 함께 연결해요.</p>
+      <h2>다른 곳에서 이어 쓰기</h2>
+      <p class="lead">태블릿이나 같은 휴대폰의 다른 브라우저에서도 기록을 이어 써요. 어른과 함께 연결해요.</p>
       <p class="turn"><a href="#install">설정으로 돌아가기</a></p>
     </div>
     <div class="link__off" id="link-off">
       <div>
-        <h3>처음 연결해요</h3>
-        <p>지금 쓰는 기기에서 번호를 만들어요.</p>
+        <h3>기록이 여기에 있어요</h3>
+        <p>번호를 만들어 새로 쓸 곳에 넣어요. 카카오톡에서 쓰던 기록은 카카오톡에서 이 화면을 열고 만들어요.</p>
         <button class="btn btn--primary" id="link-start" type="button">연결 번호 만들기</button>
       </div>
       <form id="link-join" novalidate>
         <h3><label for="link-input">번호를 받았어요</label></h3>
-        <p>다른 기기에 나온 숫자 8개를 넣어요.</p>
+        <p id="join-sub">기록이 있는 곳에서 만든 숫자 8개를 넣어요.</p>
         <div class="link__row">
           <input id="link-input" name="code" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000">
           <button class="btn" type="submit">연결하기</button>
@@ -287,10 +287,15 @@
         <ul class="devices" id="devices"></ul>
       </div>
       <div>
-        <button class="btn btn--primary" id="link-more" type="button">기기 더 연결하기</button>
+        <button class="btn btn--primary" id="link-more" type="button">연결 번호 새로 만들기</button>
         <div id="link-code" tabindex="-1" hidden>
           <p class="link__number" id="link-number"></p>
-          <p>다른 기기에서 이 사이트를 열고, 같은 자리에 번호를 넣어요. 10분 동안 한 번만 쓸 수 있어요.</p>
+          <p>새로 쓸 곳에서 이 사이트를 열고, 같은 자리에 번호를 넣어요. 10분 동안 한 번만 쓸 수 있어요.</p>
+          <div class="link__go">
+            <button class="btn btn--primary" id="move-open" type="button" hidden>다른 브라우저로 열기</button>
+            <button class="btn" id="move-copy" type="button">번호가 든 주소 복사</button>
+          </div>
+          <p class="who__note" id="move-hint" hidden></p>
         </div>
       </div>
     </div>
@@ -306,10 +311,17 @@
   <section class="container install" id="install">
     <h2>설정</h2>
     <p class="lead">어른과 함께 기기를 연결하고 앱처럼 설치해요.</p>
+    <div class="join js-only" id="inapp" hidden>
+      <div>
+        <h3 id="inapp-title">지금은 카카오톡 안에서 열렸어요</h3>
+        <p>여기서 모은 기록은 크롬이나 사파리로 저절로 옮겨지지 않아요.</p>
+      </div>
+      <button class="btn btn--primary" id="inapp-move" type="button">기록 옮기기</button>
+    </div>
     <div class="join js-only">
       <div>
         <h3>기기 연결</h3>
-        <p>휴대폰과 태블릿에서 도장, 별, 스티커를 함께 모아요.</p>
+        <p>휴대폰과 태블릿, 다른 브라우저에서 도장, 별, 스티커를 함께 모아요.</p>
       </div>
       <a class="btn btn--primary" href="#link">기기 연결하기</a>
     </div>

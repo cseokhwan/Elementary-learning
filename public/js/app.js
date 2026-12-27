@@ -1318,7 +1318,7 @@
     const [rec] = pending;
     $('#link-ask').hidden = !rec;
     if (!rec) return;
-    $('#ask-title').textContent = `이 기기에 있던 ‘${FACES[faceOf(rec.pic[0])]}’ 기록은 누구 것인가요?`;
+    $('#ask-title').textContent = `이 기기에 있던 ‘${rec.name || FACES[faceOf(rec.pic[0])]}’ 기록은 누구 것인가요?`;
     $('#ask-sub').textContent = `${rec.stamps.length + rec.words.length + rec.lines.length ? `도장 ${rec.stamps.length}개, 맞힌 말 ${rec.words.length + rec.lines.length}개가 있어요.` : '셈을 풀거나 할 일에 표시한 기록이 있어요.'} 고른 아이의 기록에 더해요.`;
     const pick = (label, pic, run) => {
       const b = make('button', 'btn kid', '');
@@ -1329,13 +1329,13 @@
       li.append(b);
       return li;
     };
-    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
+    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); if (rec.name && !calledBy(x.id)) store.set('name', rec.name, x.id); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
   };
-  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); store.set('grade', rec.grade[0] || 1, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
+  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); store.set('grade', rec.grade[0] || 1, id); if (rec.name) store.set('name', rec.name, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
   const joined = (r) => {
     const same = new Set(Object.keys(r.data.kids).filter((id) => id !== 'first'));
     const mine = kids.filter((x) => !same.has(x.id));
-    pending = mine.map(recordOf).filter(used);
+    pending = mine.map((x) => ({ ...recordOf(x), name: calledBy(x.id) })).filter(used);
     store.set('pending', pending);
     mine.forEach((x) => store.drop(x.id));
     kids = kids.filter((x) => same.has(x.id));
@@ -1348,11 +1348,17 @@
   };
   const receiveInto = (d) => { if (!kids.length) { const [id, rec] = Object.entries(d.kids)[0] ?? [newId(), null]; kids = [{ id, pic: isPic(rec?.pic[0]) ? rec.pic[0] : 'apple', at: rec?.pic[1] ?? 0 }]; kid = id; } receive(d); };
   const tell = (text) => { $('#link-msg').textContent = text; };
-  const hideCode = () => { clearInterval(watching); watching = 0; $('#link-code').hidden = true; $('#link-more').hidden = !link; };
+  // 번호를 주소에도 넣어 두면, 다른 앱 안에서 메뉴로 브라우저를 열어도 번호가 따라갑니다
+  const inApp = /KAKAOTALK/i.test(navigator.userAgent) ? '카카오톡' : /Instagram|NAVER|FBAN|FBAV/i.test(navigator.userAgent) ? '다른 앱' : '';
+  const moveURL = (code) => `${location.origin}/?move=${code}#link`;
+  const bare = () => { if (location.search) history.replaceState(null, '', `${location.pathname}${location.hash}`); };
+  const hideCode = () => { clearInterval(watching); watching = 0; bare(); $('#link-code').hidden = true; $('#link-more').hidden = !link; };
   const when = (t) => { const d = new Date(t); return key(d) === today() ? '오늘 썼어요' : `${d.getMonth() + 1}월 ${d.getDate()}일에 썼어요`; };
   const showLink = () => {
     $('#link-off').hidden = !!link;
     $('#link-on').hidden = !link;
+    // 이미 연결했더라도 다른 번호를 받아 옮겨 올 수 있게 넣는 칸을 늘 보여 줍니다
+    (link ? $('#link-on').lastElementChild : $('#link-off')).append($('#link-join'));
     $('#ready-where').textContent = link ? '연결한 기기에 함께 저장돼요.' : '이 기기에만 저장돼요.';
     if (!link) { hideCode(); return; }
     $('#link-more').hidden = !!watching;
@@ -1400,7 +1406,7 @@
     const same = JSON.stringify(devices) === JSON.stringify(r.devices);
     devices = r.devices;
     receive(r.data);
-    if (watching && before && devices.length > before) { hideCode(); tell('새 기기와 연결했어요!'); }
+    if (watching && before && devices.length > before) { hideCode(); tell('연결했어요! 이제 기록을 함께 모아요.'); }
     if (!same) showLink();
   };
   const changed = () => { if (link) { clearTimeout(waiting); waiting = setTimeout(sync, 1500); } };
@@ -1424,7 +1430,12 @@
     $('#link-number').textContent = `${r.code.slice(0, 4)} ${r.code.slice(4)}`;
     $('#link-code').hidden = false;
     $('#link-more').hidden = true;
-    tell('다른 기기에서 이 번호를 넣어 주세요.');
+    store.set('moving', r.code);
+    if (location.hash === '#link') history.replaceState(null, '', moveURL(r.code));
+    $('#move-open').hidden = !inApp;
+    $('#move-hint').hidden = !inApp;
+    $('#move-hint').textContent = `열리지 않으면 ${inApp} 메뉴에서 ‘다른 브라우저로 열기’\u2060를 눌러요.`;
+    tell('새로 쓸 곳에 이 번호를 넣어 주세요.');
     clearInterval(watching);
     const end = Date.now() + 6e5;
     watching = setInterval(() => {
@@ -1447,17 +1458,44 @@
     const code = $('#link-input').value.replace(/\D/g, '');
     if (code.length !== 8) { tell('숫자 8개를 모두 넣어 주세요.'); $('#link-input').focus(); return; }
     lock($('#link-join button'), async () => {
-      if (!store.set('link', null)) { tell(WHY.store); return; }
+      const old = link;
+      if (!store.set('link', old)) { tell(WHY.store); return; }
+      if (code === store.get('moving', '') && old) { tell('이 번호는 여기서 만들었어요. 새로 쓸 곳에 넣어 주세요.'); return; }
       const r = await call('join', { code, kind: kind(), data: { kids: {} } });
       if (r.error || !r.data?.kids) { tell(WHY[r.error] ?? WHY.net); return; }
       $('#link-input').value = '';
+      hideCode();
       linked(r, joined);
+      if (old) call('remove', { link: old, target: old.id });
       tell(pending.length ? '연결했어요! 이 기기에 있던 기록이 누구 것인지 골라 주세요.' : '연결했어요! 이제 도장과 기록을 함께 모아요.');
       sync();
     });
   });
+  $('#move-open').addEventListener('click', () => {
+    const code = store.get('moving', '');
+    location.href = /Android/.test(navigator.userAgent)
+      ? `intent://${location.host}/?move=${code}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`
+      : inApp === '카카오톡' ? `kakaotalk://web/openExternal?url=${encodeURIComponent(moveURL(code))}` : moveURL(code);
+  });
+  $('#move-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(moveURL(store.get('moving', ''))); tell('복사했어요. 새로 쓸 브라우저의 주소창에 붙여 넣어요.'); } catch { tell('복사하지 못했어요. 위 번호를 직접 넣어 주세요.'); }
+  });
+  $('#inapp').hidden = !inApp;
+  $('#inapp-title').textContent = `지금은 ${inApp} 안에서 열렸어요`;
+  $('#inapp-move').addEventListener('click', () => { location.hash = '#link'; $(link ? '#link-more' : '#link-start').click(); });
+  const given = new URLSearchParams(location.search).get('move') ?? '';
   showLink();
   showAsk();
+  if (/^\d{8}$/.test(given) && given !== store.get('moving', '')) {
+    history.replaceState(null, '', '#link');
+    openTab();
+    $('#link-input').value = `${given.slice(0, 4)} ${given.slice(4)}`;
+    const form = $('#link-join');
+    form.parentElement.prepend(form);
+    $('#join-sub').textContent = '번호를 넣어 두었어요. ‘연결하기’\u2060를 누르면 기록을 가져와요.';
+    form.querySelector('button').classList.add('btn--primary');
+    form.scrollIntoView({ block: 'nearest' });
+  } else bare();
   sync();
 
   /* 설치: 앱처럼 설치하기, 인터넷 없이 쓰기, 전체 화면 */
@@ -1473,7 +1511,7 @@
   let prompt = null;
   const showInstall = () => {
     $('#install-go').hidden = !prompt || standalone;
-    $('#install-how').textContent = standalone ? '이미 앱으로 열었어요. 이대로 쓰면 돼요.' : prompt ? '단추 하나로 이 기기에 앱처럼 넣을 수 있어요.' : `${/KAKAOTALK|Instagram|NAVER|FBAN|FBAV/i.test(navigator.userAgent) ? '지금은 다른 앱 안에서 열렸어요. 먼저 크롬이나 사파리로 열어 주세요. ' : ''}${HOW[kind()]}`;
+    $('#install-how').textContent = standalone ? '이미 앱으로 열었어요. 이대로 쓰면 돼요.' : prompt ? '단추 하나로 이 기기에 앱처럼 넣을 수 있어요.' : `${inApp ? '지금은 다른 앱 안에서 열렸어요. 먼저 크롬이나 사파리로 열어 주세요. ' : ''}${HOW[kind()]}`;
   };
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; showInstall(); });
   addEventListener('appinstalled', () => { prompt = null; showInstall(); note('설치했어요! 이제 홈 화면에서 바로 열어요.'); });
