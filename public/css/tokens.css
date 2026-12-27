@@ -19,9 +19,10 @@
   --color-card: oklch(99.6% 0.002 95); --color-edge: oklch(82% 0.035 245);
   --font-display: "Chillax", ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
   --bot-0: oklch(66% 0.09 250); --bot-1: oklch(70% 0.09 155); --bot-2: oklch(70% 0.11 40);
+  --face-pink: oklch(92% 0.045 5); --face-butter: oklch(94% 0.055 95); --face-sky: oklch(92% 0.04 235); --face-mint: oklch(93% 0.045 160); --face-lilac: oklch(91% 0.045 300); --face-peach: oklch(92% 0.05 55);
   --color-star: oklch(76% 0.135 82);
   --radius-card: 6px; --radius-stock: 4px; --radius-input: 4px; --radius-pill: 6px; --rule-hair: 1px;
   --shadow-card: 0 0 0 1px var(--color-rule);
-  --tracking-display: -0.03em; --display-weight: 600;
+  --tracking-display: -0.02em; --display-weight: 600;
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
 }

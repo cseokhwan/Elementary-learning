@@ -1,7 +1,13 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  // 사진 이름과 낱말. 아이를 나타내는 사진으로도 씁니다
+  // 사진 이름과 낱말
   const PICS = { apple: '사과', grape: '포도', train: '기차', shoes: '구두', scissors: '가위', bicycle: '자전거', key: '열쇠', cat: '고양이', strawberry: '딸기', tree: '나무', lemon: '레몬', chick: '병아리' };
+  // 아이를 나타내는 그림
+  const FACES = { rabbit: '토끼', cat: '고양이', dog: '강아지', bear: '곰', panda: '판다', fox: '여우', chick: '병아리', hamster: '햄스터', koala: '코알라', penguin: '펭귄', unicorn: '유니콘', tiger: '호랑이', lion: '사자', frog: '개구리', tulip: '튤립', blossom: '벚꽃', strawberry: '딸기', cupcake: '컵케이크', rainbow: '무지개', ribbon: '리본', crown: '왕관', star: '별', butterfly: '나비', heart: '하트' };
+  // 예전에 사진으로 고른 아이는 서로 겹치지 않는 그림으로 바꿔 보여 줍니다
+  const OLD_FACE = { apple: 'rabbit', grape: 'unicorn', train: 'tiger', shoes: 'bear', scissors: 'fox', bicycle: 'dog', key: 'panda', tree: 'koala', lemon: 'lion' };
+  const isPic = (p) => Object.hasOwn(FACES, p) || Object.hasOwn(OLD_FACE, p);
+  const faceOf = (p) => (Object.hasOwn(FACES, p) ? p : OLD_FACE[p] ?? 'rabbit');
   const ALT = { apple: '바구니에 가득 담긴 빨간 사과', grape: '잎 아래 송이로 달린 보라색 포도', train: '역에 서 있는 빨간 기차', shoes: '끈을 묶는 검은 구두 한 켤레', scissors: '종이 위에 놓인 가위 두 개', bicycle: '돌담에 기대 놓은 자전거', key: '자물쇠와 함께 놓인 열쇠 두 개', cat: '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', strawberry: '유리그릇에 담긴 빨간 딸기', tree: '풀밭에 홀로 서 있는 키 큰 나무', lemon: '통째로 놓인 레몬과 반으로 자른 조각', chick: '짚 위에 선 보송보송한 병아리' };
   // 하루에 한 묶음(글자 하나, 문제 6개)씩 차례로 나옵니다. 묶음마다 꼭 6줄이어야 합니다.
   // 1학년: [오늘의 글자, 주제 자음, [낱말, 그림, 빈칸이 될 글자의 자리(0부터), 틀린 글자, 틀린 글자, 설명]]
@@ -234,22 +240,23 @@
   if (!canSpeak) $('#word-say').hidden = true;
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer'];
+  const MINE = ['words', 'lines', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
     drop(id) { try { MINE.forEach((k) => localStorage.removeItem(place(k, id))); } catch { /* 저장이 막힌 브라우저 */ } },
     set(k, v, id = kid) { try { localStorage.setItem(place(k, id), JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
   };
-  /* 아이들: 이름 대신 낱말 사진 하나로 구별합니다 */
+  /* 아이들: 그림 하나와, 적고 싶으면 이름. 이름은 이 기기에만 두고 서버로 보내지 않습니다 */
   const MAX_KIDS = 6;
   const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, '0')).join('');
   let kid = 'first';
-  const readKids = () => { const v = store.get('kids', []); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && PICS[x.pic]) : []; };
+  const readKids = () => { const v = store.get('kids', []); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && isPic(x.pic)) : []; };
   let kids = readKids();
   if (!kids.length) kids = [{ id: 'first', pic: 'apple', at: 0 }];
   kid = kids.some((x) => x.id === store.get('kid', '')) ? store.get('kid', '') : kids[0].id;
-  const nameOf = (x) => PICS[x.pic];
+  const calledBy = (id) => { const v = store.get('name', '', id); return typeof v === 'string' ? v.trim().slice(0, 10) : ''; };
+  const nameOf = (x) => calledBy(x.id) || FACES[faceOf(x.pic)];
   const me = () => kids.find((x) => x.id === kid);
   const saveKids = () => { store.set('kids', kids); store.set('kid', kid); };
 
@@ -260,7 +267,7 @@
   };
   const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
   // 받침이 있으면 앞의 조사, 없으면 뒤의 조사
-  const josa = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
+  const josa = (w, a, b) => w + (/[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
 
   let grade = store.get('grade', 1) === 2 ? 2 : 1;
 
@@ -309,7 +316,7 @@
       $(id).textContent = label;
     });
     const got = stamps.has(daily.day);
-    const who = kids.length > 1 ? `${josa(nameOf(me()), '은', '는')} ` : '';
+    const who = kids.length > 1 || calledBy(kid) ? `${josa(nameOf(me()), '은', '는')} ` : '';
     $('#seal').hidden = !got;
     $('#seal-gap').hidden = got;
     $('#stamp-msg').textContent = got ? '오늘 공부 끝! 도장과 별 3개를 받았어요.' : `${thing} ${words.length}/${DAILY_WORDS}, 셈 ${sums}/${DAILY_SUMS}. 다 풀면 도장과 별 3개를 받아요.`;
@@ -348,6 +355,7 @@
   const showKept = () => {
     const set = kept[grade];
     const [name, all] = grade === 2 ? ['내가 맞힌 말', LINES.length] : ['내가 모은 낱말', NAMES.size];
+    $('#word-kept').classList.toggle('is-list', set.size > 0);
     $('#word-kept').textContent = set.size ? [...set].slice(-12).join(' ') : '맞히면 여기에 붙어요.';
     $('.strip__label').textContent = !set.size ? name : set.size < all ? `${name} ${set.size}개` : grade === 2 ? '모두 바르게 맞혔어요!' : '낱말을 모두 모았어요!';
   };
@@ -392,7 +400,7 @@
     }));
     $('#word-next').textContent = grade === 2 ? '문장 풀러 가기' : '낱말 풀러 가기';
     if (last) return;
-    $('#word-msg').textContent = '어떤 것이 들어갈까요?';
+    $('#word-msg').textContent = '';
     const right = parts[step];
     $('#word-choices').replaceChildren(...shuffle([right, ...shuffle(EASY[step].filter((c) => c !== right && !(right === 'ㅆ' && c === 'ㅅ') && !(right === 'ㄵ' && 'ㄴㅈ'.includes(c)))).slice(0, 2)]).map((c) => {
       const b = make('button', 'btn pick', c);
@@ -435,9 +443,9 @@
     watch(img);
     img.src = q.img;
     slot.append(img);
-    $('#word-hint').hidden = two;
-    $('#word-hint').textContent = q.hint ?? '';
-    $('#word-msg').textContent = two ? '어떤 말이 바를까요?' : '어떤 글자가 들어갈까요?';
+    $('#word-hint').hidden = false;
+    $('#word-hint').textContent = two ? '어떤 말이 바를까요?' : q.hint;
+    $('#word-msg').textContent = '';
     $('#word-tiles').classList.toggle('tiles--line', two);
     $('#word-choices').classList.toggle('choices--line', two);
     if (two) {
@@ -719,7 +727,7 @@
       const has = i < got && on.has(i);
       const li = make('li', has ? 'is-on' : i < got ? 'is-wait' : '', '');
       li.dataset.i = i;
-      if (has) li.append(stickerPic(i)); else li.append(make('span', 'page__no', i % PAGE + 1));
+      if (has) li.append(stickerPic(i)); else { const pic = stickerPic(i); pic.alt = `${i % PAGE + 1}번 빈칸`; pic.className = 'page__soon'; li.append(pic); }
       if (gift.on && (i + 1) % gift.every === 0) li.append(make('span', 'page__gift', '선물'));
       return li;
     }));
@@ -944,7 +952,7 @@
   };
   const drawParent = () => {
     const g = readGift();
-    $('#parent-who').textContent = kids.length > 1 ? `${nameOf(me())}의 설정이에요. 고치면 바로 저장돼요.` : '고치면 바로 저장돼요.';
+    $('#parent-who').textContent = kids.length > 1 || calledBy(kid) ? `${nameOf(me())}의 설정이에요. 고치면 바로 저장돼요.` : '고치면 바로 저장돼요.';
     $('#gift-on').checked = g.on;
     $('#gift-every').value = String(g.every);
     $('#gift-text').value = g.text;
@@ -1048,15 +1056,15 @@
 
   /* 누가 공부하나요 */
   const box = $('#who');
-  const photo = (pic) => { const i = new Image(); i.src = `images/${pic}.jpg`; i.alt = ''; i.width = 48; i.height = 48; return i; };
+  const photo = (pic) => { const i = new Image(); i.src = `images/f/${faceOf(pic)}.webp`; i.alt = ''; i.width = 48; i.height = 48; i.className = `face face--${Object.keys(FACES).indexOf(faceOf(pic)) % 6}`; return i; };
   const drawKids = () => {
-    const many = kids.length > 1 || me().at > 0;
-    $('#who-open').replaceChildren(...(many ? [photo(me().pic)] : []), make('span', '', many ? nameOf(me()) : '아이 추가'));
-    $('#who-open').setAttribute('aria-label', many ? `지금 공부하는 아이 ${nameOf(me())}, 바꾸기` : '아이 추가');
+    const many = kids.length > 1 || me().at > 0 || !!calledBy(kid);
+    $('#who-open').replaceChildren(...(many ? [photo(me().pic)] : []), make('span', '', many ? nameOf(me()) : '이름 넣기'));
+    $('#who-open').setAttribute('aria-label', many ? `지금 공부하는 아이 ${nameOf(me())}, 바꾸기` : '아이 이름과 그림 넣기');
     $('#kids').replaceChildren(...kids.map((x) => {
       const b = make('button', 'btn kid', '');
       const n = store.get('stamps', [], x.id).length || 0;
-      b.append(photo(x.pic), make('strong', '', nameOf(x)), make('span', '', `${store.get('grade', 1, x.id) === 2 ? 2 : 1}학년, 도장 ${n}개`));
+      b.append(photo(x.pic), make('strong', '', nameOf(x)), make('span', '', `${store.get('grade', 1, x.id) === 2 ? 2 : 1}학년, 도장\u00a0${n}개`));
       b.setAttribute('aria-pressed', String(x.id === kid));
       b.addEventListener('click', () => { switchTo(x.id); box.close(); });
       const li = make('li', '', '');
@@ -1064,8 +1072,8 @@
       return li;
     }));
     $('#kid-add').hidden = kids.length >= MAX_KIDS;
-    $('#kid-pic').textContent = `${nameOf(me())} 사진 바꾸기`;
-    $('#kid-drop').textContent = `${nameOf(me())} 기록 지우기`;
+    $('#kid-pic').textContent = '이름과 그림 바꾸기';
+    $('#kid-drop').textContent = '이 아이 기록 지우기';
     $('#kid-drop').hidden = kids.length < 2;
     delete $('#kid-drop').dataset.sure;
   };
@@ -1077,22 +1085,25 @@
     loadKid();
     drawKids();
   };
-  const freePic = (want) => (want && !kids.some((x) => x.pic === want) ? want : Object.keys(PICS).find((p) => !kids.some((x) => x.pic === p)) ?? want ?? 'apple');
+  const taken = (p) => kids.some((x) => faceOf(x.pic) === faceOf(p));
+  const freePic = (want) => (want && !taken(want) ? want : Object.keys(FACES).find((p) => !taken(p)));
   const addKid = (pic) => { const x = { id: newId(), pic, at: Date.now() }; kids.push(x); saveKids(); return x.id; };
   let editing = false;
   const pickPic = (edit) => {
     editing = edit;
     $('#who-list').hidden = true;
     $('#who-form').hidden = false;
-    $('#who-title').textContent = edit ? '어떤 사진으로 바꿀까요?' : '새 친구, 사진을 골라요';
+    $('#who-title').textContent = edit ? '내 이름과 그림' : '새 친구';
     $('#who-grade').hidden = edit;
     $('#who-save').textContent = edit ? '바꾸기' : '시작하기';
-    const now = edit ? me().pic : freePic();
-    $('#pics').replaceChildren(...Object.entries(PICS).map(([pic, word]) => {
+    const now = edit ? faceOf(me().pic) : freePic();
+    $('#who-name').value = edit ? calledBy(kid) : '';
+    $('#pics').replaceChildren(...Object.entries(FACES).map(([pic, word]) => {
       const l = make('label', 'pic', '');
       const i = document.createElement('input');
-      Object.assign(i, { type: 'radio', name: 'pic', value: pic, checked: pic === now, disabled: pic !== now && kids.some((x) => x.pic === pic) });
-      l.append(i, photo(pic), make('span', '', word));
+      Object.assign(i, { type: 'radio', name: 'pic', value: pic, checked: pic === now, disabled: pic !== now && taken(pic) });
+      i.setAttribute('aria-label', word);
+      l.append(i, photo(pic));
       return l;
     }));
     $('#pics input:checked').focus();
@@ -1105,7 +1116,7 @@
     drawKids();
     if (!box.open) box.showModal();
   };
-  $('#who-open').addEventListener('click', showWho);
+  $('#who-open').addEventListener('click', () => { const fresh = kids.length === 1 && !me().at && !calledBy(kid); showWho(); if (fresh) pickPic(true); });
   $('#who-close').addEventListener('click', () => box.close());
   $('#who-back').addEventListener('click', showWho);
   $('#kid-add').addEventListener('click', () => pickPic(false));
@@ -1113,8 +1124,10 @@
   $('#who-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const pic = $('#pics input:checked').value;
-    if (editing) { Object.assign(me(), { pic, at: Date.now() }); saveKids(); showDaily(); changed(); showWho(); return; }
+    const name = $('#who-name').value.trim().slice(0, 10);
+    if (editing) { store.set('name', name); if (pic !== faceOf(me().pic)) Object.assign(me(), { pic, at: Date.now() }); saveKids(); showDaily(); changed(); showWho(); return; }
     const id = addKid(pic);
+    store.set('name', name, id);
     store.set('grade', Number($('input[name="new-grade"]:checked').value), id);
     store.set('gradeAt', Date.now(), id);
     switchTo(id);
@@ -1146,7 +1159,7 @@
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { ready: 'habit', parent: 'habit', book: 'stamp', link: 'stamp', toss: 'install' };
+  const TAB = { ready: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === id) ?? (id ? null : screens[0]);
@@ -1222,7 +1235,7 @@
     const mine = recordOf(x);
     const put = (k, v) => store.set(k, v, x.id);
     const both = (a, b) => [...new Set([...a, ...b])];
-    if (PICS[d.pic[0]] && d.pic[1] > x.at) { x.pic = d.pic[0]; x.at = d.pic[1]; }
+    if (isPic(d.pic[0]) && d.pic[1] > x.at) { x.pic = d.pic[0]; x.at = d.pic[1]; }
     if (d.grade[0] && d.grade[1] > mine.grade[1]) { put('grade', d.grade[0]); put('gradeAt', d.grade[1]); }
     const got = new Set(both(mine.stamps, d.stamps));
     let now = mine.daily;
@@ -1269,7 +1282,7 @@
     Object.entries(d.kids).forEach(([id, rec]) => {
       if (store.get('removed', []).includes(id)) return;
       let x = kids.find((k) => k.id === id);
-      if (!x) { x = { id, pic: PICS[rec.pic[0]] ? rec.pic[0] : 'apple', at: rec.pic[1] }; kids.push(x); }
+      if (!x) { x = { id, pic: isPic(rec.pic[0]) ? rec.pic[0] : 'apple', at: rec.pic[1] }; kids.push(x); }
       blend(x, rec);
     });
     gone.forEach(dropKid);
@@ -1285,7 +1298,7 @@
     const [rec] = pending;
     $('#link-ask').hidden = !rec;
     if (!rec) return;
-    $('#ask-title').textContent = `이 기기에 있던 ‘${PICS[rec.pic[0]]}’ 기록은 누구 것인가요?`;
+    $('#ask-title').textContent = `이 기기에 있던 ‘${FACES[faceOf(rec.pic[0])]}’ 기록은 누구 것인가요?`;
     $('#ask-sub').textContent = `${rec.stamps.length + rec.words.length + rec.lines.length ? `도장 ${rec.stamps.length}개, 맞힌 말 ${rec.words.length + rec.lines.length}개가 있어요.` : '셈을 풀거나 할 일에 표시한 기록이 있어요.'} 고른 아이의 기록에 더해요.`;
     const pick = (label, pic, run) => {
       const b = make('button', 'btn kid', '');
@@ -1313,7 +1326,7 @@
     if (!wasMine) switchTo(kids[0].id);
     showAsk();
   };
-  const receiveInto = (d) => { if (!kids.length) { const [id, rec] = Object.entries(d.kids)[0] ?? [newId(), null]; kids = [{ id, pic: PICS[rec?.pic[0]] ? rec.pic[0] : 'apple', at: rec?.pic[1] ?? 0 }]; kid = id; } receive(d); };
+  const receiveInto = (d) => { if (!kids.length) { const [id, rec] = Object.entries(d.kids)[0] ?? [newId(), null]; kids = [{ id, pic: isPic(rec?.pic[0]) ? rec.pic[0] : 'apple', at: rec?.pic[1] ?? 0 }]; kid = id; } receive(d); };
   const tell = (text) => { $('#link-msg').textContent = text; };
   const hideCode = () => { clearInterval(watching); watching = 0; $('#link-code').hidden = true; $('#link-more').hidden = !link; };
   const when = (t) => { const d = new Date(t); return key(d) === today() ? '오늘 썼어요' : `${d.getMonth() + 1}월 ${d.getDate()}일에 썼어요`; };
@@ -1431,10 +1444,10 @@
   const note = (text) => { $('#install-msg').textContent = text; };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const HOW = {
-    아이폰: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’를 골라요.',
-    아이패드: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’를 골라요.',
-    안드로이드폰: '브라우저 메뉴를 열고 ‘홈 화면에 추가’나 ‘앱 설치’를 골라요.',
-    태블릿: '브라우저 메뉴를 열고 ‘홈 화면에 추가’나 ‘앱 설치’를 골라요.',
+    아이폰: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’⁠를 골라요.',
+    아이패드: '사파리에서 공유 단추를 누르고 ‘홈 화면에 추가’⁠를 골라요.',
+    안드로이드폰: '브라우저 메뉴를 열고 ‘홈 화면에 추가’⁠나 ‘앱 설치’⁠를 골라요.',
+    태블릿: '브라우저 메뉴를 열고 ‘홈 화면에 추가’⁠나 ‘앱 설치’⁠를 골라요.',
     컴퓨터: '크롬이나 엣지 주소창 오른쪽 끝의 설치 단추를 눌러요.',
   };
   let prompt = null;
@@ -1454,7 +1467,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'fonts/GowunBatang-Bold.woff2', 'fonts/GowunDodum.woff2', 'images/qr.svg', 'images/icon-192.png', 'manifest.webmanifest', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
