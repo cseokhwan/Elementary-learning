@@ -1176,6 +1176,9 @@
   };
   const skipped = new Set();
   let doing = null;
+  // 목록에서 눌러서 연 할 일 하나와, 돌아갈 자리
+  let only = '';
+  let listAt = null;
   let runs = 0;
   let endAt = 0;
   let stay = null;
@@ -1224,15 +1227,17 @@
   const drawStep = (speak) => {
     const mine = habits.filter((b) => b.closest('li').dataset.when === half);
     const left = mine.filter((b) => !b.checked);
+    if (only && !left.some((b) => b.name === only)) only = '';
     if (left.length && left.every((b) => skipped.has(b.name))) skipped.clear();
-    const now = left.find((b) => !skipped.has(b.name));
-    if (doing && now?.name === doing && !speak) { $('#step-who').textContent = `${callName()}지금 할 일이에요. ${left.length}개 남았어요.`; return; }
+    const now = left.find((b) => (only ? b.name === only : !skipped.has(b.name)));
+    const who = `${callName()}${only ? '이 일을 해 볼까요?' : `지금 할 일이에요. ${left.length}개 남았어요.`}`;
+    if (doing && now?.name === doing && !speak) { $('#step-who').textContent = who; return; }
     stopClock();
     doing = now?.name ?? '';
     $('#step-msg').textContent = '';
     $('#step-time').hidden = !timeOf(doing);
     $('#step .step__do').hidden = !now;
-    $('#step-later').hidden = left.length < 2;
+    $('#step-later').hidden = !!only || left.length < 2;
     $('#step-art').classList.toggle('has-time', !!timeOf(doing));
     if (!now) {
       const word = half === 'am' ? '아침' : '저녁';
@@ -1245,20 +1250,34 @@
     }
     const li = now.closest('li');
     $('#step-art').replaceChildren(todoPic(doing));
-    $('#step-who').textContent = `${callName()}지금 할 일이에요. ${left.length}개 남았어요.`;
+    $('#step-who').textContent = who;
     $('#step-title').textContent = li.querySelector('span').textContent;
     $('#step-small').textContent = li.querySelector('small')?.textContent ?? '';
     stopClock();
     if (speak && !cheer.open && !queue.length) chat(`${callName()}${$('#step-title').textContent}.`);
   };
   const stepOn = () => $('#step').classList.contains('is-on');
+  // 네모는 체크하고, 글이나 그림을 누르면 그 할 일이 크게 나옵니다. 이미 한 일은 누르면 취소됩니다
+  $('#habit-list').addEventListener('click', (e) => {
+    const l = e.target.closest('label');
+    const b = l?.querySelector('input');
+    if (!b || e.target === b || b.checked || e.clientX < l.querySelector('span').getBoundingClientRect().left) return;
+    e.preventDefault();
+    if (newDay()) return;
+    only = b.name;
+    listAt = { name: b.name, y: scrollY };
+    location.hash = '#step';
+  });
+  $('#step-open').addEventListener('click', () => { only = ''; });
   const openStep = () => { doing = null; skipped.clear(); drawStep(true); };
   $('#step-done').addEventListener('click', () => {
     if (newDay()) return;
     const b = habits.find((x) => x.name === doing);
     if (!b) return;
+    const back = !!only;
     b.checked = true;
     b.dispatchEvent(new Event('change', { bubbles: true }));
+    if (back) { location.hash = '#habit'; return; }
     drawStep(true);
     $('#step-title').focus({ preventScroll: true });
   });
@@ -2480,13 +2499,16 @@
     if (shown.id === 'report') { weekBack = 0; drawReport(); }
     if (shown.id === 'print') drawSheet();
     if (shown.id === 'study') drawHub();
-    if (shown.id === 'step') openStep(); else if (runs) stopClock();
+    if (shown.id === 'step') openStep(); else { only = ''; if (runs) stopClock(); }
     if (shown.id === 'diary') openDiary(); else saveLeaf();
     if (book.open) book.close();
     document.querySelectorAll('.nav nav a').forEach((a) => {
       if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    scrollTo({ top: 0, behavior: 'instant' });
+    const back = shown.id === 'habit' ? listAt : null;
+    if (shown.id !== 'step') listAt = null;
+    scrollTo({ top: back?.y ?? 0, behavior: 'instant' });
+    if (back) habits.find((b) => b.name === back.name)?.focus({ preventScroll: true });
   };
   addEventListener('hashchange', openTab);
   openTab();
