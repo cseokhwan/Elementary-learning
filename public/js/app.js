@@ -2039,7 +2039,21 @@
   const loadClip = async (src) => { try { if (!clips[src]) { const got = await fetch(src); if (got.ok) clips[src] = URL.createObjectURL(await got.blob()); } } catch { /* 누를 때 다시 받습니다 */ } };
   let plays = 0;
   let again = 0;
-  const hush = () => { plays = 0; clearTimeout(again); player.pause(); };
+  // 그림일기에서 읽어 주는 말도 같은 목소리로 녹음한 소리입니다. 파일 이름은 글에서 만들어서, 글을 고치면 새로 녹음할 때까지 휴대폰 목소리가 읽습니다
+  const talkClip = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return `sounds/d/${h.toString(36)}.mp3`; };
+  const reader = new Audio();
+  let talks = [];
+  let rest = 0;
+  const hush = () => { plays = 0; clearTimeout(again); player.pause(); talks = []; clearTimeout(rest); reader.pause(); };
+  const nextTalk = () => {
+    const now = talks;
+    if (!now.length) return;
+    const src = talkClip(now[0]);
+    reader.src = clips[src] ?? src;
+    reader.play().catch((e) => { if (e.name === 'AbortError' || talks !== now) return; talks = []; say(now.join('. ')); });
+  };
+  reader.addEventListener('ended', () => { talks.shift(); if (talks.length) rest = setTimeout(nextTalk, 350); });
+  const talk = (all) => { hush(); if (canSpeak) speechSynthesis.cancel(); talks = [...all]; nextTalk(); all.slice(1).forEach((t) => loadClip(talkClip(t))); };
   const playDict = () => {
     const text = dictText();
     player.play().catch((e) => {
@@ -2362,6 +2376,8 @@
     const kept = store.get('think', null);
     think = kept?.day === d && Array.isArray(kept.did) && Array.isArray(kept.feel) ? { ...kept, feel: kept.feel.filter(wordOf) } : { day: d, at: old ? -1 : 0, where: '', who: '', did: [], feel: [] };
     mind = '';
+    if (hearing) hush();
+    hearing = false;
     $('#think-mean').textContent = '';
     drawThink();
     showSky();
@@ -2405,11 +2421,16 @@
     ['무엇을 했나요?', '한 순서대로 세 가지까지 눌러요. 여기에 없으면 ‘다음’을 누르고 글로 써요.'],
     ['그때 어떤 마음이었나요?', '비슷한 마음을 먼저 고르면 꼭 맞는 말을 찾을 수 있어요. 두 개까지 골라요.'],
   ];
+  const allTalks = () => [...new Set([...STEPS.map(([q]) => q), ...FOLKS.map(([n]) => n), ...SPOTS.flatMap(([n, , did]) => [n, ...did]), ...Object.values(BY_SKY).flat(), ...MINDS.flatMap(([n, all]) => [n, ...all.flatMap(([w, , mean]) => [w, mean])])])];
   const wordOf = (w) => MINDS.flatMap(([, all]) => all).find(([n]) => n === w);
   const mindLine = (x) => (x?.feel?.length ? `오늘의 마음: ${x.feel.join(', ')}` : '');
   // at: 0~3은 물음, 4는 다 고름, -1은 건너뜀
   let think = { day: '', at: 0, where: '', who: '', did: [], feel: [] };
   let mind = '';
+  // 듣기를 한 번 켜면 다 고를 때까지 물음과 고를 말을 저절로 읽습니다
+  let hearing = false;
+  const picksIn = (box) => [...$(box).children].map((b) => b.value);
+  const readStep = () => talk([STEPS[think.at][0], ...picksIn('#think-chips')]);
   const keepThink = () => { store.set('think', think); if (leaf) { leaf.feel = [...think.feel]; touched(); } };
   const thoughts = () => {
     const spot = SPOTS.find(([n]) => n === think.where);
@@ -2469,7 +2490,7 @@
     $('#think-tip').textContent = STEPS[at][1];
     $('#think-back').hidden = !at;
     $('#think-next').textContent = at === 3 ? '다 골랐어요' : '다음';
-    $('#think-say').hidden = !canSpeak;
+    $('#think-say').textContent = hearing ? '듣기 끄기' : '듣기';
     const acts = [...(BY_SKY[leaf?.sky] ?? []), ...(SPOTS.find(([n]) => n === think.where) ?? SPOTS.at(-1))[2]];
     const names = [SPOTS.map(([n]) => n), FOLKS.map(([n]) => n), [...new Set([...think.did, ...acts])].sort((a, b) => acts.indexOf(a) - acts.indexOf(b)), MINDS.map(([n]) => n)][at];
     const on = (n) => [think.where === n, think.who === n, think.did.includes(n), mind === n][at];
@@ -2489,9 +2510,13 @@
   const goThink = (at) => {
     think.at = at;
     mind = '';
+    hush();
+    if (canSpeak) speechSynthesis.cancel();
+    if (at < 0 || at > 3) hearing = false;
     $('#think-mean').textContent = '';
     keepThink();
     drawThink();
+    if (hearing) readStep();
     (at >= 0 && at < 4 ? $('#think-ask') : $('#think-sum')).focus({ preventScroll: true });
     const top = $('#think').getBoundingClientRect().top;
     if (top < 0) scrollBy({ top: top - 96, behavior: 'instant' });
@@ -2507,16 +2532,18 @@
       else if (think.did.length < 3) think.did = [...think.did, n];
       else { $('#think-tip').textContent = '세 가지를 다 골랐어요. 바꾸려면 고른 것을 한 번 더 눌러요.'; return; }
       keepThink();
+      if (hearing) talk(think.did.includes(n) ? [n] : []);
     } else { mind = n; $('#think-mean').textContent = ''; }
     drawThink();
+    if (hearing && at === 3) talk([n, ...picksIn('#think-feel')]);
     [...$('#think-chips').children].find((b) => b.value === n)?.focus({ preventScroll: true });
   });
   $('#think-feel').addEventListener('click', (e) => {
     const n = e.target.closest('button')?.value;
     if (!n) return;
     const mean = `${n}: ${wordOf(n)[2]}`;
-    if (think.feel.includes(n)) { think.feel = think.feel.filter((x) => x !== n); $('#think-mean').textContent = ''; }
-    else if (think.feel.length < 2) { think.feel = [...think.feel, n]; $('#think-mean').textContent = mean; chat(`${n}. ${wordOf(n)[2]}`); }
+    if (think.feel.includes(n)) { hush(); think.feel = think.feel.filter((x) => x !== n); $('#think-mean').textContent = ''; }
+    else if (think.feel.length < 2) { think.feel = [...think.feel, n]; $('#think-mean').textContent = mean; if (hearing || soundOn()) talk([n, wordOf(n)[2]]); }
     else { $('#think-mean').textContent = '두 개를 다 골랐어요. 바꾸려면 고른 말을 한 번 더 눌러요.'; return; }
     keepThink();
     drawThink();
@@ -2526,7 +2553,7 @@
   $('#think-back').addEventListener('click', () => goThink(think.at - 1));
   $('#think-skip').addEventListener('click', () => goThink(-1));
   $('#think-edit').addEventListener('click', () => goThink(0));
-  $('#think-say').addEventListener('click', () => say([STEPS[think.at][0], ...[...$(think.at === 3 && mind ? '#think-feel' : '#think-chips').children].map((b) => b.value)].join('. ')));
+  $('#think-say').addEventListener('click', () => { hearing = !hearing; drawThink(); if (hearing) readStep(); else hush(); });
   $('#diary-text').addEventListener('input', drawStarts);
   $('#grade').addEventListener('change', drawThink);
   const dotAt = (e) => { const r = board.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * board.width, ((e.clientY - r.top) / r.height) * board.height]; };
@@ -3093,7 +3120,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...allTalks().map(talkClip), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
