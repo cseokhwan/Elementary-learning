@@ -80,7 +80,7 @@
       ['자동차', 'car', 0, '저', '조', '바퀴 네 개로 도로를 달려요.'],
       ['모자', 'hat', 1, '저', '조', '햇볕을 가리려고 머리에 써요.'],
       ['자전거', 'bicycle', 0, '저', '주', '바퀴가 두 개, 발로 굴려요.'],
-      ['지구', 'earth', 0, '자', '주', '우리가 사는 둥근 별이에요.'],
+      ['지구', 'earth', 0, '자', '주', '우리가 사는 파랗고 둥근 곳이에요.'],
       ['사자', 'lion', 1, '저', '주', '갈기가 멋진 동물의 왕이에요.'],
       ['주사위', 'dice', 0, '자', '조', '던지면 점이 몇 개 나올까요?'],
     ]],
@@ -891,7 +891,7 @@
   // ‘자기 전에’는 언제 하는지일 뿐이라 빼고 봅니다
   const kindOf = (text) => { const t = text.replace(/(잠\s*)?자기\s*전(에|까지)?/g, ' '); return KINDS.find(([, r]) => r.test(t))?.[0] ?? 'own'; };
   const ownText = (name) => readPlan().own.find((x) => x.id === name)?.text ?? '';
-  const todoPic = (name, text = ownText(name)) => { const e = new Image(); e.src = `images/h/${BUILT.includes(name) ? name : name.startsWith('own-') ? kindOf(text) : 'bonus'}.webp`; e.alt = ''; e.width = 384; e.height = 384; e.className = 'todo__pic'; return e; };
+  const todoPic = (name, text = ownText(name)) => { const e = new Image(); e.loading = 'lazy'; e.src = `images/h/${BUILT.includes(name) ? name : name.startsWith('own-') ? kindOf(text) : 'bonus'}.webp`; e.alt = ''; e.width = 384; e.height = 384; e.className = 'todo__pic'; return e; };
   builtIn.forEach((li) => li.querySelector('label').prepend(todoPic(li.querySelector('input').name)));
   const isFull = (on, id) => planned(id).every((n) => on.includes(n));
   const BONUS = [
@@ -918,7 +918,7 @@
   // 그 전에 완성한 날은 그때 만든 로봇 그대로 둡니다
   const TURN_DAY = Math.floor(Date.UTC(2026, 11, 28) / 864e5);
   const botOf = (d) => (numOf(d) < TURN_DAY ? numOf(d) % 6 : TURNS[(numOf(d) - TURN_DAY) % TURNS.length]);
-  const robotPic = (file, cls) => { const e = new Image(); e.src = `images/r/${file}.webp`; e.alt = ''; e.className = cls; e.decoding = 'async'; return e; };
+  const robotPic = (file, cls) => { const e = new Image(); e.loading = 'lazy'; e.src = `images/r/${file}.webp`; e.alt = ''; e.className = cls; e.decoding = 'async'; return e; };
   // 아직 끼우지 않은 부품은 흐린 그림자로 비칩니다
   const robot = (d, parts = BITS) => {
     const n = botOf(d);
@@ -941,7 +941,7 @@
     ['맛있는 간식', 'snack', '딸기 / 수박 / 바나나 / 포도 / 체리 / 복숭아 / 파인애플 / 키위 / 아이스크림 / 도넛 / 쿠키 / 컵케이크 / 조각케이크 / 초콜릿 / 사탕 / 막대사탕 / 팝콘 / 피자 / 햄버거 / 생일케이크'],
   ].map(([name, file, words]) => ({ name, file, words: words.split(' / ') }));
   const sticker = (i) => { const b = BOOKS[Math.floor(i / PAGE) % BOOKS.length]; return { src: `images/s/${b.file}-${i % PAGE}.webp`, name: b.words[i % PAGE] }; };
-  const stickerPic = (i) => { const s = sticker(i); const e = new Image(); e.src = s.src; e.alt = s.name; e.width = 88; e.height = 88; return e; };
+  const stickerPic = (i) => { const s = sticker(i); const e = new Image(); e.loading = 'lazy'; e.src = s.src; e.alt = s.name; e.width = 88; e.height = 88; return e; };
   const done1 = () => habits.filter((b) => b.checked).length;
   const starsToday = () => done1() + bonus.done.length * 2 + (stamps.has(day) ? STAMP_STARS : 0) + moreIds.filter((id) => moreDone(id)).length;
   const starsAll = () => {
@@ -1583,7 +1583,7 @@
   const drawKids = () => {
     const many = kids.length > 1 || me().at > 0 || !!calledBy(kid);
     $('#who-open').replaceChildren(...(many ? [photo(me().pic)] : []), make('span', '', many ? nameOf(me()) : '이름 넣기'));
-    $('#who-open').setAttribute('aria-label', many ? `지금 공부하는 아이 ${nameOf(me())}, 바꾸기` : '아이 이름과 그림 넣기');
+    $('#who-open').setAttribute('aria-label', many ? `${nameOf(me())}, 지금 공부하는 아이 바꾸기` : '이름 넣기, 아이 이름과 그림');
     $('#kids').replaceChildren(...kids.map((x) => {
       const b = make('button', 'btn kid', '');
       const n = store.get('stamps', [], x.id).length || 0;
@@ -2122,6 +2122,7 @@
     $('#report-next').disabled = !weekBack;
     $('#report-prev').disabled = weekBack >= 9;
     const active = counts.filter(Boolean).length;
+    $('#report').classList.toggle('is-empty', !total);
     $('#report-sum').textContent = total ? `${active}일 동안 ${total}문제를 풀었어요.` : weekBack ? '이 주에는 푼 기록이 없어요.' : '이번 주에 문제를 풀면 여기에 모여요.';
     const tell = (i) => { const all = of(days[i]); $('#report-day').textContent = `${sayFull(days[i])}: ${all.length ? all.map(([k, [n]]) => `${NAME_OF[k]} ${n}`).join(', ') : '푼 문제가 없어요.'}`; $('#report-bars').querySelectorAll('.bar').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); };
     $('#report-bars').replaceChildren(...days.map((s, i) => {
@@ -2178,9 +2179,12 @@
   let sheetSums = [];
   const NUM = '①②③';
   const newSheetSums = () => {
+    // 오늘 화면에서 본 셈은 빼고, 남은 셈이 모자랄 때만 다시 씁니다
     const seen = new Set();
+    const shown = new Set(seenSums());
+    let tries = 0;
     sheetSums = [];
-    while (sheetSums.length < 10) { const q = randomSum(TURN[grade][sheetSums.length % 4], grade); const k = `${q.a}${q.op}${q.b}`; if (!seen.has(k)) { seen.add(k); sheetSums.push(q); } }
+    while (sheetSums.length < 10) { tries += 1; const q = randomSum(TURN[grade][sheetSums.length % 4], grade); const k = `${q.a}${q.op}${q.b}`; if (!seen.has(k) && (tries > 400 || !shown.has(`s:${grade}:${k}`))) { seen.add(k); sheetSums.push(q); } }
   };
   const sheetItem = (q) => {
     const li = make('li', q.pic ? 'has-pic' : '', '');
@@ -2203,7 +2207,7 @@
     const keys = [];
     const add = (name, cls, pairs, note) => {
       const sec = make('div', 'sheet__part', '');
-      sec.append(make('h4', '', name));
+      sec.append(make('h3', '', name));
       if (note) sec.append(make('p', 'sheet__note', note));
       const ol = make('ol', cls, '');
       ol.append(...pairs.map(([li]) => li));
@@ -2229,7 +2233,7 @@
     const d = new Date();
     head.append(make('strong', '', `${grade}학년 학습지`), make('span', '', `${d.getFullYear()}년 ${sayDay(iso(d))}`), make('span', 'sheet__name', `이름 ${calledBy(kid)}`));
     const answers = make('div', 'sheet__answers', '');
-    answers.append(make('h4', '', '답지 (어른이 보세요)'), ...keys.flatMap(([name, all]) => { const ol = make('ol', '', ''); ol.append(...all.map((a) => make('li', '', a))); return [make('h5', '', name), ol]; }));
+    answers.append(make('h3', '', '답지 (어른이 보세요)'), ...keys.flatMap(([name, all]) => { const ol = make('ol', '', ''); ol.append(...all.map((a) => make('li', '', a))); return [make('h4', '', name), ol]; }));
     $('#sheet').replaceChildren(...(parts.length ? [head, ...parts, answers] : []));
     $('#print-go').disabled = !parts.length;
     $('#print-new').hidden = !on('math');
@@ -2534,6 +2538,7 @@
     if (canSpeak) speechSynthesis.cancel();
     screens.forEach((x) => x.classList.toggle('is-on', x === shown));
     document.documentElement.dataset.tab = shown.id;
+    $('#site-name').hidden = shown.id === 'study';
     if (shown.id === 'cal') { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); }
     if (shown.id === 'pre') drawPre();
     if (shown.id === 'again') openAgain();
@@ -2916,13 +2921,13 @@
     try {
       await navigator.serviceWorker.ready;
       await (await caches.open('school')).addAll(files());
-      store.set('offline', true);
+      store.set('offline', files().length);
       if (loud) note('다 받았어요! 이제 인터넷이 없어도 문제를 풀 수 있어요.');
     } catch { if (loud) note('지금은 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
   };
   $('#install-keep').hidden = !offline;
   $('#install-keep').addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; note('그림과 글꼴을 받고 있어요.'); await keep(true); b.disabled = false; });
-  if (offline) navigator.serviceWorker.register('sw.js').then(() => { if (standalone && !store.get('offline', false)) keep(false); }).catch(() => { $('#install-keep').hidden = true; });
+  if (offline) navigator.serviceWorker.register('sw.js').then(() => { if ((standalone || store.get('offline', 0)) && store.get('offline', 0) !== files().length) keep(false); }).catch(() => { $('#install-keep').hidden = true; });
   const root = document.documentElement;
   $('#install-full').hidden = !root.requestFullscreen || standalone;
   $('#install-full').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => note('이 기기에서는 전체 화면을 쓸 수 없어요.')); });

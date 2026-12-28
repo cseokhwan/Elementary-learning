@@ -24,6 +24,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/app-ios.png">
 <link rel="preload" href="fonts/NanumSquareRound-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NanumSquareRound-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/tokens.css" as="style">
+<link rel="preload" href="css/base.css" as="style">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -74,9 +76,10 @@
   <section class="container study" id="study">
     <h1>오늘은 무엇을 공부할까요?</h1>
     <p class="lead">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
-    <ul class="rooms" id="study-list"><li><a class="room" href="#word">국어</a></li><li><a class="room" href="#math">수학</a></li></ul>
-    <p class="turn js-only"><a href="#print">종이 학습지 뽑기</a> <a href="#diary">그림일기 쓰기</a></p>
+    <ul class="rooms" id="study-list"><li><a class="room" href="#word"><span class="room__tile" aria-hidden="true">국</span><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span><span class="room__end" aria-hidden="true">0/6</span></a></li><li><a class="room" href="#math"><span class="room__tile" aria-hidden="true">수</span><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span><span class="room__end" aria-hidden="true">0/4</span></a></li><li class="js-only"><a class="room" href="#life-a"><span class="room__tile" aria-hidden="true">생</span><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#nature-a"><span class="room__tile" aria-hidden="true">자</span><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#dictation"><span class="room__tile" aria-hidden="true">받</span><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span><span class="room__end" aria-hidden="true">0/5</span></a></li></ul>
+    <p class="turn turn--two js-only"><a href="#print">종이 학습지 뽑기</a><a href="#diary">그림일기 쓰기</a></p>
   </section>
+  <h1 class="visually-hidden" id="site-name" hidden>초등학생 학습도움</h1>
 
   <section class="hero container" id="word">
     <div class="hero__text">
@@ -91,7 +94,7 @@
     <div class="card quiz" aria-label="낱말 놀이" role="group">
       <div class="quiz__photo" data-slot="hero" data-alt="빨간 사과가 가득 담긴 바구니">
         <button class="quiz__big" id="word-big" type="button" disabled></button>
-        <img id="word-img" src="images/apple.jpg" width="960" height="835" alt="빨간 과일이 가득 담긴 바구니" fetchpriority="high">
+        <img id="word-img" src="images/apple.jpg" width="960" height="835" alt="빨간 과일이 가득 담긴 바구니" loading="lazy">
       </div>
       <div class="quiz__play">
         <p class="quiz__hint" id="word-hint">빨갛고 아삭한 과일이에요.</p>
@@ -279,7 +282,7 @@
       <div class="bonus js-only">
         <h3>보너스 미션</h3>
         <ul class="todo" id="bonus-list"></ul>
-        <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
+        <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
       </div>
       <div class="streak js-only">
         <h3 id="streak-title">이번 주</h3>
@@ -711,7 +714,7 @@
 
 <dialog class="leaf" id="leaf" aria-labelledby="leaf-title">
   <h2 id="leaf-title"></h2>
-  <img id="leaf-pic" src="images/h/diary.webp" width="960" height="720" alt="">
+  <img id="leaf-pic" src="images/h/diary.webp" width="960" height="720" loading="lazy" alt="">
   <p id="leaf-text"></p>
   <div class="leaf__turn"><button class="btn" type="button" id="leaf-prev">앞 일기</button><button class="btn" type="button" id="leaf-next">뒤 일기</button></div>
   <div class="leaf__do"><button class="btn" type="button" id="leaf-say">읽어 주기</button><button class="btn" type="button" id="leaf-save">사진으로 저장</button><button class="btn" type="button" id="leaf-drop">지우기</button><button class="btn btn--primary" type="button" id="leaf-close">닫기</button></div>
@@ -727,7 +730,7 @@
 
 <footer class="band band--ink">
   <div class="container foot">
-    <p class="foot__line">오늘은 여기까지, 참 잘했어요.</p>
+    <p class="foot__line">오늘은 여기까지, 참&nbsp;잘했어요.</p>
     <a class="btn" href="#study">학습관으로 가기</a>
     <p class="foot__small" data-credits>받아쓰기 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 로봇은 직접 만든 3D 그림. 낱말 그림, 아이 그림, 스티커: Fluent Emoji, Microsoft (MIT). 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
