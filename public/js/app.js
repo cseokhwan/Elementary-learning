@@ -484,13 +484,18 @@
   const ENDED = (name) => [`오늘의 ${name} 끝!`];
   // 영어를 읽은 뒤에 이어서 우리말을 읽습니다. 그사이 창을 닫았으면 읽지 않습니다
   const sayEnglish = (text, after) => { hush(); speakOut(text, 'en', after ? () => { if ($('#end').open && !talks.length) talk(after); } : undefined); };
+  // 아직 남은 과목으로 가는 단추. 모두 끝냈으면 도장으로 갑니다
+  const toNext = (a) => {
+    const to = hubRows().find(([, , , n, of]) => n < of);
+    $(a).href = to ? `#${to[0]}` : '#stamp';
+    $(a).textContent = to ? `${to[1]} 하러 가기` : '도장 보러 가기';
+  };
   const finish = (id, tell, got) => {
     const rows = hubRows();
     const name = rows.find((x) => x[0] === id)?.[1] ?? '';
     const left = rows.filter(([, , , n, of]) => n < of);
     [['title', `오늘의 ${name} 끝!`], ['tell', tell], ['got', got], ['left', left.length ? `남은 과목은 ${josa(left.map((x) => x[1]).join(', '), '이에요', '예요')}.` : '오늘 과목을 모두 끝냈어요!']].forEach(([k, text]) => { $(`#end-${k}`).textContent = text; $(`#end-${k}`).hidden = !text; });
-    $('#end-go').href = left.length ? `#${left[0][0]}` : '#stamp';
-    $('#end-go').textContent = left.length ? `${left[0][1]} 하러 가기` : '도장 보러 가기';
+    toNext('#end-go');
     $('#end-more').hidden = id === 'again';
     $('#end-more').onclick = () => { $('#end').close(); if (id === 'dictation') $('#dict-say').click(); else $(id === 'word' || id === 'math' ? `#${id}-next` : '#more-next').click(); };
     $('#end').showModal();
@@ -855,15 +860,12 @@
   const moreRow = () => subject.rows[rowAt()];
   const moreKey = () => `m:${subject.id}:${rowAt()}`;
   const startMore = () => (dayNo() * DAILY_MORE) % subject.rows.length;
-  const nextSubject = () => SUBJECTS[grade].find((x) => !moreDone(x.id));
   const moreLead = () => {
     const n = daily.more[subject.id].length;
     $('#more-lead').textContent = moreDone(subject.id) ? `오늘의 ${josa(subject.name, '을', '를')} 다 풀고 별 1개를 받았어요. 더 풀어도 좋아요.`
       : n ? `오늘의 ${subject.name} ${DAILY_MORE}문제 중 ${n}문제를 풀었어요.` : `오늘의 ${subject.name} ${DAILY_MORE}문제예요. 다 풀면 별 1개를 받아요.`;
     $('#more-go').hidden = !moreDone(subject.id);
-    const to = nextSubject();
-    $('#more-go').href = to ? `#${to.id}` : '#study';
-    $('#more-go').textContent = to ? `${to.name} 풀러 가기` : '학습관으로 가기';
+    toNext('#more-go');
   };
   const drawMore = () => {
     const [ask, right, w1, w2] = moreRow();
@@ -2078,6 +2080,7 @@
     $('#again-lead').textContent = q ? `오늘 다시 풀 문제가 ${againLeft()}개 있어요.` : did ? `오늘은 ${did}문제를 다시 풀었어요. 잘했어요!` : next ? `오늘 다시 풀 문제는 없어요. ${next > iso(new Date()) ? `${sayDay(next)}에 다시 만나요.` : '다른 학년의 문제가 남아 있어요.'}` : '틀린 문제가 생기면 다음 날 여기에 나와요.';
     $('#again-card').hidden = !q;
     $('#again-end').hidden = !!q;
+    toNext('#again-end');
     if (!q) return;
     if (q.id === 'math') sawSum(againKey);
     $('#again-pic').hidden = !q.pic;
@@ -2118,7 +2121,8 @@
     if (q.line) $('#again-line .blank').replaceWith(make('span', 'blank blank--in', q.right));
     $('#again-msg').textContent = `맞았어요. ${q.id === 'word' || q.id === 'math' ? '' : `${q.tell} `}${box >= GAPS.length ? '이제 완전히 알아요!' : `${sayDay(later(iso(new Date()), GAPS[box]))}에 한 번 더 풀어요.`}`;
     $('#again-lead').textContent = againLeft() ? `오늘 다시 풀 문제가 ${againLeft()}개 남았어요.` : '오늘 다시 풀 문제를 모두 풀었어요. 잘했어요!';
-    $('#again-next').textContent = againLeft() ? '다음 문제' : '다 풀었어요';
+    // 마지막 문제면 다음 과목으로 바로 넘어가는 단추가 됩니다
+    if (againLeft()) $('#again-next').textContent = '다음 문제'; else { toNext('#again-end'); $('#again-next').textContent = $('#again-end').textContent; }
     $('#again-next').hidden = false;
     $('#again-next').focus({ preventScroll: true });
     drawHub();
@@ -2126,7 +2130,7 @@
     if (over) finish('again', $('#again-msg').textContent, '');
     if (q.voice) { if (soundOn() || hears()) sayEnglish(q.voice, over && ENDED('다시 풀기')); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...inWords(Number(q.right))] : ['맞았어요!', q.tell]), ...(over ? ENDED('다시 풀기') : []));
   };
-  $('#again-next').addEventListener('click', () => { openAgain(); autoRead('again'); });
+  $('#again-next').addEventListener('click', () => { if (!againLeft()) { location.hash = $('#again-end').hash; return; } openAgain(); autoRead('again'); });
   READ.again = () => {
     const q = itemOf(againKey);
     if (!q) return;
@@ -2270,6 +2274,7 @@
     $('#dict-show').hidden = false;
     ['#dict-yes', '#dict-no'].forEach((x) => { $(x).hidden = true; });
     $('#dict-go').hidden = !moreDone('dictation');
+    toNext('#dict-go');
   };
   const otherDict = (now) => { const n = bank(grade).length; return (extraOf(`dict${grade}`, n, DAILY_WORDS, `w:${grade}:`, now) - startOf(grade) + n) % n; };
   const openDict = () => { dictOn = false; const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? otherDict(); $('#dict-msg').textContent = ''; hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
