@@ -872,7 +872,7 @@
     ['move', /운동|줄넘기|달리기|축구|농구|태권도|자전거|체조|산책|공놀이|스트레칭/],
     ['sleep', /잠자리|잠자기|잠을|일찍\s*(자|잠)|(^|\s)(자요|자기|잠자요)$/],
   ];
-  const OWN_PICS = ['pet', 'bath', 'bag', 'read', 'tooth', 'brush'];
+  const OWN_PICS = ['pet', 'bath', 'bag', 'read'];
   // ‘자기 전에’는 언제 하는지일 뿐이라 빼고 봅니다
   const kindOf = (text) => { const t = text.replace(/(잠\s*)?자기\s*전(에|까지)?/g, ' '); return KINDS.find(([, r]) => r.test(t))?.[0] ?? 'own'; };
   const ownText = (name) => readPlan().own.find((x) => x.id === name)?.text ?? '';
@@ -1174,6 +1174,29 @@
     const min = /\d\s*시/.test(text) ? 0 : Number(/(\d+)\s*분/.exec(text)?.[1] ?? 0);
     return min >= 1 && min <= 60 ? min * 60 : TIMES[kindOf(text)];
   };
+  // 시간을 재는 동안에만 보이는 움직이는 그림. 조각마다 [이름, 너비, 높이]이고, 뒤에 적은 것이 위에 놓입니다
+  const ACTS = {
+    teeth: [['tooth', 265, 280], ['brush', 300, 76]],
+    hands: [...Array(4).fill(['bubble', 110, 110]), ['soap', 280, 166]],
+    move: [['ball', 220, 221]],
+    tidy: [['box', 300, 170], ['cube', 120, 106], ['green', 110, 111], ['wand', 110, 209]],
+  };
+  const acting = (kind) => {
+    if (!ACTS[kind]) return null;
+    const box = make('div', `act act--${kind}`, '');
+    box.append(...ACTS[kind].map(([n, w, h]) => {
+      const i = new Image(w, h);
+      i.src = `images/h/${n}.webp`;
+      i.alt = '';
+      i.className = `act__${n}`;
+      if (kind !== 'tidy' || n === 'box') return i;
+      // 장난감은 상자 앞쪽 테두리 아래로 내려가면 가려집니다
+      const lid = make('span', 'act__lid', '');
+      lid.append(i);
+      return lid;
+    }));
+    return box;
+  };
   const skipped = new Set();
   let doing = null;
   // 목록에서 눌러서 연 할 일 하나와, 돌아갈 자리
@@ -1250,20 +1273,14 @@
     }
     const li = now.closest('li');
     const pic = todoPic(doing);
-    const teeth = (doing.startsWith('own-') ? kindOf(ownText(doing)) : doing) === 'teeth';
-    pic.classList.toggle('has-scrub', teeth);
-    $('#step-art').replaceChildren(pic, ...(teeth ? [scrub()] : []));
+    const act = timeOf(doing) ? acting(doing.startsWith('own-') ? kindOf(ownText(doing)) : doing) : null;
+    pic.classList.toggle('has-act', !!act);
+    $('#step-art').replaceChildren(pic, ...(act ? [act] : []));
     $('#step-who').textContent = who;
     $('#step-title').textContent = li.querySelector('span').textContent;
     $('#step-small').textContent = li.querySelector('small')?.textContent ?? '';
     stopClock();
     if (speak && !cheer.open && !queue.length) chat(`${callName()}${$('#step-title').textContent}.`);
-  };
-  // 이 닦는 시간을 재는 동안에만 보입니다
-  const scrub = () => {
-    const box = make('div', 'scrub', '');
-    [['tooth', 265, 280], ['brush', 300, 76]].forEach(([n, w, h]) => { const i = new Image(w, h); i.src = `images/h/${n}.webp`; i.alt = ''; i.className = `scrub__${n}`; box.append(i); });
-    return box;
   };
   const stepOn = () => $('#step').classList.contains('is-on');
   // 네모는 체크하고, 글이나 그림을 누르면 그 할 일이 크게 나옵니다. 이미 한 일은 누르면 취소됩니다
@@ -2878,7 +2895,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
