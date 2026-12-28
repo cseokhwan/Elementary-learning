@@ -872,7 +872,7 @@
     ['move', /운동|줄넘기|달리기|축구|농구|태권도|자전거|체조|산책|공놀이|스트레칭/],
     ['sleep', /잠자리|잠자기|잠을|일찍\s*(자|잠)|(^|\s)(자요|자기|잠자요)$/],
   ];
-  const OWN_PICS = ['pet', 'bath', 'bag', 'read'];
+  const OWN_PICS = ['pet', 'bath', 'bag', 'read', 'tooth', 'brush'];
   // ‘자기 전에’는 언제 하는지일 뿐이라 빼고 봅니다
   const kindOf = (text) => { const t = text.replace(/(잠\s*)?자기\s*전(에|까지)?/g, ' '); return KINDS.find(([, r]) => r.test(t))?.[0] ?? 'own'; };
   const ownText = (name) => readPlan().own.find((x) => x.id === name)?.text ?? '';
@@ -1249,12 +1249,21 @@
       return;
     }
     const li = now.closest('li');
-    $('#step-art').replaceChildren(todoPic(doing));
+    const pic = todoPic(doing);
+    const teeth = (doing.startsWith('own-') ? kindOf(ownText(doing)) : doing) === 'teeth';
+    pic.classList.toggle('has-scrub', teeth);
+    $('#step-art').replaceChildren(pic, ...(teeth ? [scrub()] : []));
     $('#step-who').textContent = who;
     $('#step-title').textContent = li.querySelector('span').textContent;
     $('#step-small').textContent = li.querySelector('small')?.textContent ?? '';
     stopClock();
     if (speak && !cheer.open && !queue.length) chat(`${callName()}${$('#step-title').textContent}.`);
+  };
+  // 이 닦는 시간을 재는 동안에만 보입니다
+  const scrub = () => {
+    const box = make('div', 'scrub', '');
+    [['tooth', 265, 280], ['brush', 300, 76]].forEach(([n, w, h]) => { const i = new Image(w, h); i.src = `images/h/${n}.webp`; i.alt = ''; i.className = `scrub__${n}`; box.append(i); });
+    return box;
   };
   const stepOn = () => $('#step').classList.contains('is-on');
   // 네모는 체크하고, 글이나 그림을 누르면 그 할 일이 크게 나옵니다. 이미 한 일은 누르면 취소됩니다

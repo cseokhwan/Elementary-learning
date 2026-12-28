@@ -358,6 +358,12 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .step__art.has-time { background: radial-gradient(closest-side, var(--color-card) 88%, transparent 88.5%), conic-gradient(var(--color-plan) var(--left), var(--color-rule) 0); box-shadow: none; }
 .step__art .todo__pic { width: 100%; height: 100%; }
 .step__art .bot { aspect-ratio: 1; }
+.scrub { display: none; position: relative; width: 100%; aspect-ratio: 1; }
+.scrub img { position: absolute; height: auto; }
+.scrub__tooth { left: 16%; bottom: 0; width: 68%; }
+.scrub__brush { left: 14%; top: 13%; width: 74%; transform: rotate(-14deg); }
+.is-running .scrub { display: block; }
+.is-running .has-scrub { display: none; }
 .step h2:focus { outline: none; }
 .step__time { display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-md); }
 .step__time[hidden], .step__do[hidden] { display: none; }
@@ -430,6 +436,8 @@ select.field { width: auto; }
 .bit { position: absolute; top: -16px; left: var(--x); width: 12px; height: 16px; background: var(--bot-0); }
 .bit--1 { background: var(--bot-1); } .bit--2 { background: var(--bot-2); } .bit--3 { background: var(--color-star); }
 @media (prefers-reduced-motion: no-preference) {
+  .is-running .scrub__brush { animation: scrub 0.5s ease-in-out infinite alternate; }
+  @keyframes scrub { from { transform: translateX(-6%) rotate(-14deg); } to { transform: translateX(12%) rotate(-10deg); } }
   .bit { animation: fall 1.8s var(--wait) var(--ease-in) both; }
   @keyframes fall { to { transform: translateY(38rem) rotate(var(--turn)); } }
   .bot__on { animation: fit var(--dur-long) var(--ease-snap); }
