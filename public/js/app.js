@@ -2001,6 +2001,13 @@
   let strokes = [];
   const dictKey = (i = dictAt) => `w:${grade}:${(startOf(grade) + i) % bank(grade).length}`;
   const dictText = (i = dictAt) => { const q = bank(grade)[(startOf(grade) + i) % bank(grade).length]; return q.full ?? q.word; };
+  // 칸은 글자 수만큼만. 띄어쓰기와 마침표도 한 칸이고, 줄이 바뀔 때는 낱말을 자르지 않고 빈칸을 뺍니다
+  const cellRows = (text, cols) => text.split(' ').reduce((rows, w) => {
+    const last = rows.at(-1);
+    if (last && last + 1 + w.length <= cols) rows[rows.length - 1] = last + 1 + w.length; else rows.push(w.length);
+    return rows;
+  }, []);
+  const cellsOf = (rows, cols) => rows.flatMap((n) => Array.from({ length: cols }, (_, i) => make('span', i < n ? '' : 'is-none', '')));
   const drawInk = () => {
     const { width, height } = pen.getBoundingClientRect();
     if (!width) return;
@@ -2053,10 +2060,12 @@
   const drawDict = () => {
     const text = dictText();
     const one = grade === 1;
-    const cols = one ? Math.max(text.length, 3) : matchMedia('(max-width: 40rem)').matches ? 7 : 10;
-    const rows = one ? 1 : Math.ceil((text.length + 2) / cols);
+    const cols = one ? text.length : matchMedia('(max-width: 40rem)').matches ? 7 : 10;
+    const rows = cellRows(text, cols);
     $('#dict-paper').style.setProperty('--cols', cols);
-    $('#dict-paper').style.setProperty('--rows', rows);
+    $('#dict-paper').style.setProperty('--rows', rows.length);
+    $('#dict-cells').replaceChildren(...cellsOf(rows, cols));
+    $('#dict-count').textContent = one ? `${['한', '두', '세', '네', '다섯'][text.length - 1] ?? text.length} 글자예요. 한 칸에 한 글자씩 써요.` : `모두 ${rows.reduce((a, b) => a + b, 0)}칸이에요. 띄어 쓸 때는 한 칸 비우고, 마침표도 한 칸에 써요.`;
     strokes = [];
     drawInk();
     const n = daily.more.dictation.length;
@@ -2219,12 +2228,12 @@
     if (on('math')) add('수학', 'sheet__two sheet__sums', sheetSums.map((q) => sheetItem(itemOf(`s:${grade}:${q.a}${q.op}${q.b}`))));
     if (wrongs.length && on('again')) add('틀렸던 문제', 'sheet__two', wrongs.map(sheetItem));
     if (on('dictation')) {
-      const cols = grade > 1 ? 14 : 8;
       add('받아쓰기', 'sheet__dict', Array.from({ length: DAILY_DICT }, (_, i) => {
         const li = make('li', '', '');
         const row = make('span', 'sheet__cells', '');
+        const cols = grade > 1 ? 14 : dictText(i).length;
         row.style.setProperty('--cols', cols);
-        row.append(...Array.from({ length: cols * (grade > 1 && dictText(i).length > cols ? 2 : 1) }, () => make('span', '', '')));
+        row.append(...cellsOf(cellRows(dictText(i), cols), cols));
         li.append(row);
         return [li, dictText(i)];
       }), '어른이 답지를 보고 두 번씩 천천히 불러 주세요.');

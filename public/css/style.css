@@ -648,8 +648,11 @@ select.field { width: auto; }
 .again__line { font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.5 var(--font-display); font-variant-numeric: tabular-nums; }
 .dict__card { display: grid; justify-items: start; gap: var(--space-md); max-width: 48rem; margin-top: var(--space-lg); padding: var(--space-lg); }
 .dict__top { display: flex; justify-content: space-between; gap: var(--space-sm); width: 100%; }
-.dict__paper { width: 100%; }
-.dict__paper canvas { display: block; width: 100%; aspect-ratio: var(--cols) / var(--rows); color: var(--color-ink); background: linear-gradient(90deg, var(--color-accent-2) 1.5px, transparent 1.5px) 0 0 / calc(100% / var(--cols)) 100%, linear-gradient(var(--color-accent-2) 1.5px, transparent 1.5px) 0 0 / 100% calc(100% / var(--rows)), var(--color-card); box-shadow: inset -1.5px -1.5px 0 var(--color-accent-2); touch-action: none; cursor: crosshair; }
+.dict__paper { position: relative; width: 100%; max-width: calc(var(--cols) * 150px); aspect-ratio: var(--cols) / var(--rows); }
+.dict__cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.dict__cells span { margin: 0 -1.5px -1.5px 0; border: 1.5px solid var(--color-accent-2); background: var(--color-card); }
+.dict__cells .is-none, .sheet__cells .is-none { visibility: hidden; }
+.dict__paper canvas { position: relative; display: block; width: 100%; height: 100%; color: var(--color-ink); touch-action: none; cursor: crosshair; }
 .dict__right { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-stock); background: var(--color-mint); font: 700 clamp(1.375rem, 2.6vw, 2rem)/1.5 var(--font-display); }
 .dict__right:focus { outline: none; }
 .dict .more__msg { min-height: 1.5em; }
