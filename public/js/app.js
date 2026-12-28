@@ -249,7 +249,7 @@
   const chat = (text) => { if (soundOn()) say(text); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -1088,6 +1088,7 @@
     }
     if (seen === null || got > seen) store.set('shown', got);
     [$('#habit-stars'), $('#stamp-stars')].forEach(starRow);
+    $('#diary-tell').textContent = bonus.done.includes('diary') ? '오늘 일기를 썼어요' : '별 2개';
     const wait = waitingStickers().length;
     $('#book-open').textContent = wait ? `스티커 ${wait}장 붙이기` : '스티커북 열기';
     if (wait) $('#habit-stars .stars__text').textContent = `별 ${starsAll()}개, 붙일 스티커 ${wait}장`;
@@ -1263,7 +1264,7 @@
     habits.forEach((b) => { b.checked = s.day === day && Array.isArray(s.done) && s.done.includes(b.name); });
     habitAt = (s.day === day && s.at) || {};
     const x = store.get('bonus', {}) || {};
-    const names = BONUS[new Date().getDay()].map(([n]) => n);
+    const names = [...BONUS[new Date().getDay()].map(([n]) => n), 'diary'];
     bonus = x.day === day ? { day, done: (x.done || []).filter((n) => names.includes(n)), at: x.at || {} } : { day, done: [], at: {} };
     document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); });
     showHabits();
@@ -1469,6 +1470,7 @@
     drawCal();
     if (!keep || !$('#pre-list').contains(document.activeElement)) drawPre();
     if ($('#report').classList.contains('is-on')) drawReport();
+    if (!keep && $('#diary').classList.contains('is-on')) openDiary();
     if (!keep) { openAgain(); openDict(); }
     if (!keep || grade !== before) {
       GRADES.forEach((g) => { at[g] = firstOf(g); });
@@ -1570,6 +1572,7 @@
   });
   const dropKid = (id) => {
     kids = kids.filter((x) => x.id !== id);
+    dropDiary(id);
     store.drop(id);
     if (!kids.length) kids = [{ id: newId(), pic: 'apple', at: 0 }];
     if (id === kid) switchTo(kids[0].id); else { saveKids(); drawKids(); }
@@ -2151,9 +2154,286 @@
     print();
   });
 
+  /* 그림일기: 그림이 커서 localStorage 대신 IndexedDB에 둡니다. 이 기기 밖으로 보내지 않습니다 */
+  let opening = null;
+  const openShelf = () => (opening ??= new Promise((ok, no) => {
+    const r = indexedDB.open('school', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('diary', { keyPath: 'id' }).createIndex('kid', 'kid');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  }).catch((e) => { opening = null; throw e; }));
+  const onShelf = async (mode, run) => {
+    const t = (await openShelf()).transaction('diary', mode);
+    const r = run(t.objectStore('diary'));
+    return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onabort = () => no(t.error); });
+  };
+  const leavesOf = async (id) => (await onShelf('readonly', (s) => s.index('kid').getAll(id))).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.at - a.at));
+  // 기기를 연결하면서 아이의 번호가 바뀌면 일기도 따라갑니다
+  const moveDiary = async (from, to) => {
+    if (!from || from === to) return;
+    try {
+      if (leaf?.kid === from) leaf.kid = to;
+      const all = await leavesOf(from);
+      await onShelf('readwrite', (s) => { all.forEach((x) => s.put({ ...x, kid: to })); });
+      if (all.length) store.set('leaves', true, to);
+      if ($('#diary').classList.contains('is-on')) drawShelf();
+    } catch { /* 일기를 쓰지 않는 브라우저 */ }
+  };
+  const dropDiary = async (id) => { try { const all = await leavesOf(id); await onShelf('readwrite', (s) => { all.forEach((x) => s.delete(x.id)); }); } catch { /* 일기를 쓰지 않는 브라우저 */ } };
+
+  const ASKS = ['오늘 가장 재미있던 일은 무엇인가요?', '오늘 누구와 무엇을 했나요?', '오늘 먹은 것 가운데 무엇이 맛있었나요?', '오늘 새로 알게 된 것이 있나요?', '오늘 고마웠던 사람은 누구인가요?', '오늘 밖에서 무엇을 보았나요?', '오늘 웃었던 일이 있나요?', '오늘 속상한 일이 있었나요?', '오늘 스스로 해낸 일은 무엇인가요?', '내일은 무엇을 하고 싶나요?'];
+  const board = $('#diary-pen');
+  const paint = board.getContext('2d');
+  let leaf = null;
+  let under = null;
+  let lines = [];
+  let dirty = false;
+  let saving = Promise.resolve();
+  let later2 = 0;
+  let tint = '';
+  let tip = 10;
+  let shelfMany = 12;
+  let urls = [];
+  const urlOf = (blob) => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
+  const stroke = (l, from = 1) => {
+    if (l.wipe) { paint.clearRect(0, 0, board.width, board.height); return; }
+    paint.globalCompositeOperation = l.tip ? 'source-over' : 'destination-out';
+    paint.strokeStyle = l.tint;
+    paint.lineWidth = l.tip || 56;
+    paint.lineCap = 'round';
+    paint.lineJoin = 'round';
+    const mid = (i) => [(l.at[i][0] + l.at[i - 1][0]) / 2, (l.at[i][1] + l.at[i - 1][1]) / 2];
+    paint.beginPath();
+    if (l.at.length === 1) { paint.moveTo(...l.at[0]); paint.lineTo(l.at[0][0] + 0.1, l.at[0][1]); }
+    for (let i = from; i < l.at.length; i += 1) {
+      paint.moveTo(...(i > 1 ? mid(i - 1) : l.at[0]));
+      paint.quadraticCurveTo(...l.at[i - 1], ...mid(i));
+    }
+    paint.stroke();
+    paint.globalCompositeOperation = 'source-over';
+  };
+  const drawBoard = () => {
+    paint.clearRect(0, 0, board.width, board.height);
+    if (under) paint.drawImage(under, 0, 0, board.width, board.height);
+    lines.forEach((l) => stroke(l));
+    $('#diary-undo').disabled = !lines.length;
+  };
+  const isBlank = () => { const d = paint.getImageData(0, 0, board.width, board.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; };
+  // 그리거나 쓰는 동안 저절로 저장합니다. 빈 일기는 남기지 않습니다
+  const saveLeaf = () => {
+    clearTimeout(later2);
+    if (!dirty || !leaf) return saving;
+    dirty = false;
+    const x = leaf;
+    x.text = $('#diary-text').value.trim();
+    x.at = Date.now();
+    const shot = isBlank() ? Promise.resolve(null) : new Promise((ok) => { board.toBlob(ok, 'image/webp', 0.86); });
+    saving = saving.catch(() => {}).then(async () => {
+      x.pic = await shot;
+      if (x.pic || x.text) { await onShelf('readwrite', (s) => s.put({ ...x })); store.set('leaves', true, x.kid); } else await onShelf('readwrite', (s) => s.delete(x.id));
+    });
+    saving.catch(() => { $('#diary-msg').textContent = '이 브라우저에는 저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; });
+    return saving;
+  };
+  const touched = () => { dirty = true; clearTimeout(later2); later2 = setTimeout(saveLeaf, 600); };
+  const diaryDone = () => bonus.done.includes('diary');
+  const showSky = () => $('#diary-sky').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === leaf?.sky)));
+  let turnAt = 0;
+  const openDiary = async () => {
+    const mine = turnAt += 1;
+    await saveLeaf().catch(() => {});
+    const d = iso(new Date());
+    let old = null;
+    let img = null;
+    try {
+      old = (await leavesOf(kid)).find((x) => x.day === d) ?? null;
+      if (old?.pic) img = await createImageBitmap(old.pic);
+    } catch { /* 아래에서 새 일기로 시작합니다 */ }
+    if (mine !== turnAt) return;
+    leaf = old ?? { id: newId() + newId(), kid, day: d, sky: '', text: '', pic: null, at: 0 };
+    under = img;
+    lines = [];
+    dirty = false;
+    $('#diary-title').textContent = `${sayFull(d)} 그림일기`;
+    $('#diary-ask').textContent = ASKS[numOf(d) % ASKS.length];
+    $('#diary-text').value = leaf.text;
+    $('#diary-msg').textContent = '';
+    showSky();
+    drawBoard();
+    drawShelf();
+  };
+  const dotAt = (e) => { const r = board.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * board.width, ((e.clientY - r.top) / r.height) * board.height]; };
+  let finger = null;
+  board.addEventListener('pointerdown', (e) => {
+    if (e.button || finger !== null || !leaf) return;
+    e.preventDefault();
+    document.activeElement?.blur?.();
+    try { board.setPointerCapture(e.pointerId); } catch { /* 이미 뗀 손가락 */ }
+    finger = e.pointerId;
+    lines.push({ tint, tip, at: [dotAt(e)] });
+    stroke(lines.at(-1));
+    $('#diary-undo').disabled = false;
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== finger) return;
+    const l = lines.at(-1);
+    const from = l.at.length;
+    const all = e.getCoalescedEvents?.() ?? [];
+    (all.length ? all : [e]).forEach((x) => l.at.push(dotAt(x)));
+    stroke(l, from);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => board.addEventListener(n, (e) => { if (e.pointerId === finger) { finger = null; touched(); } }));
+  const pickTint = (b) => {
+    tint = getComputedStyle(b).backgroundColor;
+    $('#diary-dots').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  };
+  const pickTip = (b) => { tip = Number(b.dataset.tip); $('#diary-tips').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+  $('#diary-dots').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pickTint(b); if (!tip) pickTip($('#diary-tips [data-tip="10"]')); });
+  $('#diary-tips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickTip(b); });
+  $('#diary-undo').addEventListener('click', () => { lines.pop(); drawBoard(); touched(); });
+  $('#diary-wipe').addEventListener('click', () => { if (isBlank()) return; lines.push({ wipe: true }); drawBoard(); touched(); $('#diary-msg').textContent = '그림을 지웠어요. ‘되돌리기’를 누르면 다시 나와요.'; });
+  $('#diary-sky').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !leaf) return; leaf.sky = leaf.sky === b.textContent ? '' : b.textContent; showSky(); touched(); });
+  $('#diary-text').addEventListener('input', touched);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveLeaf(); });
+  addEventListener('pagehide', () => { saveLeaf(); });
+  $('#diary-done').addEventListener('click', async () => {
+    if (!leaf) return;
+    if (isBlank() && !$('#diary-text').value.trim()) { $('#diary-msg').textContent = '그림을 그리거나 한 줄이라도 적어 주세요.'; return; }
+    dirty = true;
+    try { await saveLeaf(); } catch { return; }
+    navigator.storage?.persist?.().catch(() => {});
+    newDay();
+    const first = leaf.day === iso(new Date()) && leaf.kid === kid && !diaryDone();
+    $('#diary-msg').textContent = first ? '오늘 일기를 다 썼어요. 별 2개를 받았어요!' : '일기를 저장했어요.';
+    drawShelf();
+    if (!first) return;
+    bonus.done = [...bonus.done, 'diary'];
+    bonus.at.diary = Date.now();
+    store.set('bonus', bonus);
+    chime([659, 880, 1175], 0.07);
+    showRewards(true);
+    changed();
+  });
+
+  // 일기장: 최근 일기부터 보여 줍니다
+  let shelfAll = [];
+  const drawShelf = async () => {
+    const who = kid;
+    let all = [];
+    try { all = await leavesOf(who); } catch { /* 저장이 막힌 브라우저 */ }
+    if (who !== kid) return;
+    shelfAll = all;
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    urls = [];
+    $('#diary-old-title').textContent = all.length ? `내 일기장, 일기 ${all.length}개` : '내 일기장';
+    $('#shelf-more').hidden = all.length <= shelfMany;
+    $('#shelf').replaceChildren(...(all.length ? all.slice(0, shelfMany).map((x) => {
+      const li = make('li', '', '');
+      const b = make('button', '', '');
+      const pic = make('span', 'shelf__pic', '');
+      if (x.pic) { const i = new Image(); i.src = urlOf(x.pic); i.alt = ''; pic.append(i); } else pic.append(make('span', 'shelf__words', x.text));
+      b.append(pic, make('span', '', sayFull(x.day)));
+      b.addEventListener('click', () => showLeaf(x.id));
+      li.append(b);
+      return li;
+    }) : [make('li', 'shelf__none', '일기를 쓰면 여기에 날짜별로 모여요.')]));
+  };
+  $('#shelf-more').addEventListener('click', () => { shelfMany += 12; drawShelf(); });
+  const book = $('#leaf');
+  let page2 = null;
+  let picUrl = '';
+  const showLeaf = (id) => {
+    const i = shelfAll.findIndex((x) => x.id === id);
+    if (i < 0) { book.close(); return; }
+    const x = page2 = shelfAll[i];
+    if (canSpeak) speechSynthesis.cancel();
+    URL.revokeObjectURL(picUrl);
+    picUrl = x.pic ? URL.createObjectURL(x.pic) : '';
+    $('#leaf-title').textContent = `${x.day.slice(0, 4)}년 ${sayFull(x.day)}${x.sky ? `, ${x.sky}` : ''}`;
+    $('#leaf-pic').hidden = !x.pic;
+    if (picUrl) $('#leaf-pic').src = picUrl;
+    $('#leaf-pic').alt = '직접 그린 그림';
+    $('#leaf-text').textContent = x.text;
+    $('#leaf-text').hidden = !x.text;
+    $('#leaf-say').hidden = !canSpeak || !x.text;
+    $('#leaf-prev').disabled = i === shelfAll.length - 1;
+    $('#leaf-next').disabled = i === 0;
+    $('#leaf-drop').textContent = '지우기';
+    delete $('#leaf-drop').dataset.sure;
+    $('#leaf-msg').textContent = '';
+    if (!book.open) book.showModal();
+    book.scrollTop = 0;
+  };
+  const turnLeaf = (n) => { const x = shelfAll[shelfAll.indexOf(page2) + n]; if (x) showLeaf(x.id); };
+  $('#leaf-prev').addEventListener('click', () => turnLeaf(1));
+  $('#leaf-next').addEventListener('click', () => turnLeaf(-1));
+  $('#leaf-close').addEventListener('click', () => book.close());
+  book.addEventListener('close', () => { if (canSpeak) speechSynthesis.cancel(); });
+  $('#leaf-say').addEventListener('click', () => say(page2.text));
+  $('#leaf-drop').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '정말 지우기'; $('#leaf-msg').textContent = '한 번 더 누르면 지워지고 되돌릴 수 없어요.'; return; }
+    const x = page2;
+    clearTimeout(later2);
+    if (x.id === leaf?.id) dirty = false;
+    try { await saving.catch(() => {}); await onShelf('readwrite', (s) => s.delete(x.id)); } catch { $('#leaf-msg').textContent = '지우지 못했어요. 다시 눌러 주세요.'; return; }
+    book.close();
+    if (x.id === leaf?.id) openDiary(); else drawShelf();
+  });
+  // 날짜, 그림, 글을 한 장으로 모아 사진으로 만듭니다
+  const leafShot = async (x) => {
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d');
+    const css = getComputedStyle(document.documentElement);
+    const face = getComputedStyle(document.body).fontFamily;
+    await Promise.all([document.fonts.load(`700 44px ${face}`), document.fonts.load(`400 38px ${face}`)]);
+    g.font = `400 38px ${face}`;
+    const rows = [];
+    x.text.split('\n').forEach((part) => {
+      let row = '';
+      [...part].forEach((ch) => { if (g.measureText(row + ch).width > 960) { const cut = row.lastIndexOf(' '); const keep = cut > 0 ? row.slice(cut + 1) : ''; rows.push(cut > 0 ? row.slice(0, cut) : row); row = keep + ch; } else row += ch; });
+      rows.push(row);
+    });
+    const top = 150;
+    const textAt = top + (x.pic ? 720 + 90 : 40);
+    c.width = 1080;
+    c.height = textAt + (x.text ? rows.length * 64 : 0) + 60;
+    g.fillStyle = css.getPropertyValue('--color-paper');
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = css.getPropertyValue('--color-ink');
+    g.font = `700 44px ${face}`;
+    g.fillText($('#leaf-title').textContent, 60, 92);
+    if (x.pic) {
+      g.fillStyle = css.getPropertyValue('--color-card');
+      g.fillRect(60, top, 960, 720);
+      g.drawImage(await createImageBitmap(x.pic), 60, top, 960, 720);
+      g.strokeStyle = css.getPropertyValue('--color-accent-2');
+      g.lineWidth = 3;
+      g.strokeRect(60, top, 960, 720);
+    }
+    g.fillStyle = css.getPropertyValue('--color-ink');
+    g.font = `400 38px ${face}`;
+    if (x.text) rows.forEach((r, i) => g.fillText(r, 60, textAt + i * 64));
+    return new Promise((ok) => { c.toBlob(ok, 'image/png'); });
+  };
+  $('#leaf-save').addEventListener('click', async () => {
+    const x = page2;
+    try {
+      const file = new File([await leafShot(x)], `그림일기-${x.day}.png`, { type: 'image/png' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      $('#leaf-msg').textContent = '사진으로 저장했어요. 안 보이면 크롬이나 사파리에서 열어 주세요.';
+    } catch (e) { if (e.name !== 'AbortError') $('#leaf-msg').textContent = '저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; }
+  });
+  pickTint($('#diary-dots button'));
+
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { word: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
+  const TAB = { word: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -2173,6 +2453,8 @@
     if (shown.id === 'print') drawSheet();
     if (shown.id === 'study') drawHub();
     if (shown.id === 'step') openStep(); else if (runs) stopClock();
+    if (shown.id === 'diary') openDiary(); else saveLeaf();
+    if (book.open) book.close();
     document.querySelectorAll('.nav nav a').forEach((a) => {
       if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2324,13 +2606,13 @@
 
   /* 연결할 때 이 기기에 따로 있던 기록은 누구 것인지 물어본 뒤에 합칩니다 */
   let pending = store.get('pending', []);
-  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || Object.keys(r.events ?? {}).length || Object.keys(r.log ?? {}).length || [r.habits.marks, r.ready].some((m) => Object.values(m).some((v) => v[0])) || GRADES.some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
+  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || Object.keys(r.events ?? {}).length || Object.keys(r.log ?? {}).length || [r.habits.marks, r.ready, r.bonus?.marks ?? {}].some((m) => Object.values(m).some((v) => v[0])) || GRADES.some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
   const showAsk = () => {
     const [rec] = pending;
     $('#link-ask').hidden = !rec;
     if (!rec) return;
     $('#ask-title').textContent = `이 기기에 있던 ‘${rec.name || FACES[faceOf(rec.pic[0])]}’ 기록은 누구 것인가요?`;
-    $('#ask-sub').textContent = `${rec.stamps.length + rec.words.length + rec.lines.length ? `도장 ${rec.stamps.length}개, 맞힌 말 ${rec.words.length + rec.lines.length}개가 있어요.` : '셈을 풀거나 할 일과 일정을 적은 기록이 있어요.'} 고른 아이의 기록에 더해요.`;
+    $('#ask-sub').textContent = `${rec.stamps.length + rec.words.length + rec.lines.length ? `도장 ${rec.stamps.length}개, 맞힌 말 ${rec.words.length + rec.lines.length}개가 있어요.` : '셈이나 할 일, 일정, 일기를 적은 기록이 있어요.'} 고른 아이의 기록에 더해요.`;
     const pick = (label, pic, run) => {
       const b = make('button', 'btn kid', '');
       if (pic) b.append(photo(pic));
@@ -2340,13 +2622,13 @@
       li.append(b);
       return li;
     };
-    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); if (rec.name && !calledBy(x.id)) store.set('name', rec.name, x.id); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
+    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); moveDiary(rec.from, x.id); if (rec.name && !calledBy(x.id)) store.set('name', rec.name, x.id); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
   };
-  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); store.set('grade', rec.grade[0] || 1, id); if (rec.name) store.set('name', rec.name, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
+  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); moveDiary(rec.from, id); store.set('grade', rec.grade[0] || 1, id); if (rec.name) store.set('name', rec.name, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
   const joined = (r) => {
     const same = new Set(Object.keys(r.data.kids).filter((id) => id !== 'first'));
     const mine = kids.filter((x) => !same.has(x.id));
-    pending = mine.map((x) => ({ ...recordOf(x), name: calledBy(x.id) })).filter(used);
+    pending = mine.map((x) => ({ ...recordOf(x), name: calledBy(x.id), from: x.id })).filter((rec) => used(rec) || store.get('leaves', false, rec.from));
     store.set('pending', pending);
     mine.forEach((x) => store.drop(x.id));
     kids = kids.filter((x) => same.has(x.id));
@@ -2431,6 +2713,7 @@
     x.id = id;
     if (kid === 'first') kid = id;
     saveKids();
+    moveDiary('first', id);
     store.drop('first');
   };
   const lock = async (b, work) => { b.disabled = true; tell('잠시만 기다려 주세요.'); try { await work(); } finally { b.disabled = false; } };
@@ -2536,7 +2819,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus'].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus', 'diary'].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;

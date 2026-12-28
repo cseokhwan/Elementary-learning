@@ -75,7 +75,7 @@
     <h1>오늘은 무엇을 공부할까요?</h1>
     <p class="lead">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
     <ul class="rooms" id="study-list"><li><a class="room" href="#word">국어</a></li><li><a class="room" href="#math">수학</a></li></ul>
-    <p class="turn js-only"><a href="#print">종이 학습지 뽑기</a></p>
+    <p class="turn js-only"><a href="#print">종이 학습지 뽑기</a> <a href="#diary">그림일기 쓰기</a></p>
   </section>
 
   <section class="hero container" id="word">
@@ -278,6 +278,7 @@
       <div class="bonus js-only">
         <h3>보너스 미션</h3>
         <ul class="todo" id="bonus-list"></ul>
+        <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
       </div>
       <div class="streak js-only">
         <h3 id="streak-title">이번 주</h3>
@@ -351,6 +352,56 @@
       </div>
       <p class="turn turn--two"><a href="#habit">할 일 모두 보기</a></p>
     </div>
+  </section>
+
+  <section class="container diary js-only" id="diary">
+    <h2 id="diary-title">그림일기</h2>
+    <div class="diary__two">
+      <div class="diary__draw">
+        <canvas id="diary-pen" width="960" height="720" role="img" aria-label="손가락으로 그림을 그리는 칸이에요"></canvas>
+        <div class="diary__dots" id="diary-dots" role="group" aria-label="색 고르기">
+          <button type="button" class="dot dot--ink" aria-label="검정" aria-pressed="true"></button>
+          <button type="button" class="dot dot--red" aria-label="빨강" aria-pressed="false"></button>
+          <button type="button" class="dot dot--orange" aria-label="주황" aria-pressed="false"></button>
+          <button type="button" class="dot dot--yellow" aria-label="노랑" aria-pressed="false"></button>
+          <button type="button" class="dot dot--green" aria-label="초록" aria-pressed="false"></button>
+          <button type="button" class="dot dot--sky" aria-label="하늘색" aria-pressed="false"></button>
+          <button type="button" class="dot dot--blue" aria-label="파랑" aria-pressed="false"></button>
+          <button type="button" class="dot dot--violet" aria-label="보라" aria-pressed="false"></button>
+          <button type="button" class="dot dot--pink" aria-label="분홍" aria-pressed="false"></button>
+          <button type="button" class="dot dot--brown" aria-label="갈색" aria-pressed="false"></button>
+        </div>
+        <div class="diary__tools">
+          <div class="when" id="diary-tips" role="group" aria-label="무엇으로 그릴까요">
+            <button type="button" data-tip="10" aria-pressed="true">얇게</button>
+            <button type="button" data-tip="28" aria-pressed="false">굵게</button>
+            <button type="button" data-tip="0" aria-pressed="false">지우개</button>
+          </div>
+          <div class="diary__back">
+            <button class="btn" type="button" id="diary-undo">되돌리기</button>
+            <button class="btn" type="button" id="diary-wipe">모두 지우기</button>
+          </div>
+        </div>
+      </div>
+      <div class="diary__write">
+        <h3 id="diary-sky-title">오늘 날씨</h3>
+        <div class="when diary__sky" id="diary-sky" role="group" aria-labelledby="diary-sky-title">
+          <button type="button" aria-pressed="false">맑음</button><button type="button" aria-pressed="false">흐림</button><button type="button" aria-pressed="false">비</button><button type="button" aria-pressed="false">눈</button>
+        </div>
+        <label class="lab" for="diary-text" id="diary-ask"></label>
+        <textarea class="field" id="diary-text" rows="5" maxlength="300" autocomplete="off"></textarea>
+        <p class="diary__tip">글자판에 있는 마이크를 누르고 말하면 글로 적혀요. 그림만 그려도 돼요.</p>
+        <button class="btn btn--primary" type="button" id="diary-done">다 썼어요</button>
+        <p role="status" id="diary-msg"></p>
+      </div>
+    </div>
+    <div class="diary__old">
+      <h3 id="diary-old-title">내 일기장</h3>
+      <ul class="shelf" id="shelf"></ul>
+      <button class="btn" type="button" id="shelf-more" hidden>더 보기</button>
+      <p class="link__note">그림일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 오래 간직할 일기는 사진으로 저장해 두세요.</p>
+    </div>
+    <p class="turn"><a href="#habit">습관으로 돌아가기</a></p>
   </section>
 
   <section class="container parent js-only" id="parent">
@@ -500,7 +551,7 @@
       <ul class="kids" id="ask-kids"></ul>
     </div>
     <p class="link__msg" id="link-msg" role="status"></p>
-    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 그림과 학년, 맞힌 낱말, 도장, 별과 스티커, 할 일 표시, 푼 문제와 틀린 문제 기록, 달력에 적은 일정, 그리고 기기 종류만 저장해요. 아이 이름은 보내지 않아서 기기마다 따로 적어요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
+    <p class="link__note">연결한 기기에서 아이들의 기록을 함께 써요. 아이마다 고른 그림과 학년, 맞힌 낱말, 도장, 별과 스티커, 할 일 표시, 푼 문제와 틀린 문제 기록, 달력에 적은 일정, 그리고 기기 종류만 저장해요. 아이 이름과 그림일기는 보내지 않아서 기기마다 따로 있어요. 모든 기기의 연결을 끊거나 400일 동안 쓰지 않으면 저장한 기록을 지워요.</p>
   </section>
 
   <section class="container install" id="install">
@@ -656,6 +707,14 @@
   </section>
 </main>
 
+<dialog class="leaf" id="leaf" aria-labelledby="leaf-title">
+  <h2 id="leaf-title"></h2>
+  <img id="leaf-pic" alt="">
+  <p id="leaf-text"></p>
+  <div class="leaf__turn"><button class="btn" type="button" id="leaf-prev">앞 일기</button><button class="btn" type="button" id="leaf-next">뒤 일기</button></div>
+  <div class="leaf__do"><button class="btn" type="button" id="leaf-say">읽어 주기</button><button class="btn" type="button" id="leaf-save">사진으로 저장</button><button class="btn" type="button" id="leaf-drop">지우기</button><button class="btn btn--primary" type="button" id="leaf-close">닫기</button></div>
+  <p role="status" id="leaf-msg"></p>
+</dialog>
 <dialog class="cheer" id="cheer" aria-labelledby="cheer-title">
   <div class="cheer__paper" id="cheer-paper" aria-hidden="true"></div>
   <h2 id="cheer-title"></h2>
