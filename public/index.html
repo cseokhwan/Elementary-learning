@@ -41,6 +41,18 @@
   </nav>
 </header>
 
+<dialog class="who end" id="end" aria-labelledby="end-title">
+  <span class="week__seal end__seal" aria-hidden="true">참</span>
+  <h2 id="end-title"></h2>
+  <p id="end-tell"></p>
+  <p class="end__got" id="end-got"></p>
+  <p id="end-left"></p>
+  <div class="who__more">
+    <a class="btn btn--primary" id="end-go" href="#study"></a>
+    <button class="btn" id="end-more" type="button">더 풀기</button>
+    <a class="btn" href="#study">학습관으로</a>
+  </div>
+</dialog>
 <dialog class="who" id="who" aria-labelledby="who-title">
   <div class="who__head">
     <h2 id="who-title">누가 공부하나요?</h2>
@@ -75,7 +87,7 @@
 <main id="main" tabindex="-1">
   <section class="container study" id="study">
     <h1>오늘은 무엇을 공부할까요?</h1>
-    <p class="lead">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
+    <p class="lead" id="study-lead" role="status">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
     <ul class="rooms" id="study-list"><li><a class="room" href="#word"><span class="room__tile" aria-hidden="true">국</span><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span><span class="room__end" aria-hidden="true">0/6</span></a></li><li><a class="room" href="#math"><span class="room__tile" aria-hidden="true">수</span><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span><span class="room__end" aria-hidden="true">0/4</span></a></li><li class="js-only"><a class="room" href="#life-a"><span class="room__tile" aria-hidden="true">생</span><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#nature-a"><span class="room__tile" aria-hidden="true">자</span><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#dictation"><span class="room__tile" aria-hidden="true">받</span><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span><span class="room__end" aria-hidden="true">0/5</span></a></li></ul>
     <p class="turn turn--two js-only"><a href="#print">종이 학습지 뽑기</a><a href="#diary">그림일기 쓰기</a></p>
   </section>
@@ -88,6 +100,7 @@
       <p class="lead" id="word-lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
       <div class="hero__do js-only">
         <button class="btn btn--primary" type="button" id="word-say">문제 듣기</button>
+        <button class="btn" type="button" id="word-off" aria-label="듣기 끄기" hidden>끄기</button>
         <button class="topic" type="button" id="word-topic"></button>
       </div>
     </div>
@@ -124,6 +137,7 @@
     <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
     <div class="math__foot">
       <p class="say" id="math-msg" role="status">답을 눌러요. 손가락으로 세어도 좋아요.</p>
+      <div class="math__do js-only"><button class="btn" type="button" id="math-say">문제 듣기</button><button class="btn" type="button" id="math-off" aria-label="듣기 끄기" hidden>끄기</button></div>
       <button class="btn js-only" type="button" id="math-next">다음 문제</button>
       <a class="btn btn--primary" id="math-go" href="#stamp" hidden>도장 보러 가기</a>
     </div>
@@ -141,6 +155,7 @@
       <p class="say more__msg" id="more-msg" role="status"></p>
       <div class="more__do">
         <button class="btn" type="button" id="more-say">문제 듣기</button>
+        <button class="btn" type="button" id="more-off" aria-label="듣기 끄기" hidden>끄기</button>
         <button class="btn" type="button" id="more-next">다음 문제</button>
         <a class="btn btn--primary" id="more-go" href="#study" hidden></a>
       </div>
@@ -159,6 +174,7 @@
       <p class="say more__msg" id="again-msg" role="status"></p>
       <div class="more__do">
         <button class="btn" type="button" id="again-say">문제 듣기</button>
+        <button class="btn" type="button" id="again-off" aria-label="듣기 끄기" hidden>끄기</button>
         <button class="btn btn--primary" type="button" id="again-next" hidden>다음 문제</button>
       </div>
     </div>

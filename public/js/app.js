@@ -47,16 +47,16 @@
     ['무', 'ㅁ', [
       ['무지개', 'rainbow', 0, '모', '머', '비가 그친 하늘에 뜨는 일곱 빛깔이에요.'],
       ['문어', 'octopus', 0, '몬', '먼', '바다에 살고 다리가 여덟 개예요.'],
-      ['나무', 'tree', 1, '모', '머', '뿌리와 가지와 잎이 있어요.'],
+      ['물고기', 'fish', 0, '말', '문', '지느러미를 흔들며 헤엄쳐요.'],
       ['모자', 'hat', 0, '무', '마', '햇볕을 가리려고 머리에 써요.'],
       ['거미', 'spider', 1, '마', '모', '실을 뽑아 집을 지어요.'],
       ['목도리', 'scarf', 0, '먹', '막', '추운 날 목에 둘러요.'],
     ]],
     ['바', 'ㅂ', [
-      ['바나나', 'banana', 0, '버', '보', '길고 노란 껍질을 벗겨 먹어요.'],
+      ['버섯', 'mushroom', 0, '바', '보', '우산처럼 생겼고 땅에서 쑥 자라요.'],
       ['버스', 'bus', 0, '바', '보', '여러 사람이 함께 타는 큰 차예요.'],
       ['바지', 'pants', 0, '버', '부', '두 다리를 넣어 입어요.'],
-      ['나비', 'butterfly', 1, '바', '부', '꽃 사이를 팔랑팔랑 날아요.'],
+      ['번개', 'lightning', 0, '반', '본', '천둥이 칠 때 하늘에서 번쩍해요.'],
       ['수박', 'watermelon', 1, '벅', '복', '겉은 초록, 속은 빨간 여름 과일이에요.'],
       ['비행기', 'plane', 0, '바', '부', '하늘을 나는 탈것이에요.'],
     ]],
@@ -64,13 +64,13 @@
       ['사과', 'apple', 0, '소', '시', '빨갛고 아삭한 과일이에요.'],
       ['상어', 'shark', 0, '성', '송', '바다에 살고 이빨이 뾰족해요.'],
       ['사자', 'lion', 0, '서', '소', '갈기가 멋진 동물의 왕이에요.'],
-      ['수박', 'watermelon', 0, '소', '사', '겉은 초록, 속은 빨간 여름 과일이에요.'],
+      ['새우', 'shrimp', 0, '소', '사', '바다에 살고 등이 굽었어요.'],
       ['사탕', 'candy', 0, '서', '수', '입에 넣고 살살 녹여 먹어요.'],
       ['신발', 'sneaker', 0, '산', '순', '밖에 나갈 때 발에 신어요.'],
     ]],
     ['우', 'ㅇ', [
       ['우산', 'umbrella', 0, '오', '아', '비 오는 날에 써요.'],
-      ['오리', 'duck', 0, '아', '우', '꽥꽥, 물 위를 헤엄쳐요.'],
+      ['오징어', 'squid', 0, '아', '우', '다리가 열 개이고 먹물을 뿜어요.'],
       ['우유', 'milk', 0, '오', '어', '하얗고 고소한 마실 것이에요.'],
       ['여우', 'fox', 1, '오', '아', '꼬리가 풍성한 주황색 동물이에요.'],
       ['오이', 'cucumber', 1, '아', '우', '길쭉한 초록 채소예요.'],
@@ -78,16 +78,16 @@
     ]],
     ['자', 'ㅈ', [
       ['자동차', 'car', 0, '저', '조', '바퀴 네 개로 도로를 달려요.'],
-      ['모자', 'hat', 1, '저', '조', '햇볕을 가리려고 머리에 써요.'],
+      ['주전자', 'teapot', 0, '조', '자', '따뜻한 차를 담아 따라요.'],
       ['자전거', 'bicycle', 0, '저', '주', '바퀴가 두 개, 발로 굴려요.'],
       ['지구', 'earth', 0, '자', '주', '우리가 사는 파랗고 둥근 곳이에요.'],
-      ['사자', 'lion', 1, '저', '주', '갈기가 멋진 동물의 왕이에요.'],
+      ['강아지', 'puppy', 2, '자', '저', '멍멍 짖으며 꼬리를 흔들어요.'],
       ['주사위', 'dice', 0, '자', '조', '던지면 점이 몇 개 나올까요?'],
     ]],
     ['차', 'ㅊ', [
-      ['기차', 'train', 1, '초', '처', '칙칙폭폭, 철길 위를 달려요.'],
+      ['소방차', 'firetruck', 2, '초', '처', '불을 끄러 빨리 달려가요.'],
       ['치즈', 'cheese', 0, '차', '추', '우유로 만든 노란 먹을거리예요.'],
-      ['자동차', 'car', 2, '초', '추', '바퀴 네 개로 도로를 달려요.'],
+      ['고슴도치', 'hedgehog', 3, '차', '추', '등에 뾰족한 가시가 가득해요.'],
       ['초콜릿', 'chocolate', 0, '차', '추', '달콤하고 쌉싸름한 갈색 간식이에요.'],
       ['축구공', 'ball', 0, '착', '촉', '발로 뻥 차며 놀아요.'],
       ['칫솔', 'toothbrush', 0, '찻', '춧', '이를 닦을 때 써요.'],
@@ -97,7 +97,7 @@
       ['쿠키', 'cookie', 0, '코', '카', '바삭하게 구운 과자예요.'],
       ['코알라', 'koala', 0, '커', '쿠', '나무에 매달려 잠을 많이 자요.'],
       ['카메라', 'camera', 0, '커', '코', '찰칵, 사진을 찍어요.'],
-      ['초콜릿', 'chocolate', 1, '칼', '컬', '달콤하고 쌉싸름한 갈색 간식이에요.'],
+      ['킥보드', 'kickboard', 0, '코', '크', '한 발로 땅을 밀며 타요.'],
       ['케이크', 'cake', 2, '코', '카', '생일에 촛불을 꽂아요.'],
     ]],
     ['토', 'ㅌ', [
@@ -110,7 +110,7 @@
     ]],
     ['피', 'ㅍ', [
       ['피자', 'pizza', 0, '파', '푸', '동그란 빵 위에 치즈가 쭉 늘어나요.'],
-      ['포도', 'grape', 0, '파', '피', '알이 송이송이 달린 과일이에요.'],
+      ['팝콘', 'popcorn', 0, '팔', '파', '옥수수를 펑펑 튀겨 만들어요.'],
       ['피아노', 'piano', 0, '파', '포', '하얀 건반과 까만 건반을 눌러요.'],
       ['풍선', 'balloon', 0, '팡', '핑', '바람을 넣으면 둥둥 떠요.'],
       ['편지', 'letter', 0, '판', '푼', '하고 싶은 말을 써서 보내요.'],
@@ -183,7 +183,7 @@
       ['tree', '나무가 모이면', '숲이', '돼요.', '숩이', '수피'],
     ]],
     ['열', '받침 ㄹ', [
-      ['key', '열쇠로 문을', '열었어요', '.', '여렀어요', '열엇어요'],
+      ['key', '열쇠로 상자를', '열었어요', '.', '여렀어요', '열엇어요'],
       ['tree', '나뭇잎이 바람에', '떨어져요', '.', '떠러져요', '떨어저요'],
       ['cat', '고양이가 꼬리를', '흔들어요', '.', '흔드러요', '흔들러요'],
       ['bicycle', '자전거를', '끌고', '가요.', '끓고', '끌꼬'],
@@ -249,10 +249,21 @@
   const say = (text, lang = 'ko') => { hush(); speakOut(text, lang); };
   if (canSpeak) speechSynthesis.getVoices();
   // 누르지 않아도 저절로 나오는 말은 어른 설정에서 끌 수 있습니다
-  const chat = (...all) => { if (soundOn()) talk(all); };
+  const chat = (...all) => { if (soundOn() || hears()) talk(all); };
+  // 학습관에서 ‘문제 듣기’를 한 번 누르면, 끌 때까지 다음 문제와 다른 과목도 저절로 읽습니다
+  let listening = false;
+  const HEARD = { word: '#word-choices', math: '#numbers', more: '#more-choices', again: '#again-choices' };
+  const READ = {};
+  let dictOn = false;
+  const hears = () => { const { tab } = document.documentElement.dataset; return tab === 'dictation' ? dictOn || listening : listening && tab in HEARD; };
+  const setListen = (on) => {
+    listening = on;
+    Object.keys(HEARD).forEach((x) => { $(`#${x}-say`).textContent = on ? '다시 듣기' : '문제 듣기'; $(`#${x}-off`).hidden = !on; });
+  };
+  const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -301,7 +312,8 @@
   const moreIds = [...subjectIds, 'dictation'];
   const needOf = (id) => (id === 'dictation' ? DAILY_DICT : DAILY_MORE);
   const topicAt = (n) => TOPICS[grade][Math.floor(n / DAILY_WORDS)];
-  const startOf = (g) => { const d = new Date(); return (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * DAILY_WORDS) % bank(g).length; };
+  const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  const startOf = (g) => (dayNo() * DAILY_WORDS) % bank(g).length;
   const partOf = (x) => ({ words: Array.isArray(x?.words) ? x.words.filter((n) => n >= 0 && n < DAILY_WORDS) : [], sums: Math.min(Number(x?.sums) || 0, DAILY_SUMS) });
   // more는 과목마다 오늘 맞힌 문제의 자리입니다. 예전에 저장한 기록에는 없을 수 있습니다
   const fullDaily = (s) => ({
@@ -369,12 +381,28 @@
     store.set('missed', Object.fromEntries(Object.entries(all).sort((a, b) => b[1][2] - a[1][2]).slice(0, 300)));
   };
   const slips = {};
+  /* 오늘 것을 다 풀고 더 풀 때: 오늘 나온 것, 곧 나올 것, ‘다시 풀기’에 나올 것을 빼고 푼 지 가장 오래된 문제를 냅니다.
+     asked는 과목마다 문제를 마지막으로 푼 날입니다 */
+  const askedOn = (id, i) => { const all = dict('asked'); all[id] = { ...all[id], [i]: dayNo() }; store.set('asked', all); };
+  const extraOf = (id, n, per, prefix, now = -1) => {
+    const start = (dayNo() * per) % n;
+    const seen = dict('asked')[id] ?? {};
+    const miss = dict('missed');
+    const soon = per * (1 + Math.min(7, Math.floor(n / per / 3)));
+    const far = (i) => (i - start + n) % n;
+    const score = (i) => [seen[i] === dayNo() ? 1 : 0, far(i) < soon || miss[`${prefix}${i}`]?.[0] < GAPS.length ? 1 : 0, seen[i] ?? 0, -Math.min(far(i), n - far(i)), i];
+    return [...Array(n).keys()].filter((i) => far(i) >= per && i !== now).map(score)
+      .sort((a, b) => { const k = a.findIndex((x, j) => x !== b[j]); return a[k] - b[k]; })[0][4];
+  };
   const wrongOn = (id, k) => { if (slips[id] === k) return; slips[id] = k; saveMissed(k, 0); changed(); };
   const rightOn = (id, k) => {
     const log = dict('log');
     const day = (log[today()] ??= {});
     const [n, bad] = day[id] ?? [0, 0];
     day[id] = [n + 1, bad + (slips[id] === k ? 1 : 0)];
+    // 다시 풀 때가 된 문제를 오늘의 문제에서 바로 맞혔으면 한 번 다시 푼 것으로 칩니다
+    const m = dict('missed')[k];
+    if (id !== 'again' && slips[id] !== k && m && m[0] < GAPS.length && m[1] <= iso(new Date())) saveMissed(k, m[0] + 1);
     slips[id] = '';
     store.set('log', Object.fromEntries(Object.entries(log).slice(-70)));
     changed();
@@ -406,28 +434,41 @@
     if (!Number.isInteger(n) || n < 0) return null;
     return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), tell: `${q.a} ${signOf(q.op)} ${q.b} = ${n}` };
   };
-  const dueKeys = () => { const now = iso(new Date()); return Object.entries(dict('missed')).filter(([k, m]) => Array.isArray(m) && m[0] < GAPS.length && m[1] && m[1] <= now && itemOf(k)?.g === grade).sort((a, b) => a[1][1].localeCompare(b[1][1])).map(([k]) => k); };
+  // 오늘의 문제에 이미 들어 있으면 ‘다시 풀기’에는 다음 날 냅니다
+  const isToday = (k) => {
+    const [type, id, i] = k.split(':');
+    if (type === 's') return false;
+    const [n, per] = type === 'w' ? [bank(Number(id)).length, DAILY_WORDS] : [SUBJECTS[grade].find((x) => x.id === id)?.rows.length ?? 1, DAILY_MORE];
+    return (Number(i) - (dayNo() * per) % n + n) % n < per;
+  };
+  const dueKeys = () => { const now = iso(new Date()); return Object.entries(dict('missed')).filter(([k, m]) => Array.isArray(m) && m[0] < GAPS.length && m[1] && m[1] <= now && itemOf(k)?.g === grade && !isToday(k)).sort((a, b) => a[1][1].localeCompare(b[1][1])).map(([k]) => k); };
   const againToday = () => dict('log')[today()]?.again?.[0] ?? 0;
   const againLeft = () => Math.max(Math.min(dueKeys().length, AGAIN_MAX - againToday()), 0);
 
   /* 학습관: 학년마다 배우는 과목과 오늘 푼 만큼 */
-  const drawHub = () => {
+  const hubRows = () => {
     const [syl, about] = topicAt(startOf(grade));
     const again = againToday();
     const left = againLeft();
-    const rows = [
+    return [
       ...(again + left ? [['again', '다시 풀기', left ? `틀렸던 문제 ${left}개` : '오늘은 다 풀었어요', again, again + left]] : []),
       ['word', '국어', grade === 3 ? `오늘의 낱말 ‘${syl}’, ${about}` : `오늘의 글자 ‘${syl}’, ${about}`, daily[grade].words.length, DAILY_WORDS],
       ['math', '수학', ['9까지 더하기와 빼기', '두 자리 수와 곱셈구구', '세 자리 수와 나눗셈'][grade - 1], daily[grade].sums, DAILY_SUMS],
       ...SUBJECTS[grade].map((x) => [x.id, x.name, ABOUT[x.id], daily.more[x.id].length, DAILY_MORE]),
       ['dictation', '받아쓰기', grade > 1 ? '듣고 문장 쓰기' : '듣고 낱말 쓰기', daily.more.dictation.length, DAILY_DICT],
     ];
+  };
+  const drawHub = () => {
+    const rows = hubRows();
+    const own = rows.filter(([id]) => id !== 'again');
+    const ends = own.filter(([, , , n, of]) => n >= of).length;
+    $('#study-lead').textContent = ends === own.length ? '오늘 과목을 모두 끝냈어요! 내일 새 문제가 나와요.' : ends ? `오늘 ${own.length}과목 가운데 ${ends}과목을 끝냈어요.` : '국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.';
     $('#study-list').replaceChildren(...rows.map(([id, name, about, n, of]) => {
       const li = make('li', '', '');
       const a = make('a', 'room', '');
       a.href = `#${id}`;
       const text = make('span', 'room__text', '');
-      text.append(make('strong', '', name), make('span', '', about));
+      text.append(make('strong', '', name), make('span', '', n >= of ? '오늘 끝냈어요' : about));
       const tile = make('span', 'room__tile', name[0]);
       tile.setAttribute('aria-hidden', 'true');
       const end = make('span', 'room__end', n < of ? `${n}/${of}` : '');
@@ -438,19 +479,37 @@
       return li;
     }));
   };
+  /* 한 과목을 끝내면 창을 띄워 알려 주고, 남은 과목으로 이어 줍니다 */
+  const STAMPED = '도장과 별 3개를 받았어요.';
+  const ENDED = (name) => [`오늘의 ${name} 끝!`];
+  // 영어를 읽은 뒤에 이어서 우리말을 읽습니다. 그사이 창을 닫았으면 읽지 않습니다
+  const sayEnglish = (text, after) => { hush(); speakOut(text, 'en', after ? () => { if ($('#end').open && !talks.length) talk(after); } : undefined); };
+  const finish = (id, tell, got) => {
+    const rows = hubRows();
+    const name = rows.find((x) => x[0] === id)?.[1] ?? '';
+    const left = rows.filter(([, , , n, of]) => n < of);
+    [['title', `오늘의 ${name} 끝!`], ['tell', tell], ['got', got], ['left', left.length ? `남은 과목은 ${josa(left.map((x) => x[1]).join(', '), '이에요', '예요')}.` : '오늘 과목을 모두 끝냈어요!']].forEach(([k, text]) => { $(`#end-${k}`).textContent = text; $(`#end-${k}`).hidden = !text; });
+    $('#end-go').href = left.length ? `#${left[0][0]}` : '#stamp';
+    $('#end-go').textContent = left.length ? `${left[0][1]} 하러 가기` : '도장 보러 가기';
+    $('#end-more').hidden = id === 'again';
+    $('#end-more').onclick = () => { $('#end').close(); if (id === 'dictation') $('#dict-say').click(); else $(id === 'word' || id === 'math' ? `#${id}-next` : '#more-next').click(); };
+    $('#end').showModal();
+    $('#end-go').focus({ preventScroll: true });
+  };
   const ABOUT = { 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', english: '인사말과 낱말 듣기', social: '지도, 고장, 옛날과 오늘날', science: '자석, 동물, 지구와 달' };
 
   /* 낱말 (1학년), 맞춤법 문장 (2학년), 국어 문장 (3학년) */
   const slot = $('.quiz__photo');
   const spot = (g) => (at[g] - startOf(g) + bank(g).length) % bank(g).length;
-  const firstOf = (g) => { const p = [...Array(DAILY_WORDS).keys()].find((n) => !daily[g].words.includes(n)); return (startOf(g) + (p ?? DAILY_WORDS)) % bank(g).length; };
+  const moreWord = (g, now) => extraOf(`word${g}`, bank(g).length, DAILY_WORDS, `w:${g}:`, now);
+  const firstOf = (g) => { const p = [...Array(DAILY_WORDS).keys()].find((n) => !daily[g].words.includes(n)); return p === undefined ? moreWord(g) : (startOf(g) + p) % bank(g).length; };
   const at = Object.fromEntries(GRADES.map((g) => [g, firstOf(g)]));
   const quiz = () => bank(grade)[at[grade]];
   const nextWord = () => {
     const n = bank(grade).length;
+    if (wordsDone()) { at[grade] = moreWord(grade, at[grade]); return; }
     let p = spot(grade);
-    if (wordsDone()) p = p < DAILY_WORDS || p + 1 >= n ? DAILY_WORDS : p + 1;
-    else do p = (p + 1) % DAILY_WORDS; while (daily[grade].words.includes(p));
+    do p = (p + 1) % DAILY_WORDS; while (daily[grade].words.includes(p));
     at[grade] = (startOf(grade) + p) % n;
   };
   const rightOf = (q) => q.right ?? q.word[q.gap];
@@ -647,6 +706,7 @@
       return;
     }
     rightOn('word', `w:${grade}:${at[grade]}`);
+    askedOn(`word${grade}`, at[grade]);
     $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
     if (two) $('#word-tiles .blank').replaceWith(make('span', 'blank blank--in', q.right));
@@ -661,20 +721,21 @@
     const p = spot(grade);
     const fresh = p < DAILY_WORDS && !daily[grade].words.includes(p);
     if (fresh) { daily[grade].words.push(p); saveDaily(); }
-    const end = fresh && wordsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ` 오늘의 ${two ? '문장' : '낱말'} 끝!`) : '';
+    const end = fresh && wordsDone() ? ` 오늘의 국어 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
     $('#word-msg').textContent += end;
     $(end ? '#word-go' : '#word-next').focus({ preventScroll: true });
-    chat(...(two ? [q.full] : [b.textContent, q.word]), end.trim());
+    if (end) finish('word', two ? q.full : `${josa(q.word, '이에요', '예요')}.`, allDone() ? STAMPED : '');
+    chat(...(two ? [q.full] : [b.textContent, q.word]), ...(end ? [...ENDED('국어'), allDone() && '도장을 받았어요.'] : []));
   };
   $('#word-next').addEventListener('click', () => {
     if (newDay()) return;
     if (making()) { remake = false; store.set('made', madeKey()); } else nextWord();
     drawWord();
-    if (grade === 1) chat(...askWord());
+    if (listening) autoRead('word'); else if (grade === 1) chat(...askWord());
   });
-  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); chat(...askMake()); });
+  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); if (listening) autoRead('word'); else chat(...askMake()); });
   $('#word-big').addEventListener('click', () => talk([$('#word-big').textContent]));
-  $('#word-say').addEventListener('click', () => talk(making() ? askMake() : grade === 3 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']));
+  READ.word = () => talk(making() ? askMake() : grade === 3 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']);
 
   /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지.
      3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나머지가 없는 나눗셈 */
@@ -731,16 +792,20 @@
   const TURN = { 1: ['+', '-', '+', '-'], 2: ['+', '-', '×', '×'], 3: ['+', '-', '×', '÷'] };
   // 오늘 나온 셈은 다시 내지 않습니다. 틀려서 다시 풀 셈도 ‘틀린 문제’에서 나오니 뺍니다
   const seenSums = () => { const x = store.get('sums', {}) || {}; return x.day === today() && Array.isArray(x.seen) ? x.seen : []; };
-  const sawSum = (k) => store.set('sums', { day: today(), seen: [...new Set([...seenSums(), k])] });
+  // 지난 사흘 동안 나온 셈
+  const oldSums = () => { const x = dict('sums'); const old = Array.isArray(x.old) ? x.old : []; return x.day === today() ? old : [Array.isArray(x.seen) ? x.seen : [], ...old].slice(0, 3); };
+  const keepSums = (seen) => store.set('sums', { day: today(), old: oldSums(), seen });
+  const sawSum = (k) => keepSums([...new Set([...seenSums(), k])]);
   const freshSum = (op) => {
     const seen = new Set([...seenSums(), ...Object.entries(dict('missed')).filter(([, m]) => m[0] < GAPS.length).map(([k]) => k)]);
-    for (let i = 0; i < 2000; i += 1) {
+    const old = new Set(oldSums().flat());
+    for (let i = 0; i < 4000; i += 1) {
       sum = randomSum(op, grade);
-      if (!seen.has(sumKey())) { sawSum(sumKey()); return sum; }
+      if (!seen.has(sumKey()) && (i >= 2000 || !old.has(sumKey()))) { sawSum(sumKey()); return sum; }
     }
     // 이 셈을 하루에 모두 풀었으면 처음부터 다시 냅니다
     const last = seenSums().at(-1);
-    store.set('sums', { day: today(), seen: seenSums().filter((k) => !(k.startsWith(`s:${grade}:`) && k.includes(op))) });
+    keepSums(seenSums().filter((k) => !(k.startsWith(`s:${grade}:`) && k.includes(op))));
     do sum = randomSum(op, grade); while (sumKey() === last);
     sawSum(sumKey());
     return sum;
@@ -770,15 +835,17 @@
       $('#sum').setAttribute('aria-label', `${sum.a} ${OPS[sum.op][1]} ${sum.b}, 답은 ${n}`);
       const fresh = !sumsDone();
       if (fresh) { daily[grade].sums += 1; saveDaily(); }
-      const end = fresh && sumsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ' 오늘의 셈 끝!') : '';
+      const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
       $('#math-msg').textContent = `맞았어요! 답은 ${n}.${end}`;
       $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
-      chat('맞았어요! 답은', ...inWords(n), end.trim());
+      if (end) finish('math', `맞았어요! 답은 ${n}.`, allDone() ? STAMPED : '');
+      chat('맞았어요! 답은', ...inWords(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
     });
     return b;
   };
-  $('#math-next').addEventListener('click', newSum);
-  document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', () => { picked = true; newSum(); }));
+  READ.math = () => talk([...inWords(sum.a), OPS[sum.op][1], ...inWords(sum.b), '얼마일까요?']);
+  $('#math-next').addEventListener('click', () => { if (newDay()) return; newSum(); autoRead('math'); });
+  document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', () => { picked = true; newSum(); autoRead('math'); }));
   $('#op-add').checked = true;
 
   /* 과목: 하루에 3문제씩, 날마다 다음 묶음으로 넘어갑니다 */
@@ -787,7 +854,7 @@
   const rowAt = () => (startMore() + moreAt) % subject.rows.length;
   const moreRow = () => subject.rows[rowAt()];
   const moreKey = () => `m:${subject.id}:${rowAt()}`;
-  const startMore = () => { const d = new Date(); return (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * DAILY_MORE) % subject.rows.length; };
+  const startMore = () => (dayNo() * DAILY_MORE) % subject.rows.length;
   const nextSubject = () => SUBJECTS[grade].find((x) => !moreDone(x.id));
   const moreLead = () => {
     const n = daily.more[subject.id].length;
@@ -839,6 +906,7 @@
       return;
     }
     rightOn(subject.id, moreKey());
+    askedOn(subject.id, rowAt());
     $('#more-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
     const did = daily.more[subject.id];
@@ -846,25 +914,29 @@
     if (fresh) { did.push(moreAt); saveDaily(); }
     const end = fresh && moreDone(subject.id);
     moreLead();
-    $('#more-msg').textContent = `맞았어요. ${row[4]}${end ? ' 별 1개를 받았어요.' : ''}`;
+    $('#more-msg').textContent = `맞았어요. ${row[4]}${end ? ` 오늘의 ${subject.name} 끝! 별 1개를 받았어요.` : ''}`;
     $(end ? '#more-go' : '#more-next').focus({ preventScroll: true });
-    if (english) { if (soundOn()) say(inEnglish(row), 'en'); } else chat('맞았어요!', row[4]);
+    const over = end && [...ENDED(subject.name), '별 1개를 받았어요.'];
+    if (end) finish(subject.id, `맞았어요. ${row[4]}`, '별 1개를 받았어요.');
+    if (english) { if (soundOn() || hears()) sayEnglish(inEnglish(row), over); } else chat('맞았어요!', row[4], ...(over || []));
   };
-  const firstMore = () => { const n = [...Array(DAILY_MORE).keys()].find((i) => !daily.more[subject.id].includes(i)); return n ?? DAILY_MORE; };
+  const otherMore = (now) => { const n = subject.rows.length; return (extraOf(subject.id, n, DAILY_MORE, `m:${subject.id}:`, now) - startMore() + n) % n; };
+  const firstMore = () => { const n = [...Array(DAILY_MORE).keys()].find((i) => !daily.more[subject.id].includes(i)); return n ?? otherMore(); };
   const openMore = (id) => { subject = SUBJECTS[grade].find((x) => x.id === id) ?? SUBJECTS[grade][0]; moreAt = firstMore(); drawMore(); };
   $('#more-next').addEventListener('click', () => {
     if (newDay()) return;
     const did = daily.more[subject.id];
-    if (moreDone(subject.id)) moreAt = moreAt < DAILY_MORE ? DAILY_MORE : (moreAt + 1) % subject.rows.length;
+    if (moreDone(subject.id)) moreAt = otherMore(rowAt());
     else do moreAt = (moreAt + 1) % DAILY_MORE; while (did.includes(moreAt));
     drawMore();
+    autoRead('more');
   });
   $('#more-word').addEventListener('click', () => say($('#more-word').textContent, 'en'));
-  $('#more-say').addEventListener('click', () => {
+  READ.more = () => {
     const row = moreRow();
     if (subject.id === 'english') { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
     talk([row[0], ...[...document.querySelectorAll('#more-choices .btn')].map((x) => x.textContent)]);
-  });
+  };
 
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
   // 어른이 뺀 할 일(hide)과 더한 할 일(own)
@@ -2050,15 +2122,21 @@
     $('#again-next').hidden = false;
     $('#again-next').focus({ preventScroll: true });
     drawHub();
-    if (q.voice) { if (soundOn()) say(q.voice, 'en'); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...inWords(Number(q.right))] : ['맞았어요!', q.tell]));
+    const over = !againLeft();
+    if (over) finish('again', $('#again-msg').textContent, '');
+    if (q.voice) { if (soundOn() || hears()) sayEnglish(q.voice, over && ENDED('다시 풀기')); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...inWords(Number(q.right))] : ['맞았어요!', q.tell]), ...(over ? ENDED('다시 풀기') : []));
   };
-  $('#again-next').addEventListener('click', openAgain);
-  $('#again-say').addEventListener('click', () => {
+  $('#again-next').addEventListener('click', () => { openAgain(); autoRead('again'); });
+  READ.again = () => {
     const q = itemOf(againKey);
     if (!q) return;
     if (q.voice && !q.pic) { say(q.voice, 'en'); return; }
     const [, a, op, b] = /(\d+)([-+×÷])(\d+)$/.exec(againKey) ?? [];
     talk(q.id === 'math' ? [...inWords(Number(a)), OPS[op][1], ...inWords(Number(b)), '얼마일까요?'] : q.id !== 'word' ? [q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
+  };
+  Object.keys(HEARD).forEach((x) => {
+    $(`#${x}-say`).addEventListener('click', () => { setListen(true); READ[x](); });
+    $(`#${x}-off`).addEventListener('click', () => { setListen(false); hush(); if (canSpeak) speechSynthesis.cancel(); $(`#${x}-say`).focus({ preventScroll: true }); });
   });
 
   /* 받아쓰기: 오늘의 국어에서 5개. 공책 칸에 손으로 쓰고, 답을 보고 스스로 맞춰 봅니다 */
@@ -2141,9 +2219,9 @@
   const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = () => [
-    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '얼마일까요?', '답은 얼마일까요?', '오늘의 셈 끝!',
+    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
     '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
-    '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', '오늘의 낱말 끝!', '오늘의 문장 끝!', '오늘 공부 끝! 도장을 받았어요.',
+    '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', 
     ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
     ...[1, 2].flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
     ...TOPICS[3].flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
@@ -2187,30 +2265,33 @@
     drawInk();
     const n = daily.more.dictation.length;
     $('#dict-lead').textContent = moreDone('dictation') ? '오늘의 받아쓰기를 다 하고 별 1개를 받았어요. 더 써도 좋아요.' : n ? `오늘의 받아쓰기 ${DAILY_DICT}개 중 ${n}개를 썼어요.` : `${one ? '낱말' : '문장'} ${DAILY_DICT}개를 듣고 써요. 종이에 써도 좋아요.`;
-    $('#dict-say').textContent = `${dictAt + 1}번 듣기`;
+    $('#dict-say').textContent = dictAt < DAILY_DICT ? `${dictAt + 1}번 듣기` : '더 듣기';
     $('#dict-right').hidden = true;
     $('#dict-show').hidden = false;
     ['#dict-yes', '#dict-no'].forEach((x) => { $(x).hidden = true; });
     $('#dict-go').hidden = !moreDone('dictation');
   };
-  const openDict = () => { const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? 0; $('#dict-msg').textContent = ''; hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
+  const otherDict = (now) => { const n = bank(grade).length; return (extraOf(`dict${grade}`, n, DAILY_WORDS, `w:${grade}:`, now) - startOf(grade) + n) % n; };
+  const openDict = () => { dictOn = false; const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? otherDict(); $('#dict-msg').textContent = ''; hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
   const endDict = (right) => {
     hush();
     if (newDay()) { openDict(); return; }
     if (!right) wrongOn('dictation', dictKey());
     rightOn('dictation', dictKey());
     const did = daily.more.dictation;
-    const fresh = !did.includes(dictAt);
+    askedOn(`dict${grade}`, (startOf(grade) + dictAt) % bank(grade).length);
+    const fresh = dictAt < DAILY_DICT && !did.includes(dictAt);
     if (fresh) { did.push(dictAt); saveDaily(); }
     const end = fresh && moreDone('dictation');
     const left = [...Array(DAILY_DICT).keys()].filter((x) => !did.includes(x));
-    dictAt = left.find((x) => x > dictAt) ?? left[0] ?? (dictAt + 1) % DAILY_DICT;
-    $('#dict-msg').textContent = end ? '오늘의 받아쓰기를 다 했어요. 별 1개를 받았어요!' : `${right ? '잘 썼어요.' : '괜찮아요. 내일 다시 풀기에 나와요.'} 이제 ${dictAt + 1}번을 들어요.`;
+    dictAt = left.find((x) => x > dictAt) ?? left[0] ?? otherDict((startOf(grade) + dictAt) % bank(grade).length);
+    $('#dict-msg').textContent = end ? '오늘의 받아쓰기를 다 했어요. 별 1개를 받았어요!' : `${right ? '잘 썼어요.' : '괜찮아요. 내일 다시 풀기에 나와요.'} ${dictAt < DAILY_DICT ? `이제 ${dictAt + 1}번을 들어요.` : '다음 것도 들어 봐요.'}`;
     drawDict();
     $(end ? '#dict-go' : '#dict-say').focus({ preventScroll: true });
-    if (!end && soundOn()) readDict();
+    if (end) { finish('dictation', '', '별 1개를 받았어요.'); chat(...ENDED('받아쓰기'), '별 1개를 받았어요.'); } else if (soundOn() || hears()) readDict();
   };
-  $('#dict-say').addEventListener('click', readDict);
+  // 한 번 누르면 끝까지 저절로 불러 줍니다
+  $('#dict-say').addEventListener('click', () => { dictOn = true; readDict(); });
   $('#dict-wipe').addEventListener('click', () => { strokes = []; drawInk(); });
   $('#dict-show').addEventListener('click', () => {
     if (newDay()) { openDict(); return; }
@@ -2856,9 +2937,15 @@
     if (shown.id === 'step') openStep(); else { only = ''; if (runs) stopClock(); }
     if (shown.id === 'diary') openDiary(); else saveLeaf();
     if (book.open) book.close();
+    if ($('#end').open) $('#end').close();
     document.querySelectorAll('.nav nav a').forEach((a) => {
       if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    // 맞힌 문제가 그대로 남아 있으면 다음 문제로 넘겨 둡니다
+    if (shown.id === 'word' && !making() && $('#word-choices .is-right')) { nextWord(); drawWord(); }
+    if (shown.id === 'math' && $('#numbers .is-right')) newSum();
+    if (shown.id === 'more' && $('#more-choices .is-right')) { moreAt = firstMore(); drawMore(); }
+    if (listening && shown.id === 'dictation') readDict(); else autoRead(shown.id);
     const back = shown.id === 'habit' ? listAt : null;
     if (shown.id !== 'step') listAt = null;
     scrollTo({ top: back?.y ?? 0, behavior: 'instant' });
