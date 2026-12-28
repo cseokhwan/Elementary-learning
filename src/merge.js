@@ -14,7 +14,7 @@ const count = (v, max) => Math.min(Math.max(Math.floor(Number(v)) || 0, 0), max)
 const dayOf = (v) => (typeof v === 'string' && DAY.test(v) ? v : '');
 const num = (day) => { const [y, m, d] = (day || '0-0-0').split('-').map(Number); return y * 10000 + m * 100 + d; };
 const marks = (v, now) => Object.fromEntries(Object.entries(obj(v))
-  .filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 40)
+  .filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 200)
   .map(([k, m]) => [k, [m[0] === true, count(m[1], now + 6e5)]]));
 
 const stars = (v) => Object.fromEntries(Object.entries(obj(v)).filter(([d]) => DAY.test(d)).slice(-MAX_LIST).map(([d, n]) => [d, count(n, 60)]));
@@ -38,7 +38,7 @@ const plan = (e) => {
 };
 const events = (v, now) => latest(Object.fromEntries(Object.entries(obj(v)).filter(([id, m]) => EVENT.test(id) && Array.isArray(m)).map(([id, m]) => [id, [count(m[0], now + 6e5), plan(m[1])]])), MAX_EVENTS, (m) => m[0]);
 const pre = (v, now) => [count(v?.[0], 2100), v?.[1] === true, count(v?.[2], now + 6e5)];
-const preDates = (v, now) => Object.fromEntries(Object.entries(obj(v)).filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 10).map(([k, m]) => [k, [dateOf(m[0]), count(m[1], now + 6e5)]]));
+const preDates = (v, now) => Object.fromEntries(Object.entries(obj(v)).filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 30).map(([k, m]) => [k, [dateOf(m[0]), count(m[1], now + 6e5)]]));
 
 // 아이 이름과 어른이 적은 글: [글, 고친 때]
 const line = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');

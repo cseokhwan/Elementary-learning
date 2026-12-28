@@ -1719,12 +1719,12 @@
   const eventsOf = (id) => { const v = store.get('events', [], id); return Array.isArray(v) ? v.filter((e) => e && typeof e.t === 'string' && isDay(e.d)) : []; };
   const falls = (e, s) => e.d === s || (s > e.d && ((e.r === 'w' && dateOf(e.d).getDay() === dateOf(s).getDay()) || (e.r === 'y' && e.d.slice(5) === s.slice(5))));
 
-  // 준비 목록의 날짜를 입학하는 해에 맞춥니다. 앞에 -가 있으면 입학 전해입니다
+  // 준비 목록의 날짜를 입학하는 해에 맞춥니다. 앞에 -가 있으면 입학 전해, +가 있으면 다음 해입니다
   const prepOf = (year, id = kid) => {
     const own = store.get('preDates', {}, id) || {};
     return PREP.map((x) => {
       const y = { ...x, ...x.exact?.[year] };
-      const at = (v) => (v[0] === '-' ? `${year - 1}${v}` : `${year}-${v}`);
+      const at = (v) => (v[0] === '-' ? `${year - 1}${v}` : v[0] === '+' ? `${year + 1}-${v.slice(1)}` : `${year}-${v}`);
       const mine = x.own && isDay(own[x.id]) ? own[x.id] : '';
       return { ...y, mine, from: at(y.from), to: at(y.to) };
     });
@@ -1904,9 +1904,42 @@
   const countPre = () => {
     const mine = prepOf(preYear().year).filter((x) => !x.only);
     const n = mine.filter((x) => done[x.id] === true).length;
-    $('#pre-count').textContent = n === mine.length ? '모두 했어요. 입학을 축하해요!' : `${mine.length}가지 중 ${n}가지를 했어요.`;
+    $('#pre-count').textContent = n === mine.length ? '모두 했어요. 한 해 동안 애쓰셨어요!' : `${mine.length}가지 중 ${n}가지를 했어요.`;
   };
+  // 눌러서 펴는 자세한 설명과, 하나씩 표시하는 확인 목록
+  const preMore = (x, open) => {
+    const box = make('details', 'steps__more', '');
+    box.dataset.of = x.id;
+    box.open = open;
+    const all = (x.list ?? []).flatMap(([, items]) => items);
+    const sum = make('summary', '', '');
+    const count = () => { const n = all.filter(([name]) => done[name] === true).length; sum.textContent = all.length ? `${x.more} ${all.length}가지${n ? ` 중 ${n}가지 했어요` : ''}` : x.more; };
+    count();
+    box.append(sum);
+    if (x.tell) { const dl = make('dl', '', ''); x.tell.forEach(([t, d]) => dl.append(make('dt', '', t), make('dd', '', d))); box.append(dl); }
+    (x.list ?? []).forEach(([title, items]) => {
+      if (title) box.append(make('p', 'steps__sub', title));
+      const ul = make('ul', '', '');
+      items.forEach(([name, what, how]) => {
+        const l = make('label', 'check', '');
+        const i = make('input', '', '');
+        Object.assign(i, { type: 'checkbox', name, checked: done[name] === true });
+        i.addEventListener('change', () => { keepYear(); markReady(name, i.checked); count(); });
+        const words = make('span', '', what);
+        if (how) words.append(make('small', '', how));
+        l.append(i, words);
+        const li = make('li', '', '');
+        li.append(l);
+        ul.append(li);
+      });
+      box.append(ul);
+    });
+    return box;
+  };
+  // 한 해 동안 쓰는 목록이라, 처음 표시할 때 입학하는 해를 적어 둡니다
+  const keepYear = () => { if (!Number.isInteger(store.get('pre', null)?.year)) savePre(Number($('#pre-year').value), $('#pre-on').checked); };
   const drawPre = () => {
+    const opened = [...document.querySelectorAll('#pre-list details[open]')].map((e) => e.dataset.of);
     const { year, on } = preYear();
     const base = nextYear();
     const years = [...new Set([year, base, base + 1, base + 2, base + 3])].sort();
@@ -1915,18 +1948,18 @@
     const now = iso(new Date());
     const long = (s) => `${s.slice(0, 4)}년 ${sayDay(s)}`;
     const span = (x) => (x.mine ? sayFull(x.mine) : x.from === x.to ? long(x.from) : `${long(x.from)}부터 ${x.from.slice(0, 4) === x.to.slice(0, 4) ? sayDay(x.to) : long(x.to)}까지`);
-    const groups = [['지금 할 일', []], ['기간이 지났어요', []], ['다음에 할 일', []], ['해낸 일', []]];
+    const groups = [['지금 할 일', []], ['기간이 지났어요', []], ['다음에 할 일', []], ['입학하고 한 해 동안', []], ['해낸 일', []]];
     prepOf(year).forEach((x) => {
       const end = x.mine || x.to;
-      const g = done[x.id] === true ? 3 : end < now ? 1 : x.from <= now ? 0 : 2;
+      const g = done[x.id] === true ? 4 : end < now ? 1 : x.from <= now ? 0 : x.from > `${year}-03-02` ? 3 : 2;
       if (g === 1 && x.only) return;
       const li = make('li', '', '');
       const label = make('label', '', '');
       const box = make('input', '', '');
       box.type = 'checkbox';
       box.name = x.id;
-      box.checked = g === 3;
-      box.addEventListener('change', () => { markReady(x.id, box.checked); countPre(); });
+      box.checked = g === 4;
+      box.addEventListener('change', () => { keepYear(); markReady(x.id, box.checked); countPre(); });
       const words = make('span', 'steps__what', x.what);
       label.append(box, words);
       const body = make('div', '', '');
@@ -1951,9 +1984,12 @@
         });
         body.append(lab, at);
       }
+      if (x.more) body.append(preMore(x, opened.includes(x.id)));
       li.append(label, body);
       groups[g][1].push(li);
     });
+    // 입학한 뒤에는 지나간 일이 많아, 다가오는 일 아래로 내립니다
+    if (now > `${year}-03-31`) groups.splice(3, 0, ...groups.splice(1, 1));
     $('#pre-list').replaceChildren(...groups.filter(([, all]) => all.length).flatMap(([name, all]) => { const ul = make('ul', 'steps', ''); ul.append(...all); return [make('h3', '', name), ul]; }));
     countPre();
   };
