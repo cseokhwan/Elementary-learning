@@ -249,7 +249,7 @@
   const chat = (text) => { if (soundOn()) say(text); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -718,12 +718,27 @@
   };
   // 오늘의 셈은 더하기, 빼기(2학년은 곱하기까지)를 번갈아 냅니다. 아이가 직접 고르면 고른 셈만 냅니다
   const TURN = { 1: ['+', '-', '+', '-'], 2: ['+', '-', '×', '×'], 3: ['+', '-', '×', '÷'] };
+  // 오늘 나온 셈은 다시 내지 않습니다. 틀려서 다시 풀 셈도 ‘틀린 문제’에서 나오니 뺍니다
+  const seenSums = () => { const x = store.get('sums', {}) || {}; return x.day === today() && Array.isArray(x.seen) ? x.seen : []; };
+  const sawSum = (k) => store.set('sums', { day: today(), seen: [...new Set([...seenSums(), k])] });
+  const freshSum = (op) => {
+    const seen = new Set([...seenSums(), ...Object.entries(dict('missed')).filter(([, m]) => m[0] < GAPS.length).map(([k]) => k)]);
+    for (let i = 0; i < 2000; i += 1) {
+      sum = randomSum(op, grade);
+      if (!seen.has(sumKey())) { sawSum(sumKey()); return sum; }
+    }
+    // 이 셈을 하루에 모두 풀었으면 처음부터 다시 냅니다
+    const last = seenSums().at(-1);
+    store.set('sums', { day: today(), seen: seenSums().filter((k) => !(k.startsWith(`s:${grade}:`) && k.includes(op))) });
+    do sum = randomSum(op, grade); while (sumKey() === last);
+    sawSum(sumKey());
+    return sum;
+  };
   let picked = false;
   const newSum = () => {
     if (!picked && !sumsDone()) document.querySelectorAll('input[name="op"]').forEach((x) => { x.checked = x.value === TURN[grade][daily[grade].sums]; });
     const op = $('input[name="op"]:checked').value;
-    const old = sum;
-    do sum = randomSum(op, grade); while (sum.a === old.a && sum.b === old.b && sum.op === old.op);
+    sum = freshSum(op);
     drawSum();
   };
   const numberKey = (n) => {
@@ -1930,6 +1945,7 @@
     $('#again-card').hidden = !q;
     $('#again-end').hidden = !!q;
     if (!q) return;
+    if (q.id === 'math') sawSum(againKey);
     $('#again-pic').hidden = !q.pic;
     $('#again-pic').replaceChildren();
     if (q.pic) { const i = new Image(); i.alt = '문제 그림'; watch(i); i.src = q.pic; $('#again-pic').append(i); }
