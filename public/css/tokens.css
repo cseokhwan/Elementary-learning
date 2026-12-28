@@ -15,7 +15,7 @@
   --color-accent: oklch(43% 0.075 256); --color-accent-deep: oklch(36% 0.07 256); --color-accent-ink: oklch(98.6% 0.005 95);
   --color-accent-2: oklch(43% 0.085 256);
   --color-mint: oklch(92% 0.045 155); --color-mint-deep: oklch(43% 0.08 155); --color-focus: oklch(50% 0.13 256);
-  --color-grid: oklch(94.2% 0.014 245); --color-margin: oklch(76% 0.09 22); --color-stamp: oklch(51% 0.17 25);
+  --color-sky: oklch(94% 0.03 240); --color-stamp: oklch(51% 0.17 25);
   --color-card: oklch(99.6% 0.002 95); --color-edge: oklch(82% 0.035 245);
   --font-display: "Chillax", ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
   --bot-0: oklch(66% 0.09 250); --bot-1: oklch(70% 0.09 155); --bot-2: oklch(70% 0.11 40);
