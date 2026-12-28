@@ -325,7 +325,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .dot--sky { --dot: var(--ink-sky); } .dot--blue { --dot: var(--ink-blue); } .dot--violet { --dot: var(--ink-violet); } .dot--pink { --dot: var(--ink-pink); } .dot--brown { --dot: var(--ink-brown); }
 .diary__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .diary__tools .when { grid-template-columns: repeat(3, 1fr); }
-.diary__sky { grid-template-columns: repeat(4, 1fr); margin-top: var(--space-xs); }
+.diary__sky { grid-template-columns: repeat(5, 1fr); margin-top: var(--space-xs); }
 .diary__back { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
 .diary__back .btn { padding-inline: var(--space-xs); white-space: nowrap; }
 .diary__write h3, .diary__old h3 { font: 700 var(--text-title)/1.4 var(--font-display); }
@@ -334,6 +334,31 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .diary__tip { margin: var(--space-xs) 0 var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); }
 .diary__write > .btn { width: 100%; }
 .diary [role="status"] { min-height: 1.6em; margin: var(--space-xs) 0 0; }
+.think { margin-top: var(--space-md); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-edge); }
+.think h3 { max-width: none; font: 700 1.625rem/1.35 var(--font-display); }
+.think h3:focus, .think__shut p:focus { outline: none; }
+.think__at, .think__tip { color: var(--color-ink-2); font-size: 1rem; }
+.think__at { margin-bottom: var(--space-2xs); }
+.think__tip { margin-top: var(--space-2xs); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.chips button { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 52px; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-stock); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-accent-2); color: var(--color-ink); font: 400 1.125rem/1.3 var(--font-body); text-align: left; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--color-ink); box-shadow: none; color: var(--color-paper); }
+.chips button:focus-visible, .starts button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.chips__no { font-weight: 700; font-variant-numeric: tabular-nums; }
+#think-words { margin-top: var(--space-md); padding-top: var(--space-2xs); border-top: 1px solid var(--color-edge); }
+.chips--words button { font-weight: 700; }
+.diary .think__mean { min-height: 1.6em; margin-top: var(--space-sm); }
+.diary .think__mean:empty { display: block; }
+.think__do { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.think__do #think-skip { margin-left: auto; }
+.think__shut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); }
+.think:has(#think-open[hidden]) { padding: var(--space-md) var(--space-lg); }
+.starts { margin-top: var(--space-md); }
+.starts .diary__tip { margin: var(--space-2xs) 0 var(--space-xs); }
+.starts ul { margin: 0; padding: 0; border-top: 1px solid var(--color-edge); list-style: none; }
+.starts button { width: 100%; min-height: 48px; padding: var(--space-xs) 0; border: 0; border-bottom: 1px solid var(--color-edge); background: none; color: var(--color-accent-2); font: 700 1.125rem/1.4 var(--font-body); text-align: left; cursor: pointer; }
+.starts .is-used { color: var(--color-ink-2); font-weight: 400; cursor: default; }
+.leaf .leaf__mind { margin-top: var(--space-2xs); font-size: 1rem; color: var(--color-ink-2); }
 .diary__old { margin-top: var(--space-xl); }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-md); margin: var(--space-sm) 0; padding: 0; list-style: none; }
 .shelf button { display: grid; gap: var(--space-2xs); width: 100%; padding: 0; border: 0; background: none; color: var(--color-ink); font: 400 1rem/1.4 var(--font-body); text-align: left; cursor: pointer; }
@@ -807,6 +832,12 @@ select.field { width: auto; }
   .robot__text { display: contents; }
   .tabs .step { gap: var(--space-sm); }
   .diary { padding-block: var(--space-md) var(--space-lg); }
+  .think, .think:has(#think-open[hidden]) { margin-top: var(--space-sm); padding: var(--space-md); }
+  .think h3 { font-size: 1.375rem; }
+  .chips { margin-top: var(--space-sm); }
+  .chips button { min-height: 48px; padding-inline: var(--space-sm); }
+  .think__do .btn { flex: 1 1 40%; padding-inline: var(--space-xs); }
+  .think__do #think-skip { margin-left: 0; }
   .diary__dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .diary__tools { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .shelf { grid-template-columns: 1fr 1fr; gap: var(--space-sm); }

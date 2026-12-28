@@ -249,7 +249,7 @@
   const chat = (text) => { if (soundOn()) say(text); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -2348,13 +2348,176 @@
     lines = [];
     dirty = false;
     $('#diary-title').textContent = `${sayFull(d)} 그림일기`;
-    $('#diary-ask').textContent = ASKS[numOf(d) % ASKS.length];
     $('#diary-text').value = leaf.text;
     $('#diary-msg').textContent = '';
+    const kept = store.get('think', null);
+    think = kept?.day === d && Array.isArray(kept.did) && Array.isArray(kept.feel) ? { ...kept, feel: kept.feel.filter(wordOf) } : { day: d, at: old ? -1 : 0, where: '', who: '', did: [], feel: [] };
+    mind = '';
+    $('#think-mean').textContent = '';
+    drawThink();
     showSky();
     drawBoard();
     drawShelf();
   };
+  /* 쓰기 전에 생각하기: 어디서, 누구와, 무엇을, 어떤 마음이었는지 고르면 글의 첫 문장이 됩니다. 이 기기에만 둡니다 */
+  // 곳: [이름, 문장, 그곳에서 할 법한 일 6개]
+  const SPOTS = [
+    ['집', '집에서 지냈어요', ['맛있는 것을 먹었어요', '블록을 쌓았어요', '책을 읽었어요', '집안일을 도왔어요', '만화를 보았어요', '푹 쉬었어요']],
+    ['학교', '학교에 갔어요', ['새로운 것을 배웠어요', '손을 들고 발표했어요', '운동장에서 뛰었어요', '급식을 먹었어요', '그림을 그렸어요', '노래를 불렀어요']],
+    ['놀이터', '놀이터에 갔어요', ['그네를 탔어요', '미끄럼틀을 탔어요', '모래로 집을 지었어요', '술래잡기를 했어요', '철봉에 매달렸어요', '줄넘기를 했어요']],
+    ['공원', '공원에 갔어요', ['자전거를 탔어요', '꽃을 보았어요', '도시락을 먹었어요', '공놀이를 했어요', '천천히 걸었어요', '벌레를 찾았어요']],
+    ['학원', '학원에 갔어요', ['악기를 연주했어요', '운동을 했어요', '그림을 그렸어요', '문제를 풀었어요', '새 친구를 만났어요', '선생님께 칭찬을 들었어요']],
+    ['도서관', '도서관에 갔어요', ['읽을 책을 골랐어요', '재미있는 책을 읽었어요', '책을 빌렸어요', '이야기를 들었어요', '조용히 걸었어요', '책을 제자리에 꽂았어요']],
+    ['가게', '장을 보러 갔어요', ['과일을 골랐어요', '수레를 밀었어요', '간식을 샀어요', '값을 살펴보았어요', '돈을 냈어요', '짐을 들었어요']],
+    ['병원', '병원에 갔어요', ['차례를 기다렸어요', '선생님께 아픈 곳을 말했어요', '주사를 맞았어요', '이를 치료했어요', '약을 받았어요', '끝까지 참았어요']],
+    ['동물원', '동물을 보러 갔어요', ['코끼리를 보았어요', '물고기를 보았어요', '새소리를 들었어요', '먹이 주는 것을 보았어요', '동물 흉내를 냈어요', '사진을 찍었어요']],
+    ['여행', '여행을 갔어요', ['기차를 탔어요', '차를 오래 탔어요', '바다를 보았어요', '산에 올랐어요', '텐트에서 잤어요', '사진을 찍었어요']],
+    ['잔치', '잔치를 했어요', ['케이크를 먹었어요', '촛불을 껐어요', '선물을 받았어요', '선물을 주었어요', '노래를 불렀어요', '친척을 만났어요']],
+    ['다른 곳', '밖에 나갔어요', ['맛있는 것을 먹었어요', '재미있는 것을 보았어요', '사람들을 만났어요', '많이 걸었어요', '오래 기다렸어요', '사진을 찍었어요']],
+  ];
+  const BY_SKY = { 비: ['우산을 썼어요', '물웅덩이를 밟았어요'], 눈: ['눈사람을 만들었어요', '눈싸움을 했어요'], 바람: ['바람을 맞으며 걸었어요'] };
+  const FOLKS = [['혼자', '혼자'], ['가족', '가족과'], ['친구', '친구와'], ['언니 오빠 동생', '형제와'], ['할머니 할아버지', '할머니 할아버지와'], ['선생님', '선생님과']];
+  // 마음: [묶음, [[말, 했어요, 뜻] 6개]]. 쉬운 말부터 적고, 학년이 오르면 더 많이 보입니다
+  const MINDS = [
+    ['기뻐요', [['기쁘다', '기뻤어요', '바라던 일이 되어 웃음이 나요.'], ['신나다', '신났어요', '몸이 저절로 들썩들썩해요.'], ['즐겁다', '즐거웠어요', '노는 동안 시간이 금방 가요.'], ['행복하다', '행복했어요', '지금 이대로 참 좋아요.'], ['반갑다', '반가웠어요', '보고 싶던 얼굴을 만났어요.'], ['흐뭇하다', '흐뭇했어요', '보고 있으면 빙그레 웃게 돼요.']]],
+    ['설레요', [['설레다', '설렜어요', '가슴이 콩닥콩닥 뛰어요.'], ['궁금하다', '궁금했어요', '어떤 것인지 어서 알고 싶어요.'], ['신기하다', '신기했어요', '처음 보는 것이라 눈이 커져요.'], ['놀랍다', '놀라웠어요', '생각도 못 한 일이 일어났어요.'], ['기대되다', '기대됐어요', '그날이 빨리 왔으면 좋겠어요.'], ['들뜨다', '들떴어요', '마음이 붕 떠서 가만히 못 있어요.']]],
+    ['뿌듯해요', [['뿌듯하다', '뿌듯했어요', '내 힘으로 해내서 가슴이 꽉 차요.'], ['자랑스럽다', '자랑스러웠어요', '다른 사람에게 얼른 알려 주고 싶어요.'], ['자신 있다', '자신 있었어요', '잘할 수 있을 것 같아요.'], ['용감하다', '용감했어요', '무서워도 한번 해 보았어요.'], ['당당하다', '당당했어요', '어깨를 펴고 말할 수 있어요.'], ['보람차다', '보람찼어요', '애쓴 만큼 좋은 일이 생겼어요.']]],
+    ['고마워요', [['고맙다', '고마웠어요', '누가 나를 도와주었어요.'], ['사랑스럽다', '사랑스러웠어요', '자꾸 안아 주고 싶어요.'], ['든든하다', '든든했어요', '곁에 있어 주니 걱정이 없어요.'], ['포근하다', '포근했어요', '이불 속처럼 따뜻해요.'], ['정답다', '정다웠어요', '서로 가깝고 다정해요.'], ['감동하다', '감동했어요', '마음이 뭉클해서 눈물이 날 것 같아요.']]],
+    ['편안해요', [['편안하다', '편안했어요', '몸도 마음도 쉬는 것 같아요.'], ['다행이다', '다행이었어요', '나쁜 일이 생기지 않았어요.'], ['안심되다', '안심됐어요', '걱정하던 일이 괜찮아졌어요.'], ['느긋하다', '느긋했어요', '서두르지 않아도 돼요.'], ['후련하다', '후련했어요', '답답하던 것이 시원하게 풀렸어요.'], ['홀가분하다', '홀가분했어요', '할 일을 끝내서 몸이 가벼워요.']]],
+    ['슬퍼요', [['슬프다', '슬펐어요', '눈물이 나려고 해요.'], ['속상하다', '속상했어요', '마음대로 되지 않아 마음이 아파요.'], ['외롭다', '외로웠어요', '나만 혼자인 것 같아요.'], ['서운하다', '서운했어요', '내 마음을 몰라주는 것 같아요.'], ['그립다', '그리웠어요', '멀리 있는 사람이 보고 싶어요.'], ['안타깝다', '안타까웠어요', '돕고 싶은데 그러지 못해요.']]],
+    ['화나요', [['화나다', '화났어요', '얼굴이 뜨거워지고 큰 소리가 나오려 해요.'], ['짜증 나다', '짜증 났어요', '자꾸 귀찮게 해서 못 참겠어요.'], ['답답하다', '답답했어요', '하고 싶은 말이 잘 안 나와요.'], ['억울하다', '억울했어요', '내가 안 했는데 내 탓이 되었어요.'], ['얄밉다', '얄미웠어요', '하는 행동이 마음에 안 들어요.'], ['분하다', '분했어요', '이길 수 있었는데 져서 발을 구르고 싶어요.']]],
+    ['무서워요', [['무섭다', '무서웠어요', '어디든 숨고 싶어요.'], ['걱정되다', '걱정됐어요', '나쁜 일이 생길까 봐 자꾸 생각나요.'], ['떨리다', '떨렸어요', '사람들 앞에 서니 손에 땀이 나요.'], ['겁나다', '겁났어요', '하기도 전에 뒷걸음치게 돼요.'], ['불안하다', '불안했어요', '마음이 놓이지 않아 왔다 갔다 해요.'], ['조마조마하다', '조마조마했어요', '곧 무슨 일이 날 것 같아 눈을 못 떼요.']]],
+    ['부끄러워요', [['부끄럽다', '부끄러웠어요', '얼굴이 빨개져요.'], ['미안하다', '미안했어요', '내가 잘못해서 마음이 무거워요.'], ['창피하다', '창피했어요', '실수한 것을 다른 사람이 보았어요.'], ['쑥스럽다', '쑥스러웠어요', '칭찬을 들으니 몸이 배배 꼬여요.'], ['당황하다', '당황했어요', '갑자기 생긴 일이라 어쩔 줄 몰라요.'], ['어색하다', '어색했어요', '아직 친하지 않아 할 말이 없어요.']]],
+    ['아쉬워요', [['아쉽다', '아쉬웠어요', '조금만 더 하고 싶어요.'], ['심심하다', '심심했어요', '할 일이 없어서 몸이 근질근질해요.'], ['부럽다', '부러웠어요', '나도 갖고 싶고 하고 싶어요.'], ['지루하다', '지루했어요', '시간이 아주 느리게 가요.'], ['실망하다', '실망했어요', '생각했던 것만큼 좋지 않아요.'], ['후회하다', '후회했어요', '그러지 말걸 하고 자꾸 생각해요.']]],
+  ];
+  const STEPS = [
+    ['오늘 이야기는 어디에서 있었나요?', '가장 기억나는 곳을 하나 골라요.'],
+    ['누구와 함께 있었나요?', '한 사람이 아니어도 돼요. 가장 가까이 있던 사람을 골라요.'],
+    ['무엇을 했나요?', '한 순서대로 세 가지까지 눌러요. 여기에 없으면 ‘다음’을 누르고 글로 써요.'],
+    ['그때 어떤 마음이었나요?', '비슷한 마음을 먼저 고르면 꼭 맞는 말을 찾을 수 있어요. 두 개까지 골라요.'],
+  ];
+  const wordOf = (w) => MINDS.flatMap(([, all]) => all).find(([n]) => n === w);
+  const mindLine = (x) => (x?.feel?.length ? `오늘의 마음: ${x.feel.join(', ')}` : '');
+  // at: 0~3은 물음, 4는 다 고름, -1은 건너뜀
+  let think = { day: '', at: 0, where: '', who: '', did: [], feel: [] };
+  let mind = '';
+  const keepThink = () => { store.set('think', think); if (leaf) { leaf.feel = [...think.feel]; touched(); } };
+  const thoughts = () => {
+    const spot = SPOTS.find(([n]) => n === think.where);
+    const who = FOLKS.find(([n]) => n === think.who)?.[1];
+    const first = spot ? `오늘은 ${who ? `${who} ` : ''}${spot[1]}.` : who ? `오늘은 ${who === '혼자' ? '혼자' : `${who} 함께`} 있었어요.` : '';
+    const steps = think.did.length > 1 ? ['먼저 ', '그다음 ', '마지막으로 '] : [''];
+    const feels = think.feel.map((w, i) => `${i ? '그리고' : '나는'} ${wordOf(w)[1]}.`);
+    return [
+      ...(first ? [[first]] : []),
+      ...think.did.map((d, i) => [`${steps[i]}${d}.`]),
+      ...(grade > 1 && first ? [['가장 기억나는 것은 ', true]] : []),
+      ...feels.map((f) => [f]),
+      ...(feels.length ? [['왜냐하면 ', true]] : []),
+      ...(grade > 1 && (first || feels.length) ? [['다음에는 ', true]] : []),
+    ];
+  };
+  const drawStarts = () => {
+    const all = think.at === 4 ? thoughts() : [];
+    const text = $('#diary-text').value;
+    $('#starts').hidden = !all.length;
+    $('#diary-ask').textContent = all.length ? '오늘의 일기' : ASKS[numOf(leaf?.day ?? iso(new Date())) % ASKS.length];
+    $('#starts-list').replaceChildren(...all.map(([line, open]) => {
+      const li = make('li', '', '');
+      const used = text.includes(line.trim());
+      const b = make('button', used ? 'is-used' : '', open ? `${line}…` : line);
+      if (used) b.append(make('span', 'visually-hidden', ', 글에 있어요'));
+      b.disabled = used;
+      b.addEventListener('click', () => {
+        const box = $('#diary-text');
+        const next = `${box.value}${!box.value || /\s$/.test(box.value) ? '' : ' '}${line}`;
+        if (next.length > box.maxLength) { $('#diary-msg').textContent = '글 칸이 꽉 찼어요. 조금 지우고 다시 눌러요.'; return; }
+        box.value = next;
+        touched();
+        drawStarts();
+        if (open) { box.focus(); box.setSelectionRange(next.length, next.length); } else ($('#starts-list button:not(:disabled)') ?? box).focus({ preventScroll: true });
+      });
+      li.append(b);
+      return li;
+    }));
+  };
+  const drawThink = () => {
+    const { at } = think;
+    const asking = at >= 0 && at < 4;
+    $('#think-open').hidden = !asking;
+    $('#think-shut').hidden = asking;
+    drawStarts();
+    if (!asking) {
+      const got = [think.where, think.who, ...think.feel];
+      $('#think-sum').textContent = at === 4 && got.some(Boolean) ? `${got.filter(Boolean).join(', ')}. 가장 기억나는 모습을 그려 보세요.` : '무엇을 쓸지 떠오르지 않으면 먼저 골라 보세요.';
+      $('#think-edit').textContent = at === 4 && got.some(Boolean) ? '다시 고르기' : '먼저 생각하기';
+      return;
+    }
+    $('#think-at').textContent = `먼저 생각해요, 4가지 가운데 ${at + 1}번째`;
+    $('#think-ask').textContent = STEPS[at][0];
+    $('#think-tip').textContent = STEPS[at][1];
+    $('#think-back').hidden = !at;
+    $('#think-next').textContent = at === 3 ? '다 골랐어요' : '다음';
+    $('#think-say').hidden = !canSpeak;
+    const acts = [...(BY_SKY[leaf?.sky] ?? []), ...(SPOTS.find(([n]) => n === think.where) ?? SPOTS.at(-1))[2]];
+    const names = [SPOTS.map(([n]) => n), FOLKS.map(([n]) => n), [...new Set([...think.did, ...acts])].sort((a, b) => acts.indexOf(a) - acts.indexOf(b)), MINDS.map(([n]) => n)][at];
+    const on = (n) => [think.where === n, think.who === n, think.did.includes(n), mind === n][at];
+    $('#think-chips').replaceChildren(...names.map((n) => {
+      const b = make('button', '', '');
+      if (at === 2 && on(n)) b.append(make('span', 'chips__no', think.did.indexOf(n) + 1));
+      b.append(n);
+      b.value = n;
+      b.setAttribute('aria-pressed', on(n));
+      return b;
+    }));
+    $('#think-words').hidden = at !== 3 || !(mind || think.feel.length);
+    if (at !== 3) return;
+    const words = (MINDS.find(([n]) => n === mind)?.[1] ?? []).slice(0, [3, 4, 6][grade - 1]).map(([n]) => n);
+    $('#think-feel').replaceChildren(...[...new Set([...words, ...think.feel])].map((n) => { const b = make('button', '', n); b.value = n; b.setAttribute('aria-pressed', think.feel.includes(n)); return b; }));
+  };
+  const goThink = (at) => {
+    think.at = at;
+    mind = '';
+    $('#think-mean').textContent = '';
+    keepThink();
+    drawThink();
+    (at >= 0 && at < 4 ? $('#think-ask') : $('#think-sum')).focus({ preventScroll: true });
+    const top = $('#think').getBoundingClientRect().top;
+    if (top < 0) scrollBy({ top: top - 96, behavior: 'instant' });
+  };
+  $('#think-chips').addEventListener('click', (e) => {
+    const n = e.target.closest('button')?.value;
+    if (!n) return;
+    const { at } = think;
+    if (at === 0) { if (think.where !== n) think.did = []; think.where = n; goThink(1); return; }
+    if (at === 1) { think.who = n; goThink(2); return; }
+    if (at === 2) {
+      if (think.did.includes(n)) think.did = think.did.filter((x) => x !== n);
+      else if (think.did.length < 3) think.did = [...think.did, n];
+      else { $('#think-tip').textContent = '세 가지를 다 골랐어요. 바꾸려면 고른 것을 한 번 더 눌러요.'; return; }
+      keepThink();
+    } else { mind = n; $('#think-mean').textContent = ''; }
+    drawThink();
+    [...$('#think-chips').children].find((b) => b.value === n)?.focus({ preventScroll: true });
+  });
+  $('#think-feel').addEventListener('click', (e) => {
+    const n = e.target.closest('button')?.value;
+    if (!n) return;
+    const mean = `${n}: ${wordOf(n)[2]}`;
+    if (think.feel.includes(n)) { think.feel = think.feel.filter((x) => x !== n); $('#think-mean').textContent = ''; }
+    else if (think.feel.length < 2) { think.feel = [...think.feel, n]; $('#think-mean').textContent = mean; chat(`${n}. ${wordOf(n)[2]}`); }
+    else { $('#think-mean').textContent = '두 개를 다 골랐어요. 바꾸려면 고른 말을 한 번 더 눌러요.'; return; }
+    keepThink();
+    drawThink();
+    [...$('#think-feel').children].find((b) => b.value === n)?.focus({ preventScroll: true });
+  });
+  $('#think-next').addEventListener('click', () => goThink(think.at + 1));
+  $('#think-back').addEventListener('click', () => goThink(think.at - 1));
+  $('#think-skip').addEventListener('click', () => goThink(-1));
+  $('#think-edit').addEventListener('click', () => goThink(0));
+  $('#think-say').addEventListener('click', () => say([STEPS[think.at][0], ...[...$(think.at === 3 && mind ? '#think-feel' : '#think-chips').children].map((b) => b.value)].join('. ')));
+  $('#diary-text').addEventListener('input', drawStarts);
+  $('#grade').addEventListener('change', drawThink);
   const dotAt = (e) => { const r = board.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * board.width, ((e.clientY - r.top) / r.height) * board.height]; };
   let finger = null;
   board.addEventListener('pointerdown', (e) => {
@@ -2385,7 +2548,7 @@
   $('#diary-tips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickTip(b); });
   $('#diary-undo').addEventListener('click', () => { lines.pop(); drawBoard(); touched(); });
   $('#diary-wipe').addEventListener('click', () => { if (isBlank()) return; lines.push({ wipe: true }); drawBoard(); touched(); $('#diary-msg').textContent = '그림을 지웠어요. ‘되돌리기’를 누르면 다시 나와요.'; });
-  $('#diary-sky').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !leaf) return; leaf.sky = leaf.sky === b.textContent ? '' : b.textContent; showSky(); touched(); });
+  $('#diary-sky').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !leaf) return; leaf.sky = leaf.sky === b.textContent ? '' : b.textContent; showSky(); touched(); if (think.at === 2) drawThink(); });
   $('#diary-text').addEventListener('input', touched);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveLeaf(); });
   addEventListener('pagehide', () => { saveLeaf(); });
@@ -2443,6 +2606,8 @@
     URL.revokeObjectURL(picUrl);
     picUrl = x.pic ? URL.createObjectURL(x.pic) : '';
     $('#leaf-title').textContent = `${x.day.slice(0, 4)}년 ${sayFull(x.day)}${x.sky ? `, ${x.sky}` : ''}`;
+    $('#leaf-mind').textContent = mindLine(x);
+    $('#leaf-mind').hidden = !mindLine(x);
     $('#leaf-pic').hidden = !x.pic;
     if (picUrl) $('#leaf-pic').src = picUrl;
     $('#leaf-pic').alt = '직접 그린 그림';
@@ -2487,7 +2652,7 @@
       [...part].forEach((ch) => { if (g.measureText(row + ch).width > 960) { const cut = row.lastIndexOf(' '); const keep = cut > 0 ? row.slice(cut + 1) : ''; rows.push(cut > 0 ? row.slice(0, cut) : row); row = keep + ch; } else row += ch; });
       rows.push(row);
     });
-    const top = 150;
+    const top = mindLine(x) ? 206 : 150;
     const textAt = top + (x.pic ? 720 + 90 : 40);
     c.width = 1080;
     c.height = textAt + (x.text ? rows.length * 64 : 0) + 60;
@@ -2496,6 +2661,7 @@
     g.fillStyle = css.getPropertyValue('--color-ink');
     g.font = `700 44px ${face}`;
     g.fillText($('#leaf-title').textContent, 60, 92);
+    if (mindLine(x)) { g.font = `400 34px ${face}`; g.fillText(mindLine(x), 60, 152); }
     if (x.pic) {
       g.fillStyle = css.getPropertyValue('--color-card');
       g.fillRect(60, top, 960, 720);
