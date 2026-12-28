@@ -847,11 +847,16 @@
     return {
       hide: Array.isArray(p.hide) ? p.hide : [],
       own: Array.isArray(p.own) ? p.own.filter((x) => /^own-[a-z]+$/.test(x?.id) && typeof x.text === 'string') : [],
+      order: Array.isArray(p.order) ? p.order.filter((x) => typeof x === 'string') : [],
     };
   };
   const builtIn = [...document.querySelectorAll('#habit-list li')];
   const BUILT = builtIn.map((li) => li.querySelector('input').name);
   const planned = (id) => { const p = readPlan(id); return [...BUILT.filter((n) => !p.hide.includes(n)), ...p.own.map((x) => x.id)]; };
+  // 어른이 바꾼 순서. 새로 생긴 할 일은 맨 뒤에 붙습니다
+  const inOrder = (plan) => { const all = [...BUILT, ...plan.own.map((x) => x.id)]; const at = (n) => { const i = plan.order.indexOf(n); return i < 0 ? plan.order.length + all.indexOf(n) : i; }; return all.sort((a, b) => at(a) - at(b)); };
+  const todoPic = (name) => { const e = new Image(); e.src = `images/h/${BUILT.includes(name) ? name : name.startsWith('own-') ? 'own' : 'bonus'}.webp`; e.alt = ''; e.width = 384; e.height = 384; e.className = 'todo__pic'; return e; };
+  builtIn.forEach((li) => li.querySelector('label').prepend(todoPic(li.querySelector('input').name)));
   const isFull = (on, id) => planned(id).every((n) => on.includes(n));
   const BONUS = [
     [['outside', '밖에서 신나게 놀아요'], ['newplace', '안 가 본 곳에 가 봐요']],
@@ -1095,7 +1100,7 @@
     const i = document.createElement('input');
     i.type = 'checkbox';
     i.name = name;
-    l.append(i, make('span', '', text));
+    l.append(todoPic(name), i, make('span', '', text));
     if (small) l.append(make('small', '', small));
     if (when) li.dataset.when = when;
     if (stars) li.className = 'is-bonus';
@@ -1109,22 +1114,143 @@
       const b = $(`#when-${w}`);
       b.setAttribute('aria-pressed', String(w === half));
       b.textContent = `${w === 'am' ? '아침' : '저녁'} ${mine.filter((x) => x.checked).length}/${mine.length}`;
+      if (w === half) $('#step-open').hidden = mine.every((x) => x.checked);
     });
   };
-  ['am', 'pm'].forEach((w) => $(`#when-${w}`).addEventListener('click', () => { half = w; showHalf(); }));
+  ['am', 'pm'].forEach((w) => $(`#when-${w}`).addEventListener('click', () => { half = w; skipped.clear(); showHalf(); }));
+  // 오늘까지, 오늘을 아직 못 했으면 어제까지 며칠을 이어서 해냈는지
+  const streak = () => {
+    const now = new Date();
+    const back = (n) => key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+    let i = fullDays.has(back(0)) ? 0 : 1;
+    const from = i;
+    while (fullDays.has(back(i))) i += 1;
+    return i - from;
+  };
+  const drawStreak = () => {
+    const n = streak();
+    const now = new Date();
+    $('#streak-title').textContent = n > 1 ? `${n}일째 이어서 해냈어요` : '이번 주에 모두 해낸 날';
+    $('#streak').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map((name, i) => {
+      const d = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + i));
+      const on = fullDays.has(d);
+      const li = make('li', d === day ? 'is-today' : '', '');
+      const box = make('span', 'week__box', '');
+      if (on) box.append(make('span', 'week__seal', '참'));
+      box.setAttribute('aria-hidden', 'true');
+      li.append(make('span', 'week__day', name), box, make('span', 'visually-hidden', on ? '모두 해냈어요' : '아직이에요'));
+      return li;
+    }));
+  };
+
+  /* 하나씩 하기: 지금 할 일 하나만 크게 보여 주고, 시간이 필요한 일은 남은 시간을 줄어드는 동그라미로 보여 줍니다 */
+  const TIMES = { teeth: 180, hands: 30, move: 600, tidy: 300 };
+  const skipped = new Set();
+  let doing = null;
+  let runs = 0;
+  let endAt = 0;
+  let stay = null;
+  const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  const spell = (n) => (n < 60 ? `${n}초` : `${n / 60}분`);
+  const showClock = (left, of) => {
+    $('#step-left').textContent = clock(Math.ceil(left));
+    $('#step-art').style.setProperty('--left', `${(left / of) * 100}%`);
+  };
+  const stopClock = () => {
+    clearInterval(runs);
+    runs = 0;
+    stay?.release?.().catch(() => {});
+    stay = null;
+    const of = TIMES[doing];
+    $('#step-art').classList.remove('is-running');
+    if (!of) return;
+    showClock(of, of);
+    $('#step-run').textContent = `${spell(of)} 재기`;
+  };
+  const tick = () => {
+    const of = TIMES[doing];
+    const left = Math.max(0, (endAt - Date.now()) / 1000);
+    showClock(left, of);
+    if (left) return;
+    stopClock();
+    $('#step-msg').textContent = '시간이 다 됐어요! 다 했으면 눌러요.';
+    chime([784, 988, 1175, 1568], 0.14);
+    chat('시간이 다 됐어요!');
+  };
+  $('#step-run').addEventListener('click', () => {
+    $('#step-msg').textContent = '';
+    if (runs) { stopClock(); return; }
+    endAt = Date.now() + TIMES[doing] * 1000;
+    chime([880], 0.08);
+    $('#step-art').classList.add('is-running');
+    $('#step-run').textContent = '멈추기';
+    runs = setInterval(tick, 250);
+    tick();
+    // 재는 동안에는 화면이 꺼지지 않게 합니다
+    const mine = runs;
+    navigator.wakeLock?.request('screen').then((w) => { if (runs === mine) stay = w; else w.release(); }).catch(() => {});
+  });
+  const callName = () => { const n = calledBy(kid); return !n ? '' : /[가-힣]$/.test(n) ? `${josa(n, '아', '야')}, ` : `${n}, `; };
+  // speak: 아이가 눌러서 다음 일로 넘어왔을 때만 말해 줍니다
+  const drawStep = (speak) => {
+    const mine = habits.filter((b) => b.closest('li').dataset.when === half);
+    const left = mine.filter((b) => !b.checked);
+    if (left.length && left.every((b) => skipped.has(b.name))) skipped.clear();
+    const now = left.find((b) => !skipped.has(b.name));
+    if (doing && now?.name === doing && !speak) { $('#step-who').textContent = `${callName()}지금 할 일이에요. ${left.length}개 남았어요.`; return; }
+    stopClock();
+    doing = now?.name ?? '';
+    $('#step-msg').textContent = '';
+    $('#step-time').hidden = !TIMES[doing];
+    $('#step .step__do').hidden = !now;
+    $('#step-later').hidden = left.length < 2;
+    $('#step-art').classList.toggle('has-time', !!TIMES[doing]);
+    if (!now) {
+      const word = half === 'am' ? '아침' : '저녁';
+      $('#step-art').replaceChildren(robot(day, Number($('#robot').dataset.look?.split('-')[1]) || 0));
+      $('#step-who').textContent = `${callName()}잘했어요!`;
+      $('#step-title').textContent = `${word} 할 일을 다 했어요`;
+      const rest = habits.filter((b) => !b.checked).length;
+      $('#step-small').textContent = rest ? `${half === 'am' ? '저녁' : '아침'} 할 일이 ${rest}개 남아 있어요.` : '오늘 할 일을 모두 해냈어요.';
+      return;
+    }
+    const li = now.closest('li');
+    $('#step-art').replaceChildren(todoPic(doing));
+    $('#step-who').textContent = `${callName()}지금 할 일이에요. ${left.length}개 남았어요.`;
+    $('#step-title').textContent = li.querySelector('span').textContent;
+    $('#step-small').textContent = li.querySelector('small')?.textContent ?? '';
+    stopClock();
+    if (speak && !cheer.open && !queue.length) chat(`${callName()}${$('#step-title').textContent}.`);
+  };
+  const stepOn = () => $('#step').classList.contains('is-on');
+  const openStep = () => { doing = null; skipped.clear(); drawStep(true); };
+  $('#step-done').addEventListener('click', () => {
+    if (newDay()) return;
+    const b = habits.find((x) => x.name === doing);
+    if (!b) return;
+    b.checked = true;
+    b.dispatchEvent(new Event('change', { bubbles: true }));
+    drawStep(true);
+    $('#step-title').focus({ preventScroll: true });
+  });
+  $('#step-later').addEventListener('click', () => { skipped.add(doing); doing = null; drawStep(true); $('#step-title').focus({ preventScroll: true }); });
+
   const showHabits = (act) => {
     const n = done1();
     const left = habits.length - n;
     const total = fullDays.size ? ` 모두 해낸 날은 ${fullDays.size}일이에요.` : '';
     $('#habit-msg').textContent = (!left ? '완성! 오늘 할 일을 모두 해냈어요.' : n ? `${n}가지를 해냈어요. 완성까지 ${left}개 남았어요.` : '할 일을 하나 해낼 때마다 조각이 하나씩 끼워져요.') + total;
     showHalf();
+    drawStreak();
     showRewards(act);
+    if (!act && stepOn()) drawStep();
   };
   const drawHabits = () => {
     const plan = readPlan();
     document.querySelectorAll('#habit-list .is-own').forEach((li) => li.remove());
     const own = plan.own.map((x) => { const li = row(x.id, x.text, '우리 집 할 일', x.when === 'am' ? 'am' : 'pm'); li.classList.add('is-own'); return li; });
-    $('#habit-list').append(...own);
+    const all = [...builtIn, ...own];
+    $('#habit-list').append(...inOrder(plan).map((n) => all.find((li) => li.querySelector('input').name === n)));
     habits = [...document.querySelectorAll('#habit-list input')].filter((b) => !plan.hide.includes(b.name));
     $('#bonus-list').replaceChildren(...BONUS[new Date().getDay()].map(([name, text]) => row(name, text, '별 2개', '', true)));
   };
@@ -1184,7 +1310,27 @@
   const drawPlan = () => {
     const plan = readPlan();
     const save = (p) => { store.set('plan', p); drawHabits(); const s = store.get('habits', {}) || {}; habits.forEach((b) => { b.checked = s.day === day && (s.done || []).includes(b.name); }); document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); }); saveHabits(); changed(); drawPlan(); };
-    $('#plan').replaceChildren(...builtIn.map((li) => {
+    const order = inOrder(plan);
+    const whenOf = (n) => plan.own.find((x) => x.id === n)?.when ?? builtIn.find((li) => li.querySelector('input').name === n).dataset.when;
+    // 같은 때의 바로 앞 할 일과 자리를 바꿉니다
+    const upper = (name, text) => {
+      const i = order.indexOf(name);
+      const j = order.slice(0, i).reduce((was, n, k) => (whenOf(n) === whenOf(name) ? k : was), -1);
+      const b = make('button', 'plans__do', '위로');
+      b.setAttribute('aria-label', `${text} 위로 옮기기`);
+      b.dataset.up = name;
+      b.disabled = j < 0;
+      b.addEventListener('click', () => {
+        const next = [...order];
+        next.splice(i, 1);
+        next.splice(j, 0, name);
+        save({ ...plan, order: next });
+        const to = $(`#plan [data-up="${name}"]`);
+        (to.disabled ? to.closest('li').querySelector('input, .btn') : to).focus();
+      });
+      return b;
+    };
+    const rows = [...builtIn.map((li) => {
       const name = li.querySelector('input').name;
       const out = make('li', '', '');
       const l = make('label', 'check', '');
@@ -1197,9 +1343,10 @@
         $(`#plan [data-name="${name}"]`)?.focus();
       });
       i.dataset.name = name;
-      l.append(i, make('span', '', li.querySelector('span').textContent));
-      out.append(l);
-      return out;
+      const text = li.querySelector('span').textContent;
+      l.append(i, make('span', '', text));
+      out.append(l, upper(name, text));
+      return [name, out];
     }), ...plan.own.map((x) => {
       const out = make('li', 'plan__own', '');
       const b = make('button', 'btn', '빼기');
@@ -1209,9 +1356,10 @@
         save({ ...plan, own: plan.own.filter((o) => o.id !== x.id) });
         $('#plan-text').focus();
       });
-      out.append(make('span', '', `${x.text} (${x.when === 'am' ? '아침' : '저녁'})`), b);
-      return out;
-    }));
+      out.append(make('span', '', x.text), upper(x.id, x.text), b);
+      return [x.id, out];
+    })];
+    $('#plan').replaceChildren(...['am', 'pm'].flatMap((w) => [make('li', 'plan__when', w === 'am' ? '아침' : '저녁'), ...order.filter((n) => whenOf(n) === w).map((n) => rows.find((r) => r[0] === n)[1])]));
     $('#plan-add').onsubmit = (e) => {
       e.preventDefault();
       const text = $('#plan-text').value.trim();
@@ -2005,7 +2153,7 @@
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
-  const TAB = { word: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
+  const TAB = { word: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -2024,6 +2172,7 @@
     if (shown.id === 'report') { weekBack = 0; drawReport(); }
     if (shown.id === 'print') drawSheet();
     if (shown.id === 'study') drawHub();
+    if (shown.id === 'step') openStep(); else if (runs) stopClock();
     document.querySelectorAll('.nav nav a').forEach((a) => {
       if (a.hash === `#${TAB[shown.id] ?? shown.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2387,7 +2536,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...[...BUILT, 'own', 'bonus'].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;

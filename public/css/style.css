@@ -292,12 +292,36 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .when { display: grid; grid-template-columns: 1fr 1fr; padding: var(--space-2xs); background: var(--color-paper-3); border-radius: var(--radius-pill); }
 .when button { min-height: 48px; border: 0; border-radius: var(--radius-stock); background: none; color: var(--color-ink); font: 400 1.125rem/1 var(--font-body); cursor: pointer; }
 .when button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
-.habit .todo label { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; gap: 0 var(--space-md); min-height: 76px; }
-.habit .todo input { grid-row: span 2; }
+.habit .todo label { display: grid; grid-template-columns: auto minmax(0, 1fr) 64px; gap: 0 var(--space-md); min-height: 84px; }
+.habit .todo input { grid-column: 1; grid-row: 1 / 3; }
+.todo__pic { grid-column: 3; grid-row: 1 / 3; align-self: center; width: 64px; height: 64px; object-fit: contain; }
+.habit .todo label:has(:checked) .todo__pic { opacity: 0.35; }
 .habit .todo span { grid-column: 2; align-self: end; }
 .habit .todo small { grid-column: 2; margin: 0; align-self: start; }
 .habit .todo span:last-of-type:nth-last-child(1) { align-self: center; grid-row: span 2; }
 .habit .todo label:has(:checked)::after { content: "참"; grid-column: 3; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; width: 40px; aspect-ratio: 1; border: 2px solid var(--color-stamp); border-radius: 50%; color: var(--color-stamp); font: 700 1.125rem/1 var(--font-display); transform: rotate(-9deg); }
+.habit .todo label:has(:checked)::after { justify-self: center; background: var(--color-card); }
+.habit__go { width: 100%; margin-top: var(--space-sm); }
+.habit__go[hidden] { display: none; }
+.streak { margin-top: var(--space-lg); }
+.streak h3 { margin-bottom: var(--space-xs); font: 700 1.125rem/1.4 var(--font-display); }
+.streak .week { max-width: 420px; margin-bottom: 0; }
+/* 하나씩 하기: 남은 시간만큼 동그라미가 줄어듭니다 */
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: center; padding-top: var(--section-gap); }
+.step__art { --left: 100%; position: relative; display: grid; place-items: center; width: min(100%, 440px); aspect-ratio: 1; margin-inline: auto; padding: 14%; border-radius: 50%; background: var(--color-card); box-shadow: inset 0 0 0 2px var(--color-edge); }
+.step__art.has-time { background: radial-gradient(closest-side, var(--color-card) 88%, transparent 88.5%), conic-gradient(var(--color-plan) var(--left), var(--color-rule) 0); box-shadow: none; }
+.step__art .todo__pic { width: 100%; height: 100%; }
+.step__art .bot { aspect-ratio: 1; }
+.step h2:focus { outline: none; }
+.step__time { display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-md); }
+.step__time[hidden], .step__do[hidden] { display: none; }
+.step__time strong { min-width: 3.2em; font: 700 2.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.step__do { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+.step [role="status"] { min-height: 1.6em; margin: var(--space-xs) 0 0; }
+.plan li { display: flex; align-items: center; gap: var(--space-sm); min-height: 56px; }
+.plan li > .check, .plan li > span { flex: 1; min-width: 0; }
+.plan .plan__when { min-height: 0; padding-top: var(--space-md); font-weight: 700; }
+.plan .plans__do:disabled { visibility: hidden; }
 .bonus { margin-top: var(--space-md); padding-inline: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-stock); }
 .bonus h3 { padding-top: var(--space-sm); font: 700 1.125rem/1.4 var(--font-display); }
 .turn--two { display: flex; gap: var(--space-xl); margin-top: var(--space-sm); }
@@ -605,7 +629,7 @@ select.field { width: auto; }
 @media (max-width: 60rem) {
   .hero, .stamp { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: 0; }
-  .habit, .book, .parent__two { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .habit, .book, .parent__two, .step { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .parent__two { gap: 0; }
   .robot { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); align-items: center; }
   .robot__art { height: 240px; padding: var(--space-xs); }
@@ -693,6 +717,12 @@ select.field { width: auto; }
   .robot__art { height: 136px; padding: var(--space-2xs); }
   .robot { align-items: start; }
   .robot__text { display: contents; }
+  .tabs .step { gap: var(--space-sm); }
+  .step__art { width: min(62vw, 32svh); }
+  .step__text { text-align: center; }
+  .step__time, .step__do { justify-content: center; margin-top: var(--space-xs); }
+  .step__do .btn { flex: 1; padding-inline: var(--space-sm); }
+  .step .turn--two { justify-content: center; }
   .robot h2 { grid-column: 1 / -1; grid-row: 1; }
   .robot__art { grid-row: 2 / 4; }
   .robot .lead { align-self: end; margin-top: 0; }

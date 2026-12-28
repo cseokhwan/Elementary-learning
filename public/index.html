@@ -264,6 +264,7 @@
         <button type="button" id="when-am" data-when="am">아침</button>
         <button type="button" id="when-pm" data-when="pm">저녁</button>
       </div>
+      <a class="btn btn--primary habit__go js-only" href="#step" id="step-open">하나씩 하기</a>
       <ul class="todo" id="habit-list">
         <li data-when="am"><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
         <li data-when="am"><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
@@ -277,6 +278,10 @@
       <div class="bonus js-only">
         <h3>보너스 미션</h3>
         <ul class="todo" id="bonus-list"></ul>
+      </div>
+      <div class="streak js-only">
+        <h3 id="streak-title">이번 주</h3>
+        <ul class="week" id="streak" aria-labelledby="streak-title"></ul>
       </div>
       <p class="turn turn--two"><a href="#ready">학교 갈 준비</a><a class="js-only" href="#parent">어른 설정</a></p>
     </div>
@@ -326,6 +331,25 @@
     <div class="garage">
       <h3 id="garage-title">완성한 작품</h3>
       <ul id="garage"></ul>
+    </div>
+  </section>
+
+  <section class="container step js-only" id="step">
+    <div class="step__art" id="step-art"></div>
+    <div class="step__text">
+      <p class="lead" id="step-who"></p>
+      <h2 id="step-title" tabindex="-1">지금 할 일</h2>
+      <p class="lead" id="step-small"></p>
+      <div class="step__time" id="step-time">
+        <strong id="step-left" role="timer"></strong>
+        <button class="btn" type="button" id="step-run"></button>
+      </div>
+      <p role="status" id="step-msg"></p>
+      <div class="step__do">
+        <button class="btn btn--primary" type="button" id="step-done">다 했어요</button>
+        <button class="btn" type="button" id="step-later">나중에 할게요</button>
+      </div>
+      <p class="turn turn--two"><a href="#habit">할 일 모두 보기</a></p>
     </div>
   </section>
 
