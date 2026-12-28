@@ -360,6 +360,12 @@
 
   <section class="container diary js-only" id="diary">
     <h2 id="diary-title">그림일기</h2>
+    <div class="diary__weather">
+      <h3 id="diary-sky-title">오늘 날씨</h3>
+      <div class="when diary__sky" id="diary-sky" role="group" aria-labelledby="diary-sky-title">
+        <button type="button" aria-pressed="false">맑음</button><button type="button" aria-pressed="false">흐림</button><button type="button" aria-pressed="false">비</button><button type="button" aria-pressed="false">눈</button><button type="button" aria-pressed="false">바람</button>
+      </div>
+    </div>
     <div class="think" id="think">
       <div id="think-open">
         <p class="think__at" id="think-at"></p>
@@ -382,7 +388,7 @@
         <button class="btn" type="button" id="think-edit"></button>
       </div>
     </div>
-    <div class="diary__two">
+    <div class="diary__two" id="diary-two">
       <div class="diary__draw">
         <canvas id="diary-pen" width="960" height="720" role="img" aria-label="손가락으로 그림을 그리는 칸이에요"></canvas>
         <div class="diary__dots" id="diary-dots" role="group" aria-label="색 고르기">
@@ -410,10 +416,6 @@
         </div>
       </div>
       <div class="diary__write">
-        <h3 id="diary-sky-title">오늘 날씨</h3>
-        <div class="when diary__sky" id="diary-sky" role="group" aria-labelledby="diary-sky-title">
-          <button type="button" aria-pressed="false">맑음</button><button type="button" aria-pressed="false">흐림</button><button type="button" aria-pressed="false">비</button><button type="button" aria-pressed="false">눈</button><button type="button" aria-pressed="false">바람</button>
-        </div>
         <div class="starts" id="starts" hidden>
           <h3>내 생각을 글로 이어요</h3>
           <p class="diary__tip">문장을 누르면 아래 글 칸에 들어가요. ‘…’은 이어서 써요.</p>

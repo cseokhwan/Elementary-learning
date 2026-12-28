@@ -2446,6 +2446,8 @@
     const asking = at >= 0 && at < 4;
     $('#think-open').hidden = !asking;
     $('#think-shut').hidden = asking;
+    // 고르는 동안 화면을 내리다 그림 칸에 선이 그어지지 않게 감춥니다
+    $('#diary-two').hidden = asking;
     drawStarts();
     if (!asking) {
       const got = [think.where, think.who, ...think.feel];

@@ -325,11 +325,14 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .dot--sky { --dot: var(--ink-sky); } .dot--blue { --dot: var(--ink-blue); } .dot--violet { --dot: var(--ink-violet); } .dot--pink { --dot: var(--ink-pink); } .dot--brown { --dot: var(--ink-brown); }
 .diary__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .diary__tools .when { grid-template-columns: repeat(3, 1fr); }
-.diary__sky { grid-template-columns: repeat(5, 1fr); margin-top: var(--space-xs); }
+.diary__weather { display: flex; align-items: center; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-md); }
+.diary__sky { flex: 1; max-width: 32rem; grid-template-columns: repeat(5, 1fr); }
 .diary__back { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
 .diary__back .btn { padding-inline: var(--space-xs); white-space: nowrap; }
-.diary__write h3, .diary__old h3 { font: 700 var(--text-title)/1.4 var(--font-display); }
-.diary__write .lab { margin-top: var(--space-md); font-weight: 700; }
+.diary__weather h3, .diary__write h3, .diary__old h3 { font: 700 var(--text-title)/1.4 var(--font-display); }
+.diary__write .lab, .diary__write .starts { margin-top: 0; }
+.diary__write .starts:not([hidden]) + .lab { margin-top: var(--space-md); }
+.diary__write .lab { font-weight: 700; }
 .diary textarea { padding-block: var(--space-sm); line-height: 1.7; resize: vertical; }
 .diary__tip { margin: var(--space-xs) 0 var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); }
 .diary__write > .btn { width: 100%; }
@@ -353,7 +356,6 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .think__do #think-skip { margin-left: auto; }
 .think__shut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); }
 .think:has(#think-open[hidden]) { padding: var(--space-md) var(--space-lg); }
-.starts { margin-top: var(--space-md); }
 .starts .diary__tip { margin: var(--space-2xs) 0 var(--space-xs); }
 .starts ul { margin: 0; padding: 0; border-top: 1px solid var(--color-edge); list-style: none; }
 .starts button { width: 100%; min-height: 48px; padding: var(--space-xs) 0; border: 0; border-bottom: 1px solid var(--color-edge); background: none; color: var(--color-accent-2); font: 700 1.125rem/1.4 var(--font-body); text-align: left; cursor: pointer; }
@@ -838,6 +840,9 @@ select.field { width: auto; }
   .chips button { min-height: 48px; padding-inline: var(--space-sm); }
   .think__do .btn { flex: 1 1 40%; padding-inline: var(--space-xs); }
   .think__do #think-skip { margin-left: 0; }
+  .diary__weather { flex-wrap: wrap; margin-top: var(--space-sm); }
+  .diary__weather h3 { width: 100%; font-size: 1.125rem; }
+  .diary__sky { max-width: none; }
   .diary__dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .diary__tools { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .shelf { grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
