@@ -231,8 +231,8 @@
   const gradeOf = (v) => (GRADES.includes(v) ? v : 1);
 
   const canSpeak = 'speechSynthesis' in window;
-  const say = (text, lang = 'ko') => {
-    if (!canSpeak) return;
+  const speakOut = (text, lang, then) => {
+    if (!canSpeak) { then?.(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === 'en' ? 'en-US' : 'ko-KR';
@@ -242,11 +242,14 @@
     const nice = (x) => (/natural|online|premium|enhanced|google/i.test(x.name) ? 1 : 0);
     const v = speechSynthesis.getVoices().filter((x) => x.lang.replace('_', '-').startsWith(lang) && (navigator.onLine || x.localService)).sort((a, b) => nice(b) - nice(a))[0];
     if (v) u.voice = v;
+    if (then) { u.onend = then; u.onerror = then; }
     speechSynthesis.speak(u);
   };
-  if (canSpeak) speechSynthesis.getVoices(); else $('#word-say').hidden = true;
+  // 영어와 아이가 쓴 글은 휴대폰 목소리로, 나머지는 녹음한 목소리(talk)로 읽습니다
+  const say = (text, lang = 'ko') => { hush(); speakOut(text, lang); };
+  if (canSpeak) speechSynthesis.getVoices();
   // 누르지 않아도 저절로 나오는 말은 어른 설정에서 끌 수 있습니다
-  const chat = (text) => { if (soundOn()) say(text); };
+  const chat = (...all) => { if (soundOn()) talk(all); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
   const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
@@ -477,15 +480,15 @@
   const STEP = ['첫소리', '모음', '받침'];
   // 누르면 읽어 주는 글자 칸
   const hearTile = (c, more = '') => {
-    if (!canSpeak) return make('span', `tile${more}`, c);
     const b = make('button', `tile tile--say${more}`, c);
     b.type = 'button';
     b.setAttribute('aria-label', `${SOUND[c] ?? c} 소리 듣기`);
-    b.addEventListener('click', () => say(SOUND[c] ?? c));
+    b.addEventListener('click', () => talk([SOUND[c] ?? c]));
     return b;
   };
-  const askMake = () => { if (grade === 3) return `오늘의 낱말은 ${topicAt(startOf(3))[0]}. 무슨 뜻일까요?`; const [syl] = topicAt(startOf(grade)); return `오늘의 글자는 ${syl}. ${syl}의 ${josa(STEP[Math.min(step, partsOf(syl).length - 1)], '을', '를')} 골라요.`; };
-  const askWord = () => `${quiz().hint} 무엇일까요?`;
+  const askMake = () => { const [it] = topicAt(startOf(grade)); return grade === 3 ? [`오늘의 낱말은 ${it}.`, '무슨 뜻일까요?'] : [`오늘의 글자는 ${it}.`, `${josa(STEP[Math.min(step, partsOf(it).length - 1)], '을', '를')} 골라요.`]; };
+  const askWord = () => [quiz().hint, '무엇일까요?'];
+  const gapped = (pre, post) => `${pre.trim()}, 빈칸${post === '.' ? '.' : `, ${post.trim()}`}`;
   const madeKey = () => `${today()}/${grade}`;
   let remake = false;
   let step = 0;
@@ -505,7 +508,7 @@
     slot.classList.remove('is-drawing');
     $('#word-big').textContent = text;
     $('#word-big').classList.toggle('quiz__big--word', text.length > 1);
-    $('#word-big').disabled = !canSpeak;
+    $('#word-big').disabled = false;
     $('#word-big').setAttribute('aria-label', `${text} 소리 듣기`);
   };
   // 긴 보기는 한 줄에 하나씩 놓습니다
@@ -538,7 +541,7 @@
         remake = true;
         $('#word-msg').textContent = '맞았어요.';
         $('#word-next').focus({ preventScroll: true });
-        chat(`맞았어요. ${word}. ${c}.`);
+        chat('맞았어요!', word, `${c}.`);
       });
       return b;
     }));
@@ -573,11 +576,11 @@
           b.disabled = true;
           $('#word-msg').textContent = '다른 것을 골라 볼까요?';
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
-          chat(`${SOUND[c]}. 다른 것을 골라 볼까요?`);
+          chat(SOUND[c], '다른 것을 골라 볼까요?');
           return;
         }
         step += 1;
-        if (step < parts.length) { drawMake(); $('#word-choices .btn').focus({ preventScroll: true }); chat(`${SOUND[c]}. 이제 ${josa(STEP[step], '을', '를')} 골라요.`); return; }
+        if (step < parts.length) { drawMake(); $('#word-choices .btn').focus({ preventScroll: true }); chat(SOUND[c], `이제 ${josa(STEP[step], '을', '를')} 골라요.`); return; }
         $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
         b.classList.add('is-right');
         store.set('made', madeKey());
@@ -585,7 +588,7 @@
         drawMake();
         $('#word-msg').textContent = `맞았어요! ‘${syl}’가 되었어요.`.replace('’가', (syl.charCodeAt(0) - 0xac00) % 28 ? '’이' : '’가');
         $('#word-next').focus({ preventScroll: true });
-        chat(`${parts.map((x) => SOUND[x]).join(', ')}. ${syl}. 맞았어요!`);
+        chat(...parts.map((x) => SOUND[x]), syl, '맞았어요!');
       });
       return b;
     }));
@@ -640,7 +643,7 @@
       b.disabled = true;
       $('#word-msg').textContent = again;
       $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
-      chat(`${b.textContent}. ${again}`);
+      chat(...(two ? [] : [b.textContent]), again);
       return;
     }
     rightOn('word', `w:${grade}:${at[grade]}`);
@@ -661,22 +664,30 @@
     const end = fresh && wordsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ` 오늘의 ${two ? '문장' : '낱말'} 끝!`) : '';
     $('#word-msg').textContent += end;
     $(end ? '#word-go' : '#word-next').focus({ preventScroll: true });
-    chat(two ? `${q.full}${end}` : `${b.textContent}. ${q.word}.${end}`);
+    chat(...(two ? [q.full] : [b.textContent, q.word]), end.trim());
   };
   $('#word-next').addEventListener('click', () => {
     if (newDay()) return;
     if (making()) { remake = false; store.set('made', madeKey()); } else nextWord();
     drawWord();
-    if (grade === 1) chat(askWord());
+    if (grade === 1) chat(...askWord());
   });
-  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); chat(askMake()); });
-  $('#word-big').addEventListener('click', () => say($('#word-big').textContent));
-  $('#word-say').addEventListener('click', () => say(making() ? askMake() : grade === 3 ? `${quiz().pre}, 빈칸, ${quiz().post} ${quiz().ask}` : grade === 2 ? `${quiz().full} 바르게 쓴 말을 눌러요.` : `${askWord()} 빈칸에 들어갈 글자를 눌러요.`));
+  $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); chat(...askMake()); });
+  $('#word-big').addEventListener('click', () => talk([$('#word-big').textContent]));
+  $('#word-say').addEventListener('click', () => talk(making() ? askMake() : grade === 3 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']));
 
   /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지.
      3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나머지가 없는 나눗셈 */
   const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'], '÷': ['÷', '나누기'] };
   let sum = { a: 3, b: 2, op: '+' };
+  // 수를 읽는 말: 342는 '삼백'과 '사십이'로 나눠 읽습니다
+  const DIGIT = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  const inWords = (n) => {
+    const h = Math.floor(n / 100);
+    const t = Math.floor((n % 100) / 10);
+    const small = `${t ? `${t > 1 ? DIGIT[t] : ''}십` : ''}${DIGIT[n % 10]}`;
+    return n ? [h ? `${h > 1 ? DIGIT[h] : ''}백` : '', small].filter(Boolean) : ['영'];
+  };
   const answer = () => work(sum);
   // 헷갈리기 쉬운 틀린 답
   const near = (q, g) => {
@@ -762,7 +773,7 @@
       const end = fresh && sumsDone() ? (allDone() ? ' 오늘 공부 끝! 도장을 받았어요.' : ' 오늘의 셈 끝!') : '';
       $('#math-msg').textContent = `맞았어요! 답은 ${n}.${end}`;
       $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
-      chat(`맞았어요! 답은 ${n}.${end}`);
+      chat('맞았어요! 답은', ...inWords(n), end.trim());
     });
     return b;
   };
@@ -799,6 +810,7 @@
     $('#more-word').textContent = english && !pic ? ask : '';
     $('#more-word').disabled = !canSpeak;
     $('#more-word').lang = 'en';
+    $('#more-say').hidden = english && !pic && !canSpeak;
     $('#more-ask').textContent = !english ? ask : pic ? '그림을 영어로 하면 무엇일까요?' : '무슨 뜻일까요?';
     $('#more-msg').textContent = '';
     const all = [right, w1, w2];
@@ -836,7 +848,7 @@
     moreLead();
     $('#more-msg').textContent = `맞았어요. ${row[4]}${end ? ' 별 1개를 받았어요.' : ''}`;
     $(end ? '#more-go' : '#more-next').focus({ preventScroll: true });
-    if (english) { if (soundOn()) say(inEnglish(row), 'en'); } else chat(`맞았어요. ${row[4]}`);
+    if (english) { if (soundOn()) say(inEnglish(row), 'en'); } else chat('맞았어요!', row[4]);
   };
   const firstMore = () => { const n = [...Array(DAILY_MORE).keys()].find((i) => !daily.more[subject.id].includes(i)); return n ?? DAILY_MORE; };
   const openMore = (id) => { subject = SUBJECTS[grade].find((x) => x.id === id) ?? SUBJECTS[grade][0]; moreAt = firstMore(); drawMore(); };
@@ -847,12 +859,11 @@
     else do moreAt = (moreAt + 1) % DAILY_MORE; while (did.includes(moreAt));
     drawMore();
   });
-  $('#more-say').hidden = !canSpeak;
   $('#more-word').addEventListener('click', () => say($('#more-word').textContent, 'en'));
   $('#more-say').addEventListener('click', () => {
     const row = moreRow();
-    if (subject.id === 'english') { if (row[0][0] === '@') say('그림을 영어로 하면 무엇일까요?'); else say(row[0], 'en'); return; }
-    say(`${row[0]} ${[...document.querySelectorAll('#more-choices .btn')].map((x) => x.textContent).join(', ')}.`);
+    if (subject.id === 'english') { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
+    talk([row[0], ...[...document.querySelectorAll('#more-choices .btn')].map((x) => x.textContent)]);
   });
 
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
@@ -1004,10 +1015,10 @@
     confetti();
     cheer.showModal();
     chime([523, 659, 784, 1047, 784, 1047]);
-    if (soundOn()) say(speech ?? `${title} ${text}`);
+    chat(title, ...(speech ?? [text]));
   };
   const celebrate = (x) => { queue.push(x); if (queue.length === 1 && !cheer.open) setTimeout(nextCheer, 600); };
-  cheer.addEventListener('close', () => { if (canSpeak) speechSynthesis.cancel(); setTimeout(nextCheer, 200); });
+  cheer.addEventListener('close', () => { hush(); if (canSpeak) speechSynthesis.cancel(); setTimeout(nextCheer, 200); });
   $('#cheer-ok').addEventListener('click', () => cheer.close());
   $('#cheer-go').addEventListener('click', () => cheer.close());
   const PRAISE = ['스스로 해낸 네가 정말 자랑스러워!', '하기 싫은 일도 끝까지 해냈구나!', '오늘 하루도 정말 애썼어!', '이제 마음껏 놀아도 좋아!', '어제보다 한 뼘 더 자랐네!'];
@@ -1119,7 +1130,7 @@
       for (let i = seen; i < got; i += 1) {
         const last = i === got - 1;
         celebrate({ title: '새 스티커를 받았어요!', art: stickerPic(i), text: `${sticker(i).name} 스티커예요.`, go: last && !(gift.on && (i + 1) % gift.every === 0) });
-        if (gift.on && (i + 1) % gift.every === 0) celebrate({ title: '선물 받는 날!', art: stickerPic(i), text: `${gift.text || '약속한 선물'}. 어른에게 이 화면을 보여 줘요.`, go: last });
+        if (gift.on && (i + 1) % gift.every === 0) celebrate({ title: '선물 받는 날!', art: stickerPic(i), text: `${gift.text || '약속한 선물'}. 어른에게 이 화면을 보여 줘요.`, speech: [gift.text || '약속한 선물', '어른에게 이 화면을 보여 줘요.'], go: last });
       }
     }
     if (seen === null || got > seen) store.set('shown', got);
@@ -1295,7 +1306,7 @@
     $('#step-title').textContent = li.querySelector('span').textContent;
     $('#step-small').textContent = li.querySelector('small')?.textContent ?? '';
     stopClock();
-    if (speak && !cheer.open && !queue.length) chat(`${callName()}${$('#step-title').textContent}.`);
+    if (speak && !cheer.open && !queue.length) chat(callName(), `${$('#step-title').textContent}.`);
   };
   const stepOn = () => $('#step').classList.contains('is-on');
   // 네모는 체크하고, 글이나 그림을 누르면 그 할 일이 크게 나옵니다. 이미 한 일은 누르면 취소됩니다
@@ -1935,7 +1946,6 @@
 
   /* 다시 풀기: 한 번에 하나씩, 하루에 여섯 문제까지 */
   let againKey = '';
-  const askOf = (q) => `${q.line ? `${q.line[0]}, 빈칸, ${q.line[1]} ` : ''}${q.ask}`;
   const openAgain = () => {
     [againKey = ''] = againLeft() ? dueKeys() : [];
     const q = againKey && itemOf(againKey);
@@ -1988,11 +1998,16 @@
     $('#again-next').hidden = false;
     $('#again-next').focus({ preventScroll: true });
     drawHub();
-    if (q.voice) { if (soundOn()) say(q.voice, 'en'); } else chat(`맞았어요. ${q.tell}`);
+    if (q.voice) { if (soundOn()) say(q.voice, 'en'); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...inWords(Number(q.right))] : ['맞았어요!', q.tell]));
   };
   $('#again-next').addEventListener('click', openAgain);
-  $('#again-say').hidden = !canSpeak;
-  $('#again-say').addEventListener('click', () => { const q = itemOf(againKey); if (!q) return; if (q.voice && !q.pic) say(q.voice, 'en'); else say(q.id === 'math' ? q.line[0].replace(/[+\u2212×÷=]/g, (c) => ({ '+': '더하기', '\u2212': '빼기', '×': '곱하기', '÷': '나누기', '=': '는' })[c]) : askOf(q)); });
+  $('#again-say').addEventListener('click', () => {
+    const q = itemOf(againKey);
+    if (!q) return;
+    if (q.voice && !q.pic) { say(q.voice, 'en'); return; }
+    const [, a, op, b] = /(\d+)([-+×÷])(\d+)$/.exec(againKey) ?? [];
+    talk(q.id === 'math' ? [...inWords(Number(a)), OPS[op][1], ...inWords(Number(b)), '얼마일까요?'] : q.id !== 'word' ? [q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
+  });
 
   /* 받아쓰기: 오늘의 국어에서 5개. 공책 칸에 손으로 쓰고, 답을 보고 스스로 맞춰 봅니다 */
   const pen = $('#dict-pen');
@@ -2039,21 +2054,57 @@
   const loadClip = async (src) => { try { if (!clips[src]) { const got = await fetch(src); if (got.ok) clips[src] = URL.createObjectURL(await got.blob()); } } catch { /* 누를 때 다시 받습니다 */ } };
   let plays = 0;
   let again = 0;
-  // 그림일기에서 읽어 주는 말도 같은 목소리로 녹음한 소리입니다. 파일 이름은 글에서 만들어서, 글을 고치면 새로 녹음할 때까지 휴대폰 목소리가 읽습니다
-  const talkClip = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return `sounds/d/${h.toString(36)}.mp3`; };
+  // 나머지 말도 같은 목소리로 녹음한 소리입니다. 파일 이름은 글에서 만들고, 녹음이 없는 말(아이 이름, 직접 적은 할 일)만 휴대폰 목소리가 읽습니다
   const reader = new Audio();
   let talks = [];
   let rest = 0;
+  let taped = null;
+  const tapeOf = (t) => {
+    if (!taped) {
+      taped = new Map([...diaryTalks(), ...studyTalks(), ...subjectTalks()].map((x) => { let h = 2166136261; for (const c of x) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return [x, `sounds/d/${h.toString(36)}.mp3`]; }));
+      GRADES.forEach((g) => bank(g).forEach((q, i) => taped.set(q.full ?? q.word, clipOf(g, i))));
+    }
+    return taped.get(t);
+  };
   const hush = () => { plays = 0; clearTimeout(again); player.pause(); talks = []; clearTimeout(rest); reader.pause(); };
   const nextTalk = () => {
     const now = talks;
     if (!now.length) return;
-    const src = talkClip(now[0]);
+    const src = tapeOf(now[0]);
+    const on = () => { if (talks === now) talkOn(); };
+    if (!src) { speakOut(now[0], 'ko', on); return; }
     reader.src = clips[src] ?? src;
-    reader.play().catch((e) => { if (e.name === 'AbortError' || talks !== now) return; talks = []; say(now.join('. ')); });
+    reader.play().catch((e) => { if (e.name !== 'AbortError' && talks === now) speakOut(now[0], 'ko', on); });
   };
-  reader.addEventListener('ended', () => { talks.shift(); if (talks.length) rest = setTimeout(nextTalk, 350); });
-  const talk = (all) => { hush(); if (canSpeak) speechSynthesis.cancel(); talks = [...all]; nextTalk(); all.slice(1).forEach((t) => loadClip(talkClip(t))); };
+  // 수는 앞말에 바로 이어 읽습니다
+  const talkOn = () => { talks.shift(); if (talks.length) rest = setTimeout(nextTalk, NUMBERS.has(talks[0]) ? 0 : 350); };
+  reader.addEventListener('ended', talkOn);
+  const talk = (all) => {
+    hush();
+    if (canSpeak) speechSynthesis.cancel();
+    talks = all.filter(Boolean);
+    nextTalk();
+    talks.slice(1).map(tapeOf).filter(Boolean).forEach(loadClip);
+  };
+  const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
+  // 국어, 수학, 습관에서 읽는 말
+  const studyTalks = () => [
+    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '얼마일까요?', '답은 얼마일까요?', '오늘의 셈 끝!',
+    '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
+    '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', '오늘의 낱말 끝!', '오늘의 문장 끝!', '오늘 공부 끝! 도장을 받았어요.',
+    ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
+    ...[1, 2].flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
+    ...TOPICS[3].flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
+    ...WORDS.flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
+    ...[...LINES, ...TERMS].map((q) => gapped(q.pre, q.post)),
+    ...builtIn.map((li) => `${li.querySelector('span').textContent}.`), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
+    '새 스티커를 받았어요!', '선물 받는 날!', '약속한 선물', '어른에게 이 화면을 보여 줘요.',
+    ...BOOKS.flatMap((b) => [`다음은 ${b.name} 스티커북이에요.`, ...b.words.map((w) => `${w} 스티커예요.`)]), ...Array.from({ length: 10 }, (_, i) => `${i + 1}권을 다 채웠어요!`),
+  ];
+  // 다른 과목에서 읽는 말
+  const subjectTalks = () => ['그림을 영어로 하면 무엇일까요?', ...GRADES.flatMap((g) => SUBJECTS[g].filter((x) => x.id !== 'english').flatMap((x) => x.rows.flat()))];
+  // 아이폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 저절로 틀 수 있습니다 (축하, 시간 끝)
+  document.addEventListener('click', () => { if (reader.src || !soundOn()) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); }, { once: true });
   const playDict = () => {
     const text = dictText();
     player.play().catch((e) => {
@@ -2421,7 +2472,7 @@
     ['무엇을 했나요?', '한 순서대로 세 가지까지 눌러요. 여기에 없으면 ‘다음’을 누르고 글로 써요.'],
     ['그때 어떤 마음이었나요?', '비슷한 마음을 먼저 고르면 꼭 맞는 말을 찾을 수 있어요. 두 개까지 골라요.'],
   ];
-  const allTalks = () => [...new Set([...STEPS.map(([q]) => q), ...FOLKS.map(([n]) => n), ...SPOTS.flatMap(([n, , did]) => [n, ...did]), ...Object.values(BY_SKY).flat(), ...MINDS.flatMap(([n, all]) => [n, ...all.flatMap(([w, , mean]) => [w, mean])])])];
+  const diaryTalks = () => [...new Set([...STEPS.map(([q]) => q), ...FOLKS.map(([n]) => n), ...SPOTS.flatMap(([n, , did]) => [n, ...did]), ...Object.values(BY_SKY).flat(), ...MINDS.flatMap(([n, all]) => [n, ...all.flatMap(([w, , mean]) => [w, mean])])])];
   const wordOf = (w) => MINDS.flatMap(([, all]) => all).find(([n]) => n === w);
   const mindLine = (x) => (x?.feel?.length ? `오늘의 마음: ${x.feel.join(', ')}` : '');
   // at: 0~3은 물음, 4는 다 고름, -1은 건너뜀
@@ -3120,7 +3171,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...allTalks().map(talkClip), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
