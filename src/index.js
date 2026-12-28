@@ -10,7 +10,7 @@ const KEEP_MS = 400 * DAY_MS;
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/* 한 집 아이들의 기록과, 그 기록을 함께 쓰는 기기 목록. 이름은 받지 않습니다 */
+/* 한 집 아이들의 기록과, 그 기록을 함께 쓰는 기기 목록 */
 export class Book extends DurableObject {
   view(devices) { return devices.map(({ id, kind, joined, seen }) => ({ id, kind, joined, seen })); }
 

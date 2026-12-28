@@ -40,6 +40,22 @@ const events = (v, now) => latest(Object.fromEntries(Object.entries(obj(v)).filt
 const pre = (v, now) => [count(v?.[0], 2100), v?.[1] === true, count(v?.[2], now + 6e5)];
 const preDates = (v, now) => Object.fromEntries(Object.entries(obj(v)).filter(([k, m]) => NAME.test(k) && Array.isArray(m)).slice(0, 10).map(([k, m]) => [k, [dateOf(m[0]), count(m[1], now + 6e5)]]));
 
+// 아이 이름과 어른이 적은 글: [글, 고친 때]
+const line = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
+const said = (v, max, now) => [line(v?.[0], max), count(v?.[1], now + 6e5)];
+// 할 일 고르기: 뺀 할 일, 더한 할 일(지운 것은 null), 순서
+const OWN = /^own-[a-z]{1,16}$/;
+const todo = (v) => { const x = obj(v); const t = line(x.t, 20); return t ? { t, w: x.w === 'am' ? 'am' : 'pm' } : null; };
+const chores = (v, now) => {
+  const x = obj(v);
+  return {
+    hide: marks(x.hide, now),
+    own: latest(Object.fromEntries(Object.entries(obj(x.own)).filter(([id, m]) => OWN.test(id) && Array.isArray(m)).map(([id, m]) => [id, [count(m[0], now + 6e5), todo(m[1])]])), 60, (m) => m[0]),
+    order: [strings(x.order?.[0], NAME).slice(0, 60), count(x.order?.[1], now + 6e5)],
+  };
+};
+const gift = (v, now) => [v?.[0] === true, [5, 10, 15, 20].includes(v?.[1]) ? v[1] : 10, line(v?.[2], 40), count(v?.[3], now + 6e5)];
+
 const cleanRecord = (raw, now) => {
   const x = obj(raw);
   const daily = obj(x.daily);
@@ -66,6 +82,10 @@ const cleanRecord = (raw, now) => {
     events: events(x.events, now),
     pre: pre(x.pre, now),
     preDates: preDates(x.preDates, now),
+    called: said(x.called, 10, now),
+    chores: chores(x.chores, now),
+    gift: gift(x.gift, now),
+    cheer: said(x.cheer, 40, now),
   };
 };
 
@@ -107,6 +127,10 @@ const mergeRecord = (a, b) => {
     events: latest(recent(a.events, b.events, (m) => m[0]), MAX_EVENTS, (m) => m[0]),
     pre: b.pre[2] > a.pre[2] ? b.pre : a.pre,
     preDates: recent(a.preDates, b.preDates, (m) => m[1]),
+    called: b.called[1] > a.called[1] ? b.called : a.called,
+    chores: { hide: newer(a.chores.hide, b.chores.hide), own: latest(recent(a.chores.own, b.chores.own, (m) => m[0]), 60, (m) => m[0]), order: b.chores.order[1] > a.chores.order[1] ? b.chores.order : a.chores.order },
+    gift: b.gift[3] > a.gift[3] ? b.gift : a.gift,
+    cheer: b.cheer[1] > a.cheer[1] ? b.cheer : a.cheer,
     bonus: extra > 0 ? a.bonus : extra < 0 ? b.bonus : { day: a.bonus.day, marks: newer(a.bonus.marks, b.bonus.marks) },
   };
 };

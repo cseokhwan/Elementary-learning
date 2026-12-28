@@ -252,14 +252,14 @@
   const chat = (...all) => { if (soundOn()) talk(all); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'gift', 'cheer', 'name', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
     drop(id) { try { MINE.forEach((k) => localStorage.removeItem(place(k, id))); } catch { /* 저장이 막힌 브라우저 */ } },
     set(k, v, id = kid) { try { localStorage.setItem(place(k, id), JSON.stringify(v)); return true; } catch { return false; /* 저장이 막힌 브라우저에서도 놀이는 계속됩니다 */ } },
   };
-  /* 아이들: 그림 하나와, 적고 싶으면 이름. 이름은 이 기기에만 두고 서버로 보내지 않습니다 */
+  /* 아이들: 그림 하나와, 적고 싶으면 이름. 기기를 연결하면 이름도 함께 씁니다 */
   const MAX_KIDS = 6;
   const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, '0')).join('');
   let kid = 'first';
@@ -876,6 +876,19 @@
       order: Array.isArray(p.order) ? p.order.filter((x) => typeof x === 'string') : [],
     };
   };
+  // 무엇을 언제 고쳤는지 남겨, 연결한 기기끼리 나중에 고친 쪽을 따릅니다
+  const readPlanAt = (id = kid) => { const p = dict('planAt', id); const o = (v) => (v && typeof v === 'object' ? v : {}); return { hide: { ...o(p.hide) }, own: { ...o(p.own) }, gone: { ...o(p.gone) }, order: p.order || 0 }; };
+  const keepPlan = (p) => {
+    const was = readPlan();
+    const when = readPlanAt();
+    const now = Date.now();
+    [...new Set([...was.hide, ...p.hide])].forEach((n) => { if (was.hide.includes(n) !== p.hide.includes(n)) when.hide[n] = now; });
+    p.own.forEach((x) => { if (!was.own.some((o) => o.id === x.id)) when.own[x.id] = now; });
+    was.own.forEach((x) => { if (!p.own.some((o) => o.id === x.id)) { when.gone[x.id] = now; delete when.own[x.id]; } });
+    if (was.order.join() !== p.order.join()) when.order = now;
+    store.set('plan', p);
+    store.set('planAt', when);
+  };
   const builtIn = [...document.querySelectorAll('#habit-list li')];
   const BUILT = builtIn.map((li) => li.querySelector('input').name);
   const planned = (id) => { const p = readPlan(id); return [...BUILT.filter((n) => !p.hide.includes(n)), ...p.own.map((x) => x.id)]; };
@@ -1409,7 +1422,7 @@
   const OWN_MAX = 6;
   const drawPlan = () => {
     const plan = readPlan();
-    const save = (p) => { store.set('plan', p); drawHabits(); const s = store.get('habits', {}) || {}; habits.forEach((b) => { b.checked = s.day === day && (s.done || []).includes(b.name); }); document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); }); saveHabits(); changed(); drawPlan(); };
+    const save = (p) => { keepPlan(p); drawHabits(); const s = store.get('habits', {}) || {}; habits.forEach((b) => { b.checked = s.day === day && (s.done || []).includes(b.name); }); document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); }); saveHabits(); changed(); drawPlan(); };
     const order = inOrder(plan);
     const whenOf = (n) => plan.own.find((x) => x.id === n)?.when ?? builtIn.find((li) => li.querySelector('input').name === n).dataset.when;
     // 같은 때의 바로 앞 할 일과 자리를 바꿉니다
@@ -1491,10 +1504,12 @@
   });
   ['gift-on', 'gift-every', 'gift-text'].forEach((id) => $(`#${id}`).addEventListener('change', () => {
     store.set('gift', { on: $('#gift-on').checked, every: Number($('#gift-every').value), text: $('#gift-text').value.trim() });
+    store.set('giftAt', Date.now());
+    changed();
     $('#gift-more').hidden = !$('#gift-on').checked;
     drawBook();
   }));
-  $('#cheer-text').addEventListener('change', (e) => store.set('cheer', e.target.value.trim()));
+  $('#cheer-text').addEventListener('change', (e) => { store.set('cheer', e.target.value.trim()); store.set('cheerAt', Date.now()); changed(); });
   $('#sound-on').addEventListener('change', (e) => store.set('mute', !e.target.checked));
   shutGate();
   addEventListener('hashchange', () => { shutGate(); page = null; drawBook(); });
@@ -1660,9 +1675,10 @@
     e.preventDefault();
     const pic = $('#pics input:checked').value;
     const name = $('#who-name').value.trim().slice(0, 10);
-    if (editing) { store.set('name', name); if (pic !== faceOf(me().pic)) Object.assign(me(), { pic, at: Date.now() }); saveKids(); showDaily(); changed(); showWho(); return; }
+    if (editing) { if (name !== calledBy(kid)) { store.set('name', name); store.set('nameAt', Date.now()); } if (pic !== faceOf(me().pic)) Object.assign(me(), { pic, at: Date.now() }); saveKids(); showDaily(); changed(); showWho(); return; }
     const id = addKid(pic);
     store.set('name', name, id);
+    store.set('nameAt', Date.now(), id);
     store.set('grade', Number($('input[name="new-grade"]:checked').value), id);
     store.set('gradeAt', Date.now(), id);
     switchTo(id);
@@ -2826,6 +2842,7 @@
   let devices = [];
   let waiting = 0;
   let busy = false;
+  let lastGot = '';
   let watching = 0;
   const WHY = {
     code: '번호가 맞지 않거나 시간이 지났어요. 새 번호를 만들어 주세요.',
@@ -2875,6 +2892,18 @@
       log: dict('log', id),
       events: { ...Object.fromEntries(eventsOf(id).map(({ id: no, t, d, h: time, r, at }) => [no, [at || 1, { t, d, h: time || '', r: r || '' }]])), ...Object.fromEntries(Object.entries(dict('eventsGone', id)).map(([no, at]) => [no, [at, null]])) },
       pre: (({ year, on, at }) => [Number.isInteger(year) ? year : 0, on === true, at || 0])(dict('pre', id)),
+      called: [calledBy(id), get('nameAt', 0) || (calledBy(id) ? 1 : 0)],
+      chores: (() => {
+        const p = readPlan(id);
+        const at = readPlanAt(id);
+        return {
+          hide: Object.fromEntries([...new Set([...p.hide, ...Object.keys(at.hide)])].map((n) => [n, [p.hide.includes(n), at.hide[n] || 1]])),
+          own: { ...Object.fromEntries(Object.entries(at.gone).map(([no, t]) => [no, [t, null]])), ...Object.fromEntries(p.own.map((x) => [x.id, [at.own[x.id] || 1, { t: x.text, w: x.when === 'am' ? 'am' : 'pm' }]])) },
+          order: [p.order, at.order || (p.order.length ? 1 : 0)],
+        };
+      })(),
+      gift: (({ on, every, text }) => [on === true, every || 10, text || '', get('giftAt', 0) || (on || text ? 1 : 0)])(dict('gift', id)),
+      cheer: [get('cheer', ''), get('cheerAt', 0) || (get('cheer', '') ? 1 : 0)],
       preDates: (() => { const when = dict('preDatesAt', id); const own = dict('preDates', id); return Object.fromEntries([...new Set([...Object.keys(own), ...Object.keys(when)])].map((k) => [k, [own[k] ?? '', when[k] || 1]])); })(),
     };
   };
@@ -2887,6 +2916,19 @@
     const both = (a, b) => [...new Set([...a, ...b])];
     if (isPic(d.pic[0]) && d.pic[1] > x.at) { x.pic = d.pic[0]; x.at = d.pic[1]; }
     if (d.grade[0] && d.grade[1] > mine.grade[1]) { put('grade', d.grade[0]); put('gradeAt', d.grade[1]); }
+    // 이름과 어른 설정. 때가 같으면 서버에 모인 쪽을 따릅니다
+    if (d.called?.[1] && d.called[1] >= mine.called[1]) { put('name', d.called[0]); put('nameAt', d.called[1]); }
+    if (d.cheer?.[1] && d.cheer[1] >= mine.cheer[1]) { put('cheer', d.cheer[0]); put('cheerAt', d.cheer[1]); }
+    if (d.gift?.[3] && d.gift[3] >= mine.gift[3]) { put('gift', { on: d.gift[0], every: d.gift[1], text: d.gift[2] }); put('giftAt', d.gift[3]); }
+    if (d.chores) {
+      const late = (a, b, at) => { const out = { ...a }; Object.entries(b).forEach(([k, m]) => { if (!out[k] || at(m) >= at(out[k])) out[k] = m; }); return out; };
+      const hide = late(mine.chores.hide, d.chores.hide, (m) => m[1]);
+      const own = Object.entries(late(mine.chores.own, d.chores.own, (m) => m[0]));
+      const [order, orderAt] = d.chores.order[1] && d.chores.order[1] >= mine.chores.order[1] ? d.chores.order : mine.chores.order;
+      const here = own.filter(([, m]) => m[1]).sort((a, b) => a[1][0] - b[1][0] || (a[0] < b[0] ? -1 : 1));
+      put('plan', { hide: Object.keys(hide).filter((n) => hide[n][0]), own: here.map(([no, m]) => ({ id: no, text: m[1].t, when: m[1].w })), order });
+      put('planAt', { hide: Object.fromEntries(Object.entries(hide).map(([n, m]) => [n, m[1]])), own: Object.fromEntries(here.map(([no, m]) => [no, m[0]])), gone: Object.fromEntries(own.filter(([, m]) => !m[1]).map(([no, m]) => [no, m[0]])), order: orderAt });
+    }
     const got = new Set(both(mine.stamps, d.stamps));
     let now = mine.daily;
     const daily = fullDaily(d.daily);
@@ -2943,6 +2985,8 @@
     put('bonus', { day: ahead > 0 ? theirs.day : mine.bonus.day, done: did, at: didAt });
   };
   const receive = (d) => {
+    const settings = () => JSON.stringify(['plan', 'gift', 'cheer'].map((k) => store.get(k, null)));
+    const had = settings();
     const gone = d.removed.filter((id) => kids.some((x) => x.id === id));
     Object.entries(d.kids).forEach(([id, rec]) => {
       if (store.get('removed', []).includes(id)) return;
@@ -2954,11 +2998,12 @@
     saveKids();
     loadKid(true);
     drawKids();
+    if (!$('#parent-in').hidden && settings() !== had && !$('#parent-in').contains(document.activeElement)) drawParent(); else if (!$('#parent-in').hidden && settings() !== had) drawPlan();
   };
 
   /* 연결할 때 이 기기에 따로 있던 기록은 누구 것인지 물어본 뒤에 합칩니다 */
   let pending = store.get('pending', []);
-  const used = (r) => r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || Object.keys(r.events ?? {}).length || Object.keys(r.log ?? {}).length || [r.habits.marks, r.ready, r.bonus?.marks ?? {}].some((m) => Object.values(m).some((v) => v[0])) || GRADES.some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
+  const used = (r) => r.called?.[0] || Object.values(r.chores?.own ?? {}).some((m) => m[1]) || r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || Object.keys(r.events ?? {}).length || Object.keys(r.log ?? {}).length || [r.habits.marks, r.ready, r.bonus?.marks ?? {}].some((m) => Object.values(m).some((v) => v[0])) || GRADES.some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
   const showAsk = () => {
     const [rec] = pending;
     $('#link-ask').hidden = !rec;
@@ -2974,9 +3019,9 @@
       li.append(b);
       return li;
     };
-    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0] }); moveDiary(rec.from, x.id); if (rec.name && !calledBy(x.id)) store.set('name', rec.name, x.id); kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
+    $('#ask-kids').replaceChildren(...kids.map((x) => pick(nameOf(x), x.pic, () => { blend(x, { ...rec, pic: ['', 0], grade: [0, 0], called: ['', 0] }); moveDiary(rec.from, x.id); if (rec.name && !calledBy(x.id)) { store.set('name', rec.name, x.id); store.set('nameAt', Date.now(), x.id); } kid = x.id; })), ...(kids.length < MAX_KIDS ? [pick('다른 아이예요', '', () => adopt(rec))] : []));
   };
-  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); moveDiary(rec.from, id); store.set('grade', rec.grade[0] || 1, id); if (rec.name) store.set('name', rec.name, id); blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
+  const adopt = (rec) => { const id = addKid(freePic(rec.pic[0])); moveDiary(rec.from, id); store.set('grade', rec.grade[0] || 1, id); if (rec.name) { store.set('name', rec.name, id); store.set('nameAt', Date.now(), id); } blend(kids.find((x) => x.id === id), { ...rec, pic: ['', 0] }); kid = id; };
   const joined = (r) => {
     const same = new Set(Object.keys(r.data.kids).filter((id) => id !== 'first'));
     const mine = kids.filter((x) => !same.has(x.id));
@@ -3050,12 +3095,14 @@
     if (r.error || !r.data?.kids) return;
     const same = JSON.stringify(devices) === JSON.stringify(r.devices);
     devices = r.devices;
-    receive(r.data);
+    // 새로 온 것이 없으면 화면을 다시 그리지 않습니다
+    const text = JSON.stringify(r.data);
+    if (text !== lastGot) { lastGot = text; receive(r.data); }
     if (watching && before && devices.length > before) { hideCode(); tell('연결했어요! 이제 기록을 함께 모아요.'); }
     if (!same) showLink();
   };
   const changed = () => { if (link) { clearTimeout(waiting); waiting = setTimeout(sync, 1500); } };
-  const linked = (r, take) => { link = r.link; devices = r.devices; store.set('link', link); take(r); showLink(); };
+  const linked = (r, take) => { lastGot = ''; link = r.link; devices = r.devices; store.set('link', link); take(r); showLink(); };
   // 새로 연결을 시작하면 첫째 아이에게도 다른 집과 겹치지 않는 번호를 줍니다
   const renumber = () => {
     const x = kids.find((k) => k.id === 'first');
@@ -3099,6 +3146,8 @@
   }));
   $('#link-more').addEventListener('click', (e) => lock(e.currentTarget, showCode));
   addEventListener('online', () => sync());
+  // 켜 둔 화면에도 다른 기기에서 고친 것이 30초 안에 나옵니다
+  setInterval(() => { if (link && !document.hidden && !waiting && !watching) sync(); }, 30000);
   $('#link-join').addEventListener('submit', (e) => {
     e.preventDefault();
     const code = $('#link-input').value.replace(/\D/g, '');
