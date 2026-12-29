@@ -2,13 +2,15 @@
   const $ = (s) => document.querySelector(s);
   // 사진 이름과 낱말
   const PICS = { apple: '사과', grape: '포도', train: '기차', shoes: '구두', scissors: '가위', bicycle: '자전거', key: '열쇠', cat: '고양이', strawberry: '딸기', tree: '나무', lemon: '레몬', chick: '병아리' };
+  // 낱말 그림의 자리 (‘apple’과 ‘w/bus’ 둘 다 받습니다)
+  const wordPic = (p) => `images/w/${p.replace('w/', '')}.webp`;
   // 아이를 나타내는 그림
   const FACES = { rabbit: '토끼', cat: '고양이', dog: '강아지', bear: '곰', panda: '판다', fox: '여우', chick: '병아리', hamster: '햄스터', koala: '코알라', penguin: '펭귄', unicorn: '유니콘', tiger: '호랑이', lion: '사자', frog: '개구리', tulip: '튤립', blossom: '벚꽃', strawberry: '딸기', cupcake: '컵케이크', rainbow: '무지개', ribbon: '리본', crown: '왕관', star: '별', butterfly: '나비', heart: '하트' };
   // 예전에 사진으로 고른 아이는 서로 겹치지 않는 그림으로 바꿔 보여 줍니다
   const OLD_FACE = { apple: 'rabbit', grape: 'unicorn', train: 'tiger', shoes: 'bear', scissors: 'fox', bicycle: 'dog', key: 'panda', tree: 'koala', lemon: 'lion' };
   const isPic = (p) => Object.hasOwn(FACES, p) || Object.hasOwn(OLD_FACE, p);
   const faceOf = (p) => (Object.hasOwn(FACES, p) ? p : OLD_FACE[p] ?? 'rabbit');
-  const ALT = { apple: '바구니에 가득 담긴 빨간 사과', grape: '잎 아래 송이로 달린 보라색 포도', train: '역에 서 있는 빨간 기차', shoes: '끈을 묶는 검은 구두 한 켤레', scissors: '종이 위에 놓인 가위 두 개', bicycle: '돌담에 기대 놓은 자전거', key: '자물쇠와 함께 놓인 열쇠 두 개', cat: '눈밭에 서서 뒤를 돌아보는 줄무늬 고양이', strawberry: '유리그릇에 담긴 빨간 딸기', tree: '풀밭에 홀로 서 있는 키 큰 나무', lemon: '통째로 놓인 레몬과 반으로 자른 조각', chick: '짚 위에 선 보송보송한 병아리' };
+  const ALT = { apple: '바구니에 가득 담긴 빨간 사과', grape: '초록 잎이 달린 보라색 포도 한 송이', train: '철길 위에 서 있는 빨간 기차', shoes: '끈을 묶은 검은 구두 한 켤레', scissors: '날이 살짝 벌어진 파란 손잡이 가위', bicycle: '돌담 옆에 세워 둔 하늘색 자전거', key: '자물쇠 옆에 놓인 노란 열쇠', cat: '눈밭 위에 선 줄무늬 고양이', strawberry: '유리그릇에 담긴 빨간 딸기', tree: '나뭇잎이 떨어지는 키 큰 나무', lemon: '통째로 놓인 레몬과 반으로 자른 조각', chick: '짚 위에 선 노란 병아리' };
   // 하루에 한 묶음(글자 하나, 문제 6개)씩 차례로 나옵니다. 묶음마다 꼭 6줄이어야 합니다.
   // 1학년: [오늘의 글자, 주제 자음, [낱말, 그림, 빈칸이 될 글자의 자리(0부터), 틀린 글자, 틀린 글자, 설명]]
   const TOPICS = { 1: [
@@ -223,8 +225,8 @@
       ['tree', '나무가 쑥쑥', '자랐어요', '.', '자랏어요', '자라써요'],
     ]],
   ], 3: window.MORE.korean.map(([word, about, ask, means, rows]) => [word, about, rows, ask, means]) };
-  const WORDS = TOPICS[1].flatMap(([, , rows]) => rows.map(([word, img, gap, a, b, hint]) => ({ word, img: PICS[img] ? `images/${img}.jpg` : `images/w/${img}.webp`, alt: '', drawing: !PICS[img], gap, wrong: [a, b], hint })));
-  const LINES = TOPICS[2].flatMap(([, , rows]) => rows.map(([img, pre, right, post, ...wrong]) => ({ img: `images/${img}.jpg`, alt: ALT[img], pre: `${pre} `, right, post: post === '.' ? '.' : ` ${post}`, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` })));
+  const WORDS = TOPICS[1].flatMap(([, , rows]) => rows.map(([word, img, gap, a, b, hint]) => ({ word, img: `images/w/${img}.webp`, alt: '', drawing: true, gap, wrong: [a, b], hint })));
+  const LINES = TOPICS[2].flatMap(([, , rows]) => rows.map(([img, pre, right, post, ...wrong]) => ({ img: `images/w/${img}.webp`, alt: ALT[img], drawing: true, pre: `${pre} `, right, post: post === '.' ? '.' : ` ${post}`, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` })));
   const TERMS = TOPICS[3].flatMap(([, , rows, ask]) => rows.map(([pre, right, post, ...wrong]) => ({ pre, right, post, wrong, ask, full: `${pre}${right}${post}` })));
   const SUBJECTS = Object.fromEntries(Object.entries(window.MORE.subjects).map(([g, all]) => [g, all.map(([id, name, rows]) => ({ id, name, rows }))]));
   const GRADES = [1, 2, 3];
@@ -435,7 +437,7 @@
       const english = id === 'english';
       if (row[6]) return { g, id, pic: '', story: row[6], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       if (row[5]) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
-      return { g, id, pic: pic && (pic.startsWith('w/') ? `images/${pic}.webp` : `images/${pic}.jpg`), drawing: pic.startsWith('w/'), ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
+      return { g, id, pic: pic && wordPic(pic), drawing: !!pic, ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
     }
     const m = /^(\d+)([-+×÷])(\d+)$/.exec(rest ?? '');
     if (type !== 's' || !m) return null;
@@ -920,7 +922,7 @@
     $('#more-pic').replaceChildren();
     $('#more-pic').hidden = !pic && !look;
     if (look) { const i = new Image(); i.alt = LOOK.alt(look); i.src = LOOK.src(look); $('#more-pic').append(i); }
-    if (pic) { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = pic.startsWith('w/') ? `images/${pic}.webp` : `images/${pic}.jpg`; $('#more-pic').append(i); }
+    if (pic) { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
     $('#more-word').hidden = !english || !!pic;
     $('#more-word').textContent = english && !pic ? ask : '';
     $('#more-word').disabled = !canSpeak;
@@ -3552,7 +3554,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;

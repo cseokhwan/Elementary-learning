@@ -1032,6 +1032,7 @@ select.field { width: auto; }
   .ways--steps li p, .ways--steps li > div { grid-column: 2; }
   .install__other img { width: 104px; height: 104px; }
   .quiz__big { font-size: min(6rem, 20vw); }
+  .choices--line .pick { padding-inline: 2px; font-size: 1.25rem; }
   .is-drawing > img { padding: var(--space-2xs); }
   .install__msg { min-height: 0; }
   .hero__do { flex-wrap: nowrap; gap: var(--space-xs); }
