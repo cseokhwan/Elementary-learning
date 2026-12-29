@@ -19,6 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
+<meta name="build" content="35dfa62a13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/app-ios.png">
@@ -93,6 +94,11 @@
         <h1 id="study-title" tabindex="-1">오늘은 무엇을 공부할까요?</h1>
         <p class="lead" id="study-lead" role="status">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
       </div>
+    </div>
+    <div class="plate up js-only" id="safe" data-room="nature" hidden>
+      <img src="images/i/install.webp" width="288" height="288" loading="lazy" alt="">
+      <div><h2>기록이 지워지지 않게 해요</h2><p>사파리는 7일 넘게 열지 않은 사이트의 기록을 지울 수 있어요. 어른과 함께 홈 화면에 앱으로 넣어요.</p></div>
+      <div class="up__do"><a class="btn btn--primary" href="#install">방법 보기</a><button class="btn" type="button" id="safe-no">나중에</button></div>
     </div>
     <div class="plate up js-only" id="up" data-room="math" hidden>
       <img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt="">
@@ -596,7 +602,13 @@
       <h3 id="diary-old-title">내 일기장</h3>
       <ul class="shelf" id="shelf"></ul>
       <button class="btn" type="button" id="shelf-more" hidden>더 보기</button>
-      <p class="link__note">그림일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 오래 간직할 일기는 사진으로 저장해 두세요.</p>
+      <p class="link__note">그림일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 파일로 저장해 두면 새 기기에서 다시 불러올 수 있어요.</p>
+      <div class="set__do">
+        <button class="btn" type="button" id="shelf-out" hidden>일기장 파일로 저장하기</button>
+        <button class="btn" type="button" id="shelf-in">저장한 일기장 불러오기</button>
+        <input type="file" id="shelf-file" accept=".html,text/html" aria-label="저장한 일기장 파일" hidden>
+      </div>
+      <p class="link__note" id="shelf-msg" role="status"></p>
     </div>
   </section>
 
@@ -813,6 +825,14 @@
         </div>
         <p class="install__msg" id="install-msg" role="status"></p>
       </div>
+      <div class="plate set set--safe js-only">
+        <img src="images/h/diary.webp" width="384" height="384" loading="lazy" alt="">
+        <div>
+          <h3>기록 지키기</h3>
+          <p id="safe-how"></p>
+        </div>
+        <div class="set__do"><a class="btn" href="#diary">일기장 저장하러 가기</a></div>
+      </div>
       <div class="plate set set--share">
         <img src="images/i/share.webp" width="288" height="288" alt="">
         <div>
@@ -842,7 +862,7 @@
     <details class="folds sets__more">
       <summary>다른 기기에 설치하는 방법</summary>
       <dl class="ways">
-        <div><dt>아이폰, 아이패드</dt><dd>사파리에서 공유 단추, 홈 화면에 추가. 설치한 앱은 기록이 새로 시작돼요.</dd></div>
+        <div><dt>아이폰, 아이패드</dt><dd>사파리에서 공유 단추, 홈 화면에 추가. 설치한 앱은 기록이 새로 시작되니, 사파리에서 기기 연결 번호를 만들어 앱에 넣어요. 그림일기는 파일로 옮겨요.</dd></div>
         <div><dt>갤럭시, 안드로이드</dt><dd>크롬이나 삼성 인터넷 메뉴에서 홈 화면에 추가나 앱 설치.</dd></div>
         <div><dt>컴퓨터, 크롬북</dt><dd>크롬이나 엣지 주소창 오른쪽 끝의 설치 단추.</dd></div>
         <div><dt>키오스크, 티브이</dt><dd>인터넷 브라우저가 있으면 주소를 열고 전체 화면으로 써요.</dd></div>

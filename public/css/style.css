@@ -358,8 +358,10 @@ body[data-room] { background: var(--room); }
 .set--move { grid-column: 1 / -1; background: var(--color-room-life); }
 .set--link { background: var(--color-room-word); }
 .set--app { background: var(--color-room-nature); }
+.set--safe { background: var(--color-room-look); }
+.diary__old .set__do { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); }
 .set--share { background: var(--color-room-life); }
-.set--book { background: var(--color-room-math); }
+.set--book { grid-column: 1 / -1; background: var(--color-room-math); }
 @media (max-width: 45rem) { .sets { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 64rem) { .set { align-items: center; } .set > img { grid-row: 1; } .set > * + * + * { grid-column: 1 / -1; align-self: start; } }
 .install__msg { font-weight: 600; }
@@ -1307,7 +1309,7 @@ select.field { width: auto; }
   #habit .todo__pic, .plate--ready img, .cal__more img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
   #bonus-list { --n: 5; } #bonus-list li:nth-child(2) { --n: 6; } .bonus__diary { --n: 7; } .plate--ready { --n: 8; }
   .set > img, .places img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
-  .set--app, .places li:nth-child(2) { --n: 1; } .set--share, .places li:nth-child(3) { --n: 2; } .set--book, .places li:nth-child(4) { --n: 3; } .places li:nth-child(5) { --n: 4; }
+  .set--app, .places li:nth-child(2) { --n: 1; } .set--safe, .places li:nth-child(3) { --n: 2; } .set--share, .places li:nth-child(4) { --n: 3; } .set--book { --n: 4; } .places li:nth-child(5) { --n: 4; }
   .set--share > img, .places li:nth-child(2) img { --go: art-walk; } .set--book > img, .places li:nth-child(3) img { --go: art-swing; } .places li:nth-child(1) img, .places li:nth-child(4) img { --go: art-ring; }
   .places li:active img { animation: none; scale: 0.9; }
   .cal__out { --n: 1; } .cal__out img { --go: art-ring; }
@@ -1335,3 +1337,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
+:root { --build: "35dfa62a13"; }

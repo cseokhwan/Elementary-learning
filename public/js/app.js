@@ -1,4 +1,21 @@
+(window.BUILD ??= []).push('35dfa62a13');
 (() => {
+  /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
+  const build = document.querySelector('meta[name="build"]')?.content ?? '';
+  const sheet = getComputedStyle(document.documentElement).getPropertyValue('--build').replace(/["'\s]/g, '');
+  const tries = (() => { try { return Number(sessionStorage.getItem('mixed')) || 0; } catch { return 5; } })();
+  if (navigator.onLine && tries < 5 && (window.BUILD.length !== document.querySelectorAll('script[src^="js/"]').length || [sheet, ...window.BUILD].some((v) => v !== build))) {
+    sessionStorage.setItem('mixed', String(tries + 1));
+    const p = document.createElement('p');
+    p.setAttribute('role', 'status');
+    p.textContent = '새 내용을 받고 있어요. 조금만 기다려 주세요.';
+    p.style.cssText = 'position:fixed;inset:0;z-index:999;margin:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fdfcf8;color:#22304f;font-size:1.25rem';
+    document.body.append(p);
+    setTimeout(() => location.reload(), 2000 + tries * 3000);
+    return;
+  }
+  try { sessionStorage.removeItem('mixed'); } catch { /* 저장이 막힌 브라우저 */ }
+
   const $ = (s) => document.querySelector(s);
   // 사진 이름과 낱말
   const PICS = { apple: '사과', grape: '포도', train: '기차', shoes: '구두', scissors: '가위', bicycle: '자전거', key: '열쇠', cat: '고양이', strawberry: '딸기', tree: '나무', lemon: '레몬', chick: '병아리' };
@@ -3486,6 +3503,7 @@
     urls = [];
     $('#diary-old-title').textContent = all.length ? `내 일기장, 일기 ${all.length}개` : '내 일기장';
     $('#shelf-more').hidden = all.length <= shelfMany;
+    $('#shelf-out').hidden = !all.length;
     $('#shelf').replaceChildren(...(all.length ? all.slice(0, shelfMany).map((x) => {
       const li = make('li', '', '');
       const b = make('button', '', '');
@@ -3497,6 +3515,85 @@
       return li;
     }) : [make('li', 'shelf__none', '일기를 쓰면 여기에 날짜별로 모여요.')]));
   };
+  /* 일기장 파일: 그냥 열면 그림과 글이 보이고, 이 사이트에서 불러오면 일기장으로 돌아갑니다 */
+  const shelfSay = (t) => { $('#shelf-msg').textContent = t; };
+  const asData = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+  const shelfFile = async () => {
+    const all = await leavesOf(kid);
+    const data = await Promise.all(all.map(async (x) => ({ id: x.id, day: x.day, sky: x.sky || '', text: x.text || '', feel: x.feel ?? [], at: x.at || 1, pic: x.pic ? await asData(x.pic) : '' })));
+    const doc = document.implementation.createHTMLDocument(`${nameOf(me())}의 그림일기`);
+    doc.documentElement.lang = 'ko';
+    const meta = (o) => { const m = doc.createElement('meta'); Object.entries(o).forEach(([k, v]) => m.setAttribute(k, v)); return m; };
+    doc.head.prepend(meta({ charset: 'utf-8' }), meta({ name: 'viewport', content: 'width=device-width' }));
+    const css = doc.createElement('style');
+    css.textContent = 'body{max-width:42rem;margin:0 auto;padding:16px;font:1.125rem/1.7 sans-serif}img{max-width:100%;height:auto}article{margin:0 0 48px;break-inside:avoid}p{white-space:pre-wrap}';
+    doc.head.append(css);
+    const put = (to, tag, text) => { const e = doc.createElement(tag); e.textContent = text; to.append(e); return e; };
+    put(doc.body, 'h1', doc.title);
+    // 그림은 여기 한 번만 넣고, 불러올 때도 이 그림을 씁니다
+    data.forEach((x) => {
+      const a = put(doc.body, 'article', '');
+      a.id = `d-${x.id}`;
+      put(a, 'h2', `${x.day.slice(0, 4)}년 ${sayFull(x.day)}${x.sky ? `, ${x.sky}` : ''}`);
+      if (mindLine(x)) put(a, 'p', mindLine(x));
+      if (x.pic) { const i = put(a, 'img', ''); i.setAttribute('src', x.pic); i.alt = '직접 그린 그림'; }
+      if (x.text) put(a, 'p', x.text);
+    });
+    const box = put(doc.body, 'script', JSON.stringify(data.map(({ pic, ...x }) => x)).replaceAll('<', '\\u003c'));
+    box.type = 'application/json';
+    box.id = 'school-diary';
+    return [new File([`<!DOCTYPE html>\n${doc.documentElement.outerHTML}`], `그림일기-${iso(new Date())}.html`, { type: 'text/html' }), data.length];
+  };
+  const canSend = (file) => matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] });
+  const download = (file) => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  $('#shelf-out').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try {
+      await saveLeaf().catch(() => {});
+      const [file, many] = await shelfFile();
+      if (canSend(file)) {
+        // 그림이 많아 오래 걸리면 보내기 창이 막힙니다. 그때는 그냥 내려받습니다
+        try { await navigator.share({ files: [file] }); shelfSay(`일기 ${many}개를 파일로 보냈어요.`); return; } catch (err) { if (err.name === 'AbortError') return; }
+      }
+      download(file);
+      shelfSay(`일기 ${many}개를 파일로 저장했어요. 안 보이면 크롬이나 사파리에서 열어 주세요.`);
+    } catch { shelfSay('저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'); } finally { b.disabled = false; }
+  });
+  const readShelf = (text) => {
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    const rows = JSON.parse(doc.querySelector('#school-diary').textContent);
+    if (!Array.isArray(rows)) throw new Error('shape');
+    const skies = [...$('#diary-sky').querySelectorAll('button')].map((b) => b.textContent);
+    return rows.slice(0, 4000).filter((x) => x && /^[0-9a-f]{8,32}$/.test(x.id) && /^\d{4}-\d{2}-\d{2}$/.test(x.day) && !Number.isNaN(Date.parse(x.day))).map((x) => {
+      const m = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(doc.getElementById(`d-${x.id}`)?.querySelector('img')?.getAttribute('src') ?? '');
+      return {
+        id: x.id, day: x.day, sky: skies.includes(x.sky) ? x.sky : '', text: String(x.text ?? '').slice(0, 300),
+        feel: Array.isArray(x.feel) ? x.feel.filter(wordOf).slice(0, 3) : [], at: Number.isSafeInteger(x.at) ? Math.min(x.at, Date.now()) : 1,
+        pic: m ? new Blob([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], { type: m[1] }) : null,
+      };
+    }).filter((x) => x.pic || x.text);
+  };
+  $('#shelf-in').addEventListener('click', () => $('#shelf-file').click());
+  $('#shelf-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const who = kid;
+    shelfSay('일기장을 불러오고 있어요.');
+    let got;
+    try { got = readShelf(await file.text()); if (!got.length) throw new Error('empty'); } catch { shelfSay('이 사이트에서 저장한 일기장 파일이 아니에요.'); return; }
+    try {
+      await saveLeaf().catch(() => {});
+      const have = new Map((await onShelf('readonly', (s) => s.getAll())).map((x) => [x.id, x]));
+      // 이미 있는 일기는 나중에 고친 쪽을 남기고, 다른 아이의 일기는 건드리지 않습니다
+      const fresh = got.filter((x) => { const old = have.get(x.id); return !old || (old.kid === who && x.at > old.at); });
+      await onShelf('readwrite', (s) => { fresh.forEach((x) => s.put({ ...x, kid: who })); });
+      if (fresh.length) store.set('leaves', true, who);
+      if (who === kid) await openDiary();
+      shelfSay(fresh.length ? `일기 ${fresh.length}개를 불러왔어요.` : '모두 이미 있는 일기예요.');
+    } catch { shelfSay('이 브라우저에는 저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'); }
+  });
   $('#shelf-more').addEventListener('click', () => { shelfMany += 12; drawShelf(); });
   const book = $('#leaf');
   let page2 = null;
@@ -3583,11 +3680,7 @@
     try {
       const file = new File([await leafShot(x)], `그림일기-${x.day}.png`, { type: 'image/png' });
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      download(file);
       $('#leaf-msg').textContent = '사진으로 저장했어요. 안 보이면 크롬이나 사파리에서 열어 주세요.';
     } catch (e) { if (e.name !== 'AbortError') $('#leaf-msg').textContent = '저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; }
   });
@@ -4024,6 +4117,18 @@
     태블릿: '브라우저 메뉴를 열고 ‘홈 화면에 추가’⁠나 ‘앱 설치’⁠를 골라요.',
     컴퓨터: '크롬이나 엣지 주소창 오른쪽 끝의 설치 단추를 눌러요.',
   };
+  /* 기록 지키기: 브라우저에 기록을 지우지 말라고 부탁합니다. 파이어폭스는 창을 띄워 물으므로 부탁하지 않습니다 */
+  const isApple = /아이폰|아이패드/.test(kind());
+  const hasRecord = () => kids.some((x) => ['stamps', 'habitDays'].some((k) => (store.get(k, [], x.id) || []).length) || store.get('leaves', false, x.id));
+  const drawSafe = async () => {
+    let safe = false;
+    try { safe = await navigator.storage?.persisted?.() ?? false; if (!safe && hasRecord() && !/Firefox/.test(navigator.userAgent)) safe = await navigator.storage?.persist?.() ?? false; } catch { /* 부탁할 수 없는 브라우저 */ }
+    const risky = isApple && !standalone && !inApp;
+    $('#safe-how').textContent = risky ? '사파리는 7일 넘게 열지 않은 사이트의 기록을 지울 수 있어요. ‘이 기기에 설치하기’에 적힌 대로 홈 화면에 앱으로 넣어요.' : safe || standalone ? '이 기기에 기록을 잘 두고 있어요. 방문 기록을 지우면 함께 지워지니, 다른 기기도 연결해 두면 좋아요.' : '브라우저의 방문 기록을 지우면 도장과 스티커도 지워져요. 다른 기기를 연결해 두면 거기에도 남아요.';
+    $('#safe').hidden = !(risky && hasRecord() && $('#up').hidden && Date.now() - (store.get('safeNo', 0) || 0) > 30 * 864e5);
+  };
+  $('#safe-no').addEventListener('click', () => { store.set('safeNo', Date.now()); $('#safe').hidden = true; $('#study-title').focus(); });
+  drawSafe();
   let prompt = null;
   const showInstall = () => {
     $('#install-go').hidden = !prompt || standalone;
