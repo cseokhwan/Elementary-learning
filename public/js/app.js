@@ -1039,7 +1039,7 @@
   // ‘자기 전에’는 언제 하는지일 뿐이라 빼고 봅니다
   const kindOf = (text) => { const t = text.replace(/(잠\s*)?자기\s*전(에|까지)?/g, ' '); return KINDS.find(([, r]) => r.test(t))?.[0] ?? 'own'; };
   const ownText = (name) => readPlan().own.find((x) => x.id === name)?.text ?? '';
-  const todoPic = (name, text = ownText(name)) => { const e = new Image(); e.loading = 'lazy'; e.src = `images/h/${BUILT.includes(name) ? name : name.startsWith('own-') ? kindOf(text) : 'bonus'}.webp`; e.alt = ''; e.width = 384; e.height = 384; e.className = 'todo__pic'; return e; };
+  const todoPic = (name, text = ownText(name)) => { const e = new Image(); const pic = BUILT.includes(name) ? name : name.startsWith('own-') ? kindOf(text) : 'bonus'; e.loading = 'lazy'; e.src = `images/h/${pic}.webp`; e.dataset.pic = pic; e.alt = ''; e.width = 384; e.height = 384; e.className = 'todo__pic'; return e; };
   builtIn.forEach((li) => li.querySelector('label').prepend(todoPic(li.querySelector('input').name)));
   const isFull = (on, id) => planned(id).every((n) => on.includes(n));
   const BONUS = [
@@ -1309,6 +1309,8 @@
     document.querySelectorAll('#habit-list li').forEach((li) => { li.hidden = li.dataset.when !== half || readPlan().hide.includes(li.querySelector('input').name); });
     const seen = [...document.querySelectorAll('#habit-list li')].filter((li) => !li.hidden);
     document.querySelectorAll('#habit-list li').forEach((li) => li.classList.toggle('is-wide', seen.length % 2 === 1 && li === seen.at(-1)));
+    // 보이는 순서대로 그림이 하나씩 움직입니다
+    seen.forEach((li, n) => li.style.setProperty('--n', n % 9));
     ['am', 'pm'].forEach((w) => {
       const mine = habits.filter((b) => b.closest('li').dataset.when === w);
       const b = $(`#when-${w}`);

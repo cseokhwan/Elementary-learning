@@ -1103,6 +1103,19 @@ select.field { width: auto; }
   .room[data-room^="nature"] img, .room[data-room="trace"] img, .room[data-room="again"] img { --go: art-walk; }
   .room[data-room="math"] img, .room[data-room="social"] img, .room[data-room="science"] img, .room[data-room^="read"] img { --go: art-swing; }
   .room:active img { animation: none; scale: 0.9; }
+  /* 습관도 같은 방식입니다. 다 한 일의 그림은 멈춥니다 */
+  .robot__art { position: relative; }
+  .robot__art .bot { animation: art-float 3.6s ease-in-out infinite; }
+  .robot__art::before, .robot__art::after { content: ""; position: absolute; z-index: 1; width: 20px; height: 20px; background: var(--color-spark); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: art-spark 3.6s ease-in-out infinite; }
+  .robot__art::before { left: calc(50% - 112px); top: 20%; }
+  .robot__art::after { left: calc(50% + 92px); top: 58%; width: 16px; height: 16px; animation-delay: -1.8s; }
+  #habit .todo__pic, .plate--ready img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
+  #bonus-list { --n: 5; } #bonus-list li:nth-child(2) { --n: 6; } .bonus__diary { --n: 7; } .plate--ready { --n: 8; }
+  #habit [data-pic="teeth"], #habit [data-pic="tidy"], #habit [data-pic="screen"] { --go: art-ring; }
+  #habit [data-pic="hands"], #habit [data-pic="bath"], #habit [data-pic="pet"] { --go: art-walk; }
+  #habit [data-pic="meal"], #habit [data-pic="sleep"], #habit [data-pic="read"], .bonus__diary .todo__pic { --go: art-swing; }
+  #habit .todo label:has(:checked) .todo__pic { animation: none; }
+  #habit label:active .todo__pic, .bonus__diary:active .todo__pic, .plate--ready:active img { animation: none; scale: 0.9; }
   .nav nav a[aria-current] img { animation: art-pop 0.45s ease-out; }
 }
 @keyframes art-float { 50% { transform: translateY(-6px) rotate(3deg); } }
