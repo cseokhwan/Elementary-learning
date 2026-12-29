@@ -1,7 +1,8 @@
 // 두 기기의 기록을 합칩니다. 맞힌 것과 도장은 더하기만 하고, 껐다 켤 수 있는 표시는 나중에 누른 쪽을 따릅니다.
 const DAY = /^\d{4}-\d{1,2}-\d{1,2}$/;
 const WORD = /^[가-힣]{1,10}$/;
-const TERM = /^[가-힣][가-힣 ]{0,13}$/;
+const GRADES = [1, 2, 3, 4, 5, 6];
+const TERM = /^[가-힣0-9][가-힣0-9 ,.]{0,23}$/;
 const NAME = /^[a-z][a-z-]{0,19}$/;
 const MAX_LIST = 4000;
 const MAX_MISSED = 300;
@@ -21,7 +22,7 @@ const stars = (v) => Object.fromEntries(Object.entries(obj(v)).filter(([d]) => D
 const whole = (v) => (Array.isArray(v) ? [...new Set(v.filter((n) => Number.isInteger(n) && n >= 0 && n < 10000))].slice(0, MAX_LIST) : []);
 
 // 틀린 문제: 문제 번호마다 [몇 번째 단계, 다시 나오는 날, 고친 때]
-const ASKED = /^(w:[123]:\d{1,4}|m:[a-z][a-z-]{0,19}:\d{1,4}|s:[123]:\d{1,3}[-+×÷]\d{1,3})$/;
+const ASKED = /^(w:[1-6]:\d{1,4}|m:[a-z][a-z-]{0,19}:\d{1,4}|s:[1-6]:(?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?[-+×÷](?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const dateOf = (v) => (typeof v === 'string' && DATE.test(v) ? v : '');
 const latest = (all, n, at) => Object.fromEntries(Object.entries(all).sort((a, b) => at(b[1]) - at(a[1])).slice(0, n));
@@ -65,13 +66,13 @@ const cleanRecord = (raw, now) => {
   const more = Object.fromEntries(Object.entries(obj(daily.more)).filter(([k]) => NAME.test(k)).slice(0, 40).map(([k, v]) => [k, spots(v)]));
   return {
     pic: [typeof x.pic?.[0] === 'string' && NAME.test(x.pic[0]) ? x.pic[0] : '', count(x.pic?.[1], now + 6e5)],
-    grade: [count(x.grade?.[0], 3), count(x.grade?.[1], now + 6e5)],
+    grade: [count(x.grade?.[0], 6), count(x.grade?.[1], now + 6e5)],
     stamps: strings(x.stamps, DAY),
     habitDays: strings(x.habitDays, DAY),
     words: strings(x.words, WORD),
     lines: strings(x.lines, WORD),
     terms: strings(x.terms, TERM),
-    daily: { day: dayOf(daily.day), 1: part(daily[1]), 2: part(daily[2]), 3: part(daily[3]), more },
+    daily: { day: dayOf(daily.day), ...Object.fromEntries(GRADES.map((g) => [g, part(daily[g])])), more },
     habits: { day: dayOf(habits.day), of: count(habits.of, 40), marks: marks(habits.marks, now) },
     ready: marks(x.ready, now),
     earned: stars(x.earned),
@@ -104,7 +105,8 @@ const full = (h) => h.of > 0 && Object.values(h.marks).filter((m) => m[0]).lengt
 const last = (a, b) => (b[0] && (!a[0] || b[1] > a[1]) ? b : a);
 const mergeRecord = (a, b) => {
   const day = num(a.daily.day) - num(b.daily.day);
-  const part = (g) => ({ words: both(a.daily[g].words, b.daily[g].words), sums: Math.max(a.daily[g].sums, b.daily[g].sums) });
+  // 4학년부터의 칸이 없던 때에 저장한 기록도 있습니다
+  const part = (g) => ({ words: both(a.daily[g]?.words ?? [], b.daily[g]?.words ?? []), sums: Math.max(a.daily[g]?.sums ?? 0, b.daily[g]?.sums ?? 0) });
   const habit = num(a.habits.day) - num(b.habits.day);
   const extra = num(a.bonus.day) - num(b.bonus.day);
   const past = habit > 0 ? b.habits : habit < 0 ? a.habits : null;
@@ -117,7 +119,7 @@ const mergeRecord = (a, b) => {
     words: both(a.words, b.words),
     lines: both(a.lines, b.lines),
     terms: both(a.terms, b.terms),
-    daily: day > 0 ? a.daily : day < 0 ? b.daily : { day: a.daily.day, 1: part(1), 2: part(2), 3: part(3), more: Object.fromEntries(both(Object.keys(a.daily.more), Object.keys(b.daily.more)).map((k) => [k, both(a.daily.more[k] ?? [], b.daily.more[k] ?? [])])) },
+    daily: day > 0 ? a.daily : day < 0 ? b.daily : { day: a.daily.day, ...Object.fromEntries(GRADES.map((g) => [g, part(g)])), more: Object.fromEntries(both(Object.keys(a.daily.more), Object.keys(b.daily.more)).map((k) => [k, both(a.daily.more[k] ?? [], b.daily.more[k] ?? [])])) },
     habits: habit > 0 ? a.habits : habit < 0 ? b.habits : { day: a.habits.day, of: Math.max(a.habits.of, b.habits.of), marks: newer(a.habits.marks, b.habits.marks) },
     ready: newer(a.ready, b.ready),
     // 별은 날마다 많은 쪽을, 붙인 스티커는 모두 남깁니다

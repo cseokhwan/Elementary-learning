@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>초등 1~3학년 국어 수학 영어 무료 문제 | 학습도움</title>
+<title>초등 1~6학년 국어 수학 영어 무료 문제 | 학습도움</title>
 <meta name="naver-site-verification" content="5c8c680c7275546383513132234f7fd681044d27" />
 <meta name="google-site-verification" content="icWwFIRCczPzLjm2o_6G-A-EG24eXzxgaeT2YOX2Ll8" />
-<meta name="description" content="초등 1~3학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
+<meta name="description" content="초등 1~6학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="초등학생 학습도움">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://el-school.kljuisky3.workers.dev/">
-<meta property="og:title" content="초등 1~3학년 국어 수학 영어 무료 문제 | 학습도움">
-<meta property="og:description" content="초등 1~3학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
+<meta property="og:title" content="초등 1~6학년 국어 수학 영어 무료 문제 | 학습도움">
+<meta property="og:description" content="초등 1~6학년 국어, 수학, 영어, 사회, 과학을 하루 몇 문제씩 풀어요. 가입 없이 휴대폰에서 바로 시작해 보세요.">
 <meta property="og:image" content="https://el-school.kljuisky3.workers.dev/images/share.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="599e5b8c46">
+<meta name="build" content="df333e70dd">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/app-ios.png">
@@ -28,7 +28,9 @@
 <link rel="preload" href="css/tokens.css" as="style">
 <link rel="preload" href="css/base.css" as="style">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');
+// 주소가 가리키는 화면을 처음부터 그립니다. 다 불러오면 app.js가 이 줄을 지웁니다
+(function () { var id = location.hash.slice(1); if (!/^[a-z][a-z-]*$/.test(id)) id = 'study'; if (/-[a-f]$/.test(id) || id === 'life') id = 'more'; var s = document.createElement('style'); s.id = 'first'; s.textContent = 'main > section:not(#' + id + '), ' + (id === 'sites' ? '.none' : 'footer') + ' { display: none; }'; if (id !== 'study') { s.textContent += ' main > section { visibility: hidden; }'; setTimeout(function () { s.remove(); }, 5000); } document.head.append(s); document.documentElement.dataset.tab = id; }());</script>
 </head>
 <body>
 <a class="skip" href="#main">놀이로 바로 가기</a>
@@ -36,7 +38,7 @@
 <header class="nav">
   <a class="nav__mark" href="#study" aria-label="초등학생 학습도움 처음으로"><img src="images/app-192.png" width="192" height="192" alt=""><b><span>초등학생 </span>학습도움</b></a>
   <button class="who-open js-only" id="who-open" type="button" aria-haspopup="dialog">이름 넣기</button>
-  <label class="grade js-only"><span class="visually-hidden">학년 고르기</span><select id="grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></label>
+  <label class="grade js-only"><span class="visually-hidden">학년 고르기</span><select id="grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label>
   <nav aria-label="화면 고르기">
     <a href="#study"><img src="images/j/tab-study.webp" width="128" height="128" alt="">학습관</a><a href="#stamp"><img src="images/j/tab-stamp.webp" width="128" height="128" alt="">도장</a><a href="#habit"><img src="images/j/tab-habit.webp" width="128" height="128" alt="">습관</a><a class="js-only" href="#cal"><img src="images/j/tab-cal.webp" width="128" height="128" alt="">달력</a><a href="#install"><img src="images/j/tab-set.webp" width="128" height="128" alt="">설정</a><a href="#sites"><img src="images/j/tab-site.webp" width="128" height="128" alt="">사이트</a>
   </nav>
@@ -77,6 +79,9 @@
       <input type="radio" name="new-grade" id="new-1" value="1" checked><label for="new-1">1학년</label>
       <input type="radio" name="new-grade" id="new-2" value="2"><label for="new-2">2학년</label>
       <input type="radio" name="new-grade" id="new-3" value="3"><label for="new-3">3학년</label>
+      <input type="radio" name="new-grade" id="new-4" value="4"><label for="new-4">4학년</label>
+      <input type="radio" name="new-grade" id="new-5" value="5"><label for="new-5">5학년</label>
+      <input type="radio" name="new-grade" id="new-6" value="6"><label for="new-6">6학년</label>
     </fieldset>
     <div class="who__more">
       <button class="btn btn--primary" id="who-save" type="submit">시작하기</button>
@@ -114,7 +119,7 @@
           <a class="btn btn--primary" id="now-go" href="#word">시작하기</a>
         </div>
       </div>
-      <ul class="rooms" id="study-list"><li><a class="room" href="#word" data-room="word"><img src="images/j/word.webp" width="384" height="384" alt=""><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span></a></li><li><a class="room" href="#math" data-room="math"><img src="images/j/math.webp" width="384" height="384" alt=""><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span></a></li><li class="js-only"><a class="room" href="#look-a" data-room="look"><img src="images/j/look.webp" width="384" height="384" alt=""><span class="room__text"><strong>시계와 모양</strong><span>시계, 돈, 모양, 규칙</span></span></a></li><li class="js-only"><a class="room" href="#read-a" data-room="read"><img src="images/j/read.webp" width="384" height="384" alt=""><span class="room__text"><strong>글 읽기</strong><span>세 줄 글</span></span></a></li><li class="js-only"><a class="room" href="#life-a" data-room="life"><img src="images/j/life.webp" width="384" height="384" alt=""><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span></a></li><li class="js-only"><a class="room" href="#nature-a" data-room="nature"><img src="images/j/nature.webp" width="384" height="384" alt=""><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span></a></li><li class="js-only"><a class="room" href="#trace" data-room="trace"><img src="images/j/trace.webp" width="384" height="384" alt=""><span class="room__text"><strong>글자 쓰기</strong><span>손가락으로 따라 쓰기</span></span></a></li><li class="js-only"><a class="room" href="#dictation" data-room="dictation"><img src="images/j/dictation.webp" width="384" height="384" alt=""><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span></a></li></ul>
+      <ul class="rooms" id="study-list"><li><a class="room" href="#word" data-room="word"><img loading="lazy" src="images/j/word.webp" width="384" height="384" alt=""><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span></a></li><li><a class="room" href="#math" data-room="math"><img loading="lazy" src="images/j/math.webp" width="384" height="384" alt=""><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span></a></li><li class="js-only"><a class="room" href="#look-a" data-room="look"><img loading="lazy" src="images/j/look.webp" width="384" height="384" alt=""><span class="room__text"><strong>시계와 모양</strong><span>시계, 돈, 모양, 규칙</span></span></a></li><li class="js-only"><a class="room" href="#read-a" data-room="read"><img loading="lazy" src="images/j/read.webp" width="384" height="384" alt=""><span class="room__text"><strong>글 읽기</strong><span>세 줄 글</span></span></a></li><li class="js-only"><a class="room" href="#life-a" data-room="life"><img loading="lazy" src="images/j/life.webp" width="384" height="384" alt=""><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span></a></li><li class="js-only"><a class="room" href="#nature-a" data-room="nature"><img loading="lazy" src="images/j/nature.webp" width="384" height="384" alt=""><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span></a></li><li class="js-only"><a class="room" href="#trace" data-room="trace"><img loading="lazy" src="images/j/trace.webp" width="384" height="384" alt=""><span class="room__text"><strong>글자 쓰기</strong><span>손가락으로 따라 쓰기</span></span></a></li><li class="js-only"><a class="room" href="#dictation" data-room="dictation"><img loading="lazy" src="images/j/dictation.webp" width="384" height="384" alt=""><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span></a></li></ul>
     </div>
     <div class="study__foot js-only">
       <p>국어와 수학을 끝내면 도장을 받아요. 다른 과목은 별을 하나씩 받아요.</p>
@@ -166,8 +171,8 @@
       <fieldset class="seg play__tools"><legend class="visually-hidden">셈 고르기</legend>
         <input type="radio" name="op" id="op-add" value="+" checked><label for="op-add">더하기</label>
         <input type="radio" name="op" id="op-sub" value="-"><label for="op-sub">빼기</label>
-        <input type="radio" name="op" id="op-mul" value="×" data-grade="23" hidden><label for="op-mul" data-grade="23" hidden>곱하기</label>
-        <input type="radio" name="op" id="op-div" value="÷" data-grade="3" hidden><label for="op-div" data-grade="3" hidden>나누기</label>
+        <input type="radio" name="op" id="op-mul" value="×" hidden><label for="op-mul" hidden>곱하기</label>
+        <input type="radio" name="op" id="op-div" value="÷" hidden><label for="op-div" hidden>나누기</label>
       </fieldset>
     </div>
     <div class="play__scene" id="math-scene"><div class="berries" id="math-berries" aria-hidden="true"></div></div>
@@ -447,7 +452,7 @@
       <div class="now" data-room="life">
         <div class="now__pic"><img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""></div>
         <div class="now__text">
-          <h3 data-two="스스로 하는 2학년이에요" data-three="스스로 하는 3학년이에요">학교 갈 준비, 할 수 있어요</h3>
+          <h3 data-more="스스로 하는 N학년이에요">학교 갈 준비, 할 수 있어요</h3>
           <p>해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
           <span class="room__bar js-only" id="ready-bar" aria-hidden="true"></span>
           <p class="ready__done" id="ready-msg" role="status"></p>
@@ -461,7 +466,7 @@
         <li><label><input type="checkbox" name="ready-toilet"><img class="todo__pic" src="images/h/soap.webp" width="384" height="384" loading="lazy" alt=""><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
         <li class="is-wide"><label><input type="checkbox" name="ready-hello"><img class="todo__pic" src="images/i/talk.webp" width="384" height="384" loading="lazy" alt=""><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
       </ul>
-      <ul class="todo todo--cards" data-grade="23" hidden>
+      <ul class="todo todo--cards" data-grade="23456" hidden>
         <li><label><input type="checkbox" name="two-homework"><img class="todo__pic" src="images/j/print.webp" width="384" height="384" loading="lazy" alt=""><span>숙제를 스스로 해요</span><small>놀기 전에 먼저 하기</small></label></li>
         <li><label><input type="checkbox" name="two-bag"><img class="todo__pic" src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><span>준비물을 전날 챙겨요</span><small>알림장을 보고 하나씩</small></label></li>
         <li><label><input type="checkbox" name="two-clock"><img class="todo__pic" src="images/j/look.webp" width="384" height="384" loading="lazy" alt=""><span>시계를 보고 몇 시 몇 분인지 말해요</span><small>긴바늘과 짧은바늘 살피기</small></label></li>
@@ -974,14 +979,43 @@
   </section>
 
   <section class="container sites" id="sites">
-    <h2>어른과 함께 여는 학습 사이트</h2>
+    <h2>학습 사이트 모음</h2>
+    <p class="lead">어른과 함께 골라 열어요. 모두 무료로 쓸 수 있어요.</p>
+    <div class="sites__pick js-only">
+      <fieldset class="seg"><legend class="visually-hidden">무엇을 찾나요</legend><input type="radio" name="site" id="site-0" value="" checked><label for="site-0">모두</label><input type="radio" name="site" id="site-1" value="print"><label for="site-1">학습지</label><input type="radio" name="site" id="site-2" value="study"><label for="site-2">공부</label><input type="radio" name="site" id="site-3" value="book"><label for="site-3">책</label></fieldset>
+      <label class="sites__mine"><input type="checkbox" id="site-mine"> <span id="site-mine-text">우리 학년에 맞는 곳만</span></label>
+    </div>
+    <div class="site" data-site="print">
+    <h3>뽑아서 푸는 학습지</h3>
+    <p class="site__own js-only">우리 사이트에서도 날마다 새 학습지를 뽑아요. <a href="#print">종이 학습지 열기</a></p>
     <ul class="places">
-      <li style="--room: var(--color-room-english)"><img src="images/i/talk.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://pengtalk-student.ebse.co.kr/" target="_blank" rel="noopener">AI 펭톡</a><span>3학년부터 하는 영어 말하기 연습. EBS 회원으로 로그인해요.</span><span>EBS</span></div></li>
-      <li style="--room: var(--color-room-math)"><img src="images/i/map.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a><span>게임처럼 푸는 초등 수학</span><span>한국교육학술정보원</span></div></li>
-      <li style="--room: var(--color-room-life)"><img src="images/i/korean.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a><span>1학년 1학기 국어 강의</span><span>EBS 초등</span></div></li>
-      <li style="--room: var(--color-room-nature)"><img src="images/i/tv.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1~3학년 과목별 강의 찾기</span><span>EBS</span></div></li>
-      <li style="--room: var(--color-room-look)"><img src="images/i/story.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a><span>우리말로도 듣는 그림책 영상</span><span>국립어린이청소년도서관</span></div></li>
+      <li data-for="012345" style="--room: var(--color-room-look)"><img src="images/j/print.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://printitos.com/ko/worksheets/" target="_blank" rel="noopener">프린티토스</a></h4><p>미로, 숫자 색칠, 스도쿠, 점잇기, 따라쓰기, 구구단</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>유아부터 초등 5학년</dd><dt>비용</dt><dd>무료로 인쇄</dd><dt>쓰는 법</dt><dd>설정을 고르면 매번 새 학습지가 나와요</dd></dl></li>
+      <li data-for="012" style="--room: var(--color-room-word)"><img src="images/j/trace.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://5minprint.com/" target="_blank" rel="noopener">5분프린트</a></h4><p>한글, 수학, 영어, 한자를 한 장씩</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>만 3세부터 초등 2학년</dd><dt>비용</dt><dd>무료로 인쇄</dd><dt>쓰는 법</dt><dd>A4 PDF를 보고 뽑아요. 잉크 아끼기도 있어요</dd></dl></li>
+      <li data-for="012" style="--room: var(--color-room-life)"><img src="images/h/diary.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://hyeriming.com/" target="_blank" rel="noopener">해리밍</a></h4><p>색칠공부, 종이 스퀴시, 만들기, 이름표</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>유아부터 초등 저학년</dd><dt>비용</dt><dd>집과 교실에서 쓰면 무료</dd><dt>쓰는 법</dt><dd>A4로 인쇄하거나 PDF로 받아요</dd></dl></li>
+      <li data-for="123456" style="--room: var(--color-room-math)"><img src="images/j/math.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://www.11math.com/" target="_blank" rel="noopener">일일수학</a></h4><p>학년, 학기, 단원별 연산 문제지</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>1학년부터 6학년</dd><dt>비용</dt><dd>가입 없이 무료</dd><dt>쓰는 법</dt><dd>인쇄하고, 답은 문제지의 QR코드로 봐요</dd></dl></li>
     </ul>
+    </div>
+    <div class="site" data-site="study">
+    <h3>화면으로 배우기</h3>
+    <ul class="places">
+      <li data-for="123456" style="--room: var(--color-room-nature)"><img src="images/i/tv.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a></h4><p>국어, 수학, 사회, 과학, 영어 강의</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>1학년부터 6학년</dd><dt>비용</dt><dd>강의 무료, 교재는 따로</dd><dt>쓰는 법</dt><dd>끝까지 들으려면 로그인해요</dd></dl></li>
+      <li data-for="1" style="--room: var(--color-room-word)"><img src="images/i/korean.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a></h4><p>1학년 1학기 국어 강의</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>1학년</dd><dt>비용</dt><dd>강의 무료, 교재는 따로</dd><dt>쓰는 법</dt><dd>EBS 초등 안에 있어요</dd></dl></li>
+      <li data-for="123456" style="--room: var(--color-room-look)"><img src="images/j/again.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://ai-plus.ebs.co.kr/" target="_blank" rel="noopener">EBS AI 단추 플러스</a></h4><p>아이 실력에 맞춰 문제를 골라 줘요</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>초등, 중등, 고등</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>EBS 계정으로 로그인해요</dd></dl></li>
+      <li data-for="123456" style="--room: var(--color-room-math)"><img src="images/i/map.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a></h4><p>게임처럼 푸는 초등 수학</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>1학년부터 6학년</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>가입은 컴퓨터로, 그다음 웹이나 앱에서 써요</dd></dl></li>
+      <li data-for="3456" style="--room: var(--color-room-english)"><img src="images/i/talk.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://pengtalk-student.ebse.co.kr/" target="_blank" rel="noopener">AI 펭톡</a></h4><p>펭수와 하는 영어 말하기</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>3학년부터 6학년</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>EBS 회원으로 로그인해요</dd></dl></li>
+      <li data-for="3456" style="--room: var(--color-room-social)"><img src="images/j/social.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://www.edunet.net/" target="_blank" rel="noopener">에듀넷 티클리어</a></h4><p>과목별 자료와 단원평가 문제</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>3학년부터</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>가입해요. 만 14세 미만은 보호자가 동의해요</dd></dl></li>
+      <li data-for="3456" style="--room: var(--color-room-science)"><img src="images/h/tidy.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://playentry.org/" target="_blank" rel="noopener">엔트리</a></h4><p>블록을 쌓아 만드는 코딩</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>초등학생부터</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>바로 만들고, 저장할 때 로그인해요</dd></dl></li>
+      <li data-for="123456" style="--room: var(--color-room-life)"><img src="images/h/bag.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://kasem.safekorea.go.kr/" target="_blank" rel="noopener">국민안전교육플랫폼</a></h4><p>교통, 재난 안전 영상과 자료</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>유아부터 어른까지</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>로그인 없이 봐요</dd></dl></li>
+    </ul>
+    </div>
+    <div class="site" data-site="book">
+    <h3>책과 이야기</h3>
+    <ul class="places">
+      <li data-for="0123" style="--room: var(--color-room-nature)"><img src="images/i/story.webp" width="288" height="288" loading="lazy" alt=""><div><h4><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a></h4><p>우리말로도 듣는 그림책 영상</p></div><span class="place__go" aria-hidden="true">열기</span><dl><dt>대상</dt><dd>유아부터 초등 저학년</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>로그인 없이 봐요</dd></dl></li>
+      <li data-for="0123456" style="--room: var(--color-room-english)"><img src="images/h/read.webp" width="288" height="288" loading="lazy" alt=""><div><h4><strong>동네 도서관 전자책</strong></h4><p>어린이 전자책과 오디오북 빌리기</p></div><dl><dt>대상</dt><dd>누구나</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>우리 동네 도서관에 가입하고, 도서관이 알려 주는 앱으로 빌려요</dd></dl></li>
+    </ul>
+    </div>
+    <p class="sites__note">주소와 내용은 2026년 12월에 확인했어요. 사이트 사정에 따라 바뀔 수 있어요.</p>
   </section>
 </main>
 
@@ -1013,6 +1047,10 @@
 <script src="js/look.js"></script>
 <script src="js/plus.js"></script>
 <script src="js/read.js"></script>
+<script src="js/g4.js"></script>
+<script src="js/g5.js"></script>
+<script src="js/g6.js"></script>
+<script src="js/high.js"></script>
 <script src="js/trace.js"></script>
 <script src="js/cal.js"></script>
 <script src="js/app.js"></script>

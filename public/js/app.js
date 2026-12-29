@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('599e5b8c46');
+(window.BUILD ??= []).push('df333e70dd');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -515,12 +515,14 @@
       ['s/town-11', '박물관에서는', '조용히', '걸어요.', '조용이', '조용희'],
       ['butterfly', '나비가 꽃에', '가볍게', '앉아요.', '가볍개', '가벼께'],
     ]],
-  ], 3: window.MORE.korean.map(([word, about, ask, means, rows]) => [word, about, rows, ask, means]) };
+  ], 3: window.MORE.korean.map(([word, about, ask, means, rows]) => [word, about, rows, ask, means]), ...window.MORE.high };
   const WORDS = TOPICS[1].flatMap(([, , rows]) => rows.map(([word, img, gap, a, b, hint]) => ({ word, img: wordArt(img), alt: '', drawing: true, gap, wrong: [a, b], hint })));
   const LINES = TOPICS[2].flatMap(([, , rows]) => rows.map(([img, pre, right, post, ...wrong]) => ({ img: wordArt(img), get alt() { return ALT[img] ?? artName(img); }, drawing: true, pre: `${pre} `, right, post: post === '.' ? '.' : ` ${post}`, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` })));
-  const TERMS = TOPICS[3].flatMap(([, , rows, ask]) => rows.map(([pre, right, post, ...wrong]) => ({ pre, right, post, wrong, ask, full: `${pre}${right}${post}` })));
+  // 3학년부터는 빈칸에 알맞은 말을 고르는 문장입니다
+  const TERMS = Object.fromEntries([3, 4, 5, 6].map((g) => [g, TOPICS[g].flatMap(([, , rows, ask]) => rows.map(([pre, right, post, ...wrong]) => ({ pre, right, post, wrong, ask, full: `${pre}${right}${post}` })))]));
   const SUBJECTS = Object.fromEntries(Object.entries(window.MORE.subjects).map(([g, all]) => [g, all.map(([id, name, rows]) => ({ id, name, rows }))]));
-  const GRADES = [1, 2, 3];
+  const GRADES = [1, 2, 3, 4, 5, 6];
+  const isEnglish = (id) => id.startsWith('english');
   const gradeOf = (v) => (GRADES.includes(v) ? v : 1);
 
   const canSpeak = 'speechSynthesis' in window;
@@ -612,7 +614,7 @@
   const dateOf = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(dateOf(s)) === s;
   const later = (s, n) => { const d = dateOf(s); d.setDate(d.getDate() + n); return iso(d); };
-  const bank = (g) => [WORDS, LINES, TERMS][g - 1];
+  const bank = (g) => (g === 1 ? WORDS : g === 2 ? LINES : TERMS[g]);
   const DAILY_MORE = 3;
   const DAILY_DICT = 5;
   const subjectIds = GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.id));
@@ -724,9 +726,43 @@
     changed();
   };
   const signOf = (op) => OPS[op][0];
+  const SUM = /^([\d_/.]+)([-+×÷])([\d_/.]+)$/;
   // 나누어떨어지지 않으면 '3⋯2'처럼 몫과 나머지를 함께 답으로 씁니다
-  const work = ({ a, b, op }) => (op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a % b ? `${Math.floor(a / b)}⋯${a % b}` : a / b);
-  const aloud = (n) => String(n).replace('⋯', ', 나머지 ');
+  /* 분수와 소수는 '3/5', '1_2/5'(1과 5분의 2), '0.7'처럼 글로 적어 두고, 계산은 [분자, 분모]로 합니다 */
+  const FRAC = /((?:\d+_)?\d+\/\d+)/;
+  const tok = (t) => (/^\d+$/.test(t) ? Number(t) : t);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const ratio = (x) => {
+    const t = String(x);
+    if (t.includes('/')) { const [n, d] = t.split('_').at(-1).split('/').map(Number); return [(t.includes('_') ? parseInt(t, 10) : 0) * d + n, d]; }
+    const p = (t.split('.')[1] ?? '').length;
+    return [Math.round(Number(t) * 10 ** p), 10 ** p];
+  };
+  const asFrac = (n, d, keep) => { const k = keep ? 1 : gcd(n, d); const [x, y] = [n / k, d / k]; const w = Math.floor(x / y); return x % y ? `${w ? `${w}_` : ''}${x % y}/${y}` : w; };
+  const asDot = (v) => tok(String(Number(v.toFixed(4))));
+  // 분모가 같은 분수의 더하기와 빼기는 4학년 셈이라 약분하지 않습니다
+  const keeps = ({ a, b, op }) => '+-'.includes(op) && ratio(a)[1] === ratio(b)[1];
+  const finer = (q) => {
+    const [[n, d], [m, e]] = [ratio(q.a), ratio(q.b)];
+    const [x, y] = q.op === '×' ? [n * m, d * e] : q.op === '÷' ? [n * e, d * m] : d === e ? [n + (q.op === '+' ? m : -m), d] : [n * e + (q.op === '+' ? m * d : -m * d), d * e];
+    return FRAC.test(`${q.a} ${q.b}`) ? (x < 0 ? -1 : asFrac(x, y, keeps(q))) : asDot(x / y);
+  };
+  const work = ({ a, b, op }) => (typeof a === 'string' || typeof b === 'string' ? finer({ a, b, op }) : op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a % b ? `${Math.floor(a / b)}⋯${a % b}` : a / b);
+  const wa = (n) => ('013678'.includes(String(n).at(-1)) ? '과' : '와');
+  const aloud = (n) => String(n).replace(/(?:(\d+)_)?(\d+)\/(\d+)/g, (_, w, x, y) => `${w ? `${w}${wa(w)} ` : ''}${y}분의 ${x}`).replace('⋯', ', 나머지 ');
+  // 분수는 가로줄 위아래로 그립니다
+  const drawn = (t) => String(t).split(FRAC).filter(Boolean).map((x) => {
+    if (!FRAC.test(x)) return x;
+    const [n, d] = x.split('_').at(-1).split('/');
+    const e = make('span', 'frac', '');
+    const bar = make('span', 'frac__bar', '');
+    bar.append(make('span', '', n), make('span', '', d));
+    bar.setAttribute('aria-hidden', 'true');
+    if (x.includes('_')) { const w = make('span', '', parseInt(x, 10)); w.setAttribute('aria-hidden', 'true'); e.append(w); }
+    e.append(bar, make('span', 'visually-hidden', aloud(x)));
+    return e;
+  });
+  const faced = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...drawn(t)); return e; };
   // 저장한 번호로 문제를 다시 만듭니다. 없어진 문제면 null입니다
   const itemOf = (k) => {
     const [type, id, rest] = k.split(':');
@@ -741,18 +777,18 @@
       const row = g && SUBJECTS[g].find((x) => x.id === id).rows[Number(rest)];
       if (!row) return null;
       const pic = row[0][0] === '@' ? row[0].slice(1) : '';
-      const english = id === 'english';
+      const english = isEnglish(id);
       if (row[6]) return { g, id, pic: '', story: row[6], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       if (row[5]) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       return { g, id, pic: pic && wordPic(pic), drawing: !!pic, ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
     }
-    const m = /^(\d+)([-+×÷])(\d+)$/.exec(rest ?? '');
+    const m = SUM.exec(rest ?? '');
     if (type !== 's' || !m) return null;
-    const q = { a: Number(m[1]), op: m[2], b: Number(m[3]) };
+    const q = { a: tok(m[1]), op: m[2], b: tok(m[3]) };
     const g = Number(id);
     const n = work(q);
     if (n < 0 || !q.b || (q.op === '÷' && g < 3 && q.a % q.b)) return null;
-    return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), tell: `${q.a} ${signOf(q.op)} ${q.b} = ${n}` };
+    return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), tell: aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`) };
   };
   // 오늘의 문제에 이미 들어 있으면 ‘다시 풀기’에는 다음 날 냅니다
   const isToday = (k) => {
@@ -772,7 +808,7 @@
     const left = againLeft();
     return [
       ...(again + left ? [['again', '다시 풀기', left ? `틀렸던 문제 ${left}개` : '오늘은 다 풀었어요', again, again + left]] : []),
-      ['word', '국어', grade === 3 ? `오늘의 낱말 ‘${syl}’, ${about}` : `오늘의 글자 ‘${syl}’, ${about}`, daily[grade].words.length, DAILY_WORDS],
+      ['word', '국어', grade > 2 ? `오늘의 낱말 ‘${syl}’, ${about}` : `오늘의 글자 ‘${syl}’, ${about}`, daily[grade].words.length, DAILY_WORDS],
       ['math', '수학', SUM_ABOUT[grade][term() - 1], daily[grade].sums, DAILY_SUMS],
       ...SUBJECTS[grade].map((x) => [x.id, x.name, ABOUT[x.id], daily.more[x.id].length, DAILY_MORE]),
       ...(grade === 1 ? [['trace', '글자 쓰기', '손가락으로 따라 쓰기', daily.more.trace.length, DAILY_MORE]] : []),
@@ -780,7 +816,7 @@
     ];
   };
   // 과목마다 그림과 색이 하나씩 있습니다. 색은 css의 data-room이 정합니다
-  const ART = { again: 'again', trace: 'trace', 'read-a': 'read', 'read-b': 'read', 'read-c': 'read', word: 'word', math: 'math', 'look-a': 'look', 'look-b': 'look', 'look-c': 'look', 'life-a': 'life', 'life-b': 'life', 'nature-a': 'nature', 'nature-b': 'nature', english: 'english', social: 'social', science: 'science', dictation: 'dictation', diary: 'diary', print: 'print' };
+  const ART = { again: 'again', trace: 'trace', 'read-a': 'read', 'read-b': 'read', 'read-c': 'read', word: 'word', math: 'math', 'look-a': 'look', 'look-b': 'look', 'look-c': 'look', 'life-a': 'life', 'life-b': 'life', 'nature-a': 'nature', 'nature-b': 'nature', ...Object.fromEntries(['look', 'read', 'english', 'social', 'science'].flatMap((x) => ['d', 'e', 'f'].map((c) => [`${x}-${c}`, x]))), english: 'english', social: 'social', science: 'science', dictation: 'dictation', diary: 'diary', print: 'print' };
   const artOf = (id) => { const i = new Image(); i.alt = ''; i.width = 384; i.height = 384; i.src = `images/j/${ART[id] ?? id}.webp`; return i; };
   const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
   const roomCard = (id, name, about, n = 0, of = 0) => {
@@ -850,9 +886,9 @@
     $('#end').showModal();
     $('#end-go').focus({ preventScroll: true });
   };
-  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', english: '인사말과 낱말 듣기', social: '지도, 고장, 옛날과 오늘날', science: '자석, 동물, 지구와 달' };
+  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', 'look-d': '각도, 도형, 그래프', 'look-e': '약수, 넓이, 평균', 'look-f': '비율, 부피, 원', 'read-d': '이야기와 정보 글', 'read-e': '이야기와 정보 글', 'read-f': '이야기와 정보 글', 'english-d': '낱말과 짧은 문장', 'english-e': '생활 표현과 낱말', 'english-f': '생활 표현과 낱말', 'social-d': '지역, 지도, 경제', 'social-e': '우리 국토와 역사', 'social-f': '민주주의, 경제, 세계', 'science-d': '식물, 물, 땅', 'science-e': '빛, 별, 생물', 'science-f': '기체, 전기, 계절', english: '인사말과 낱말 듣기', social: '지도, 고장, 옛날과 오늘날', science: '자석, 동물, 지구와 달' };
 
-  /* 낱말 (1학년), 맞춤법 문장 (2학년), 국어 문장 (3학년) */
+  /* 낱말 (1학년), 맞춤법 문장 (2학년), 국어 문장 (3학년부터) */
   const slot = $('.quiz__photo');
   const spot = (g) => (at[g] - startOf(g) + bank(g).length) % bank(g).length;
   const moreWord = (g, now) => extraOf(`word${g}`, bank(g).length, DAILY_WORDS, `w:${g}:`, now);
@@ -869,14 +905,15 @@
   const rightOf = (q) => q.right ?? q.word[q.gap];
   const load = (key, ok) => { const v = store.get(key, []); return new Set(Array.isArray(v) ? v.filter(ok) : []); };
   const NAMES = new Set([...Object.values(PICS), ...WORDS.map((x) => x.word)]);
-  const KEPT = { 1: 'words', 2: 'lines', 3: 'terms' };
-  const loadKept = () => ({ 1: load('words', (w) => NAMES.has(w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)), 3: load('terms', (w) => TERMS.some((x) => x.right === w)) });
+  // 3학년부터는 한곳에 모아 두고 학년마다 제 것만 보여 줍니다
+  const KEPT = { 1: 'words', 2: 'lines' };
+  const loadKept = () => ({ 1: load('words', (w) => NAMES.has(w)), 2: load('lines', (w) => LINES.some((x) => x.right === w)), ...Object.fromEntries(Object.entries(TERMS).map(([g, all]) => [g, load('terms', (w) => all.some((x) => x.right === w))])) });
   let kept = loadKept();
   const showKept = () => {
     const set = kept[grade];
     const [name, all] = grade > 1 ? ['내가 맞힌 말', bank(grade).length] : ['내가 모은 낱말', NAMES.size];
     $('#word-kept').classList.toggle('is-list', set.size > 0);
-    $('#word-kept').textContent = set.size ? [...set].slice(-12).join(grade === 3 ? ', ' : ' ') : '맞히면 여기에 붙어요.';
+    $('#word-kept').textContent = set.size ? [...set].slice(-12).join(grade > 2 ? ', ' : ' ') : '맞히면 여기에 붙어요.';
     $('.strip__label').textContent = !set.size ? name : set.size < all ? `${name} ${set.size}개` : grade > 1 ? '모두 바르게 맞혔어요!' : '낱말을 모두 모았어요!';
   };
   const watch = (img) => {
@@ -901,16 +938,20 @@
     b.addEventListener('click', () => talk([SOUND[c] ?? c]));
     return b;
   };
-  const askMake = () => { const [it] = topicAt(startOf(grade)); return grade === 3 ? [`오늘의 낱말은 ${it}.`, '무슨 뜻일까요?'] : [`오늘의 글자는 ${it}.`, `${josa(STEP[Math.min(step, partsOf(it).length - 1)], '을', '를')} 골라요.`]; };
+  const askMake = () => { const [it] = topicAt(startOf(grade)); return grade > 2 ? [`오늘의 낱말은 ${it}.`, '무슨 뜻일까요?'] : [`오늘의 글자는 ${it}.`, `${josa(STEP[Math.min(step, partsOf(it).length - 1)], '을', '를')} 골라요.`]; };
   const askWord = () => [quiz().hint, '무엇일까요?'];
-  const gapped = (pre, post) => `${pre.trim()}, 빈칸${post === '.' ? '.' : `, ${post.trim()}`}`;
+  const gapped = (pre, post) => {
+    // 빈칸을 따옴표로 감싼 문장은 따옴표를 떼고 읽습니다
+    const [a, b] = /‘$/.test(pre.trim()) ? [pre.trim().slice(0, -1), post.trim().replace(/^’/, '')] : [pre, post];
+    return `${a.trim()}${a.trim() ? ', ' : ''}빈칸${b === '.' ? '.' : `, ${b.trim()}`}`;
+  };
   const madeKey = () => `${today()}/${grade}`;
   let remake = false;
   let step = 0;
   const making = () => remake || (store.get('made', '') !== madeKey() && !daily[grade].words.length);
   const showTopic = () => {
     const [syl] = topicAt(startOf(grade));
-    if (grade === 3) {
+    if (grade > 2) {
       $('#word-topic').replaceChildren(make('span', 'topic__jamo topic__syl topic__word', syl));
       $('#word-topic').setAttribute('aria-label', `오늘의 낱말 ${syl}, 뜻 다시 보기`);
       return;
@@ -930,7 +971,7 @@
   // 긴 보기와, 띄어 쓴 자리만 다른 보기는 줄이 바뀌지 않게 한 줄에 하나씩 놓습니다
   const needRows = (all) => all.some((c) => c.length > (innerWidth < 384 ? 5 : 6)) || new Set(all.map((c) => c.replaceAll(' ', ''))).size < all.length;
   const rowsIfLong = (box, all) => { box.classList.add('choices--line'); box.classList.toggle('choices--rows', needRows(all)); };
-  // 3학년은 글자 대신 오늘의 낱말 뜻을 먼저 봅니다
+  // 3학년부터는 글자 대신 오늘의 낱말 뜻을 먼저 봅니다
   const drawMeaning = () => {
     const [word, , , , means] = topicAt(startOf(grade));
     bigWord(word);
@@ -964,7 +1005,7 @@
     }));
   };
   const drawMake = () => {
-    if (grade === 3) { drawMeaning(); return; }
+    if (grade > 2) { drawMeaning(); return; }
     const [syl] = topicAt(startOf(grade));
     const parts = partsOf(syl);
     const last = step >= parts.length;
@@ -1013,12 +1054,12 @@
   const drawWord = () => {
     showTopic();
     step = 0;
-    if (making()) { $('#word-turn').textContent = grade === 3 ? '오늘의 낱말' : '오늘의 글자'; drawMake(); return; }
+    if (making()) { $('#word-turn').textContent = grade > 2 ? '오늘의 낱말' : '오늘의 글자'; drawMake(); return; }
     playNo('word', daily[grade].words.length, DAILY_WORDS);
     $('#word-big').disabled = true;
     const q = quiz();
     const two = grade > 1;
-    $('#word-title').textContent = grade === 3 ? '알맞은 말을 찾아요' : two ? '바르게 쓴 말을 찾아요' : '그림 보고 글자를 찾아요';
+    $('#word-title').textContent = grade > 2 ? '알맞은 말을 찾아요' : two ? '바르게 쓴 말을 찾아요' : '그림 보고 글자를 찾아요';
     $('#word-next').textContent = two ? '다음 문장' : '다음 낱말';
     if (q.img) {
       slot.classList.toggle('is-drawing', !!q.drawing);
@@ -1073,7 +1114,7 @@
     const got = two ? q.right : q.word;
     kept[grade].delete(got);
     kept[grade].add(got);
-    store.set(KEPT[grade], [...kept[grade]]);
+    store.set(KEPT[grade] ?? 'terms', grade > 2 ? [...new Set(Object.keys(TERMS).flatMap((g) => [...kept[g]]))] : [...kept[grade]]);
     changed();
     showKept();
     const p = spot(grade);
@@ -1093,17 +1134,28 @@
   });
   $('#word-topic').addEventListener('click', () => { remake = true; drawWord(); if (listening) autoRead('word'); else chat(...askMake()); });
   $('#word-big').addEventListener('click', () => talk([$('#word-big').textContent]));
-  READ.word = () => talk(making() ? askMake() : grade === 3 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']);
+  READ.word = () => talk(making() ? askMake() : grade > 2 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']);
 
-  /* 셈. 학교에서 배우는 차례에 맞춰 학기마다 바뀝니다. 답은 언제나 999를 넘지 않습니다
+  /* 셈. 학교에서 배우는 차례에 맞춰 학기마다 바뀝니다. 3학년까지는 답이 999를 넘지 않습니다
      1학년: 9까지의 셈, 2학기에는 10을 넘는 덧셈과 뺄셈
      2학년: 두 자리 수 더하기와 빼기, 2학기에는 곱셈구구까지
-     3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나눗셈. 2학기에는 더 큰 곱셈과 나머지가 있는 나눗셈 */
+     3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나눗셈. 2학기에는 더 큰 곱셈과 나머지가 있는 나눗셈
+     4학년: 세 자리 수와 두 자리 수의 곱셈과 나눗셈, 2학기에는 분모가 같은 분수와 소수의 더하기와 빼기
+     5학년: 분모가 다른 분수의 더하기와 빼기, 2학기에는 분수와 소수의 곱하기
+     6학년: 분수와 소수를 자연수로 나누기, 2학기에는 분수와 소수로 나누기 */
   const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'], '÷': ['÷', '나누기'] };
   let sum = { a: 3, b: 2, op: '+' };
   // 수를 읽는 말: 342는 '삼백'과 '사십이'로 나눠 읽습니다
   const DIGIT = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  const upTo99 = (n) => `${n > 19 ? DIGIT[Math.floor(n / 10)] : ''}${n > 9 ? '십' : ''}${DIGIT[n % 10]}` || '영';
   const inWords = (n) => {
+    if (typeof n === 'string' && n.includes('/')) {
+      const [x, d] = n.split('_').at(-1).split('/').map(Number);
+      const w = n.includes('_') ? parseInt(n, 10) : 0;
+      return [...(w ? [`${upTo99(w)}${wa(w)}`] : []), `${upTo99(d)}분의`, ...inWords(x)];
+    }
+    if (typeof n === 'string') { const [w, dot] = n.split('.'); return [...(w > 99 ? inWords(w - (w % 100)) : []), `${upTo99(w % 100)}점`, ...[...dot].map((x) => DIGIT[x] || '영')]; }
+    if (n > 999) return [...[[10000, '만'], [1000, '천']].map(([k, name]) => { const x = Math.floor(n / k) % 10; return x && `${x > 1 ? DIGIT[x] : ''}${name}`; }), ...(n % 1000 ? inWords(n % 1000) : [])].filter(Boolean);
     const h = Math.floor(n / 100);
     const t = Math.floor((n % 100) / 10);
     const small = `${t ? `${t > 1 ? DIGIT[t] : ''}십` : ''}${DIGIT[n % 10]}`;
@@ -1113,14 +1165,25 @@
   // 헷갈리기 쉬운 틀린 답
   const near = (q, g) => {
     const n = work(q);
+    if (typeof q.a === 'string' || typeof q.b === 'string') {
+      const [[x, d], [i, j], [k, l]] = [n, q.a, q.b].map(ratio);
+      const keep = keeps(q);
+      const swap = q.op === '×' ? [i * l, j * k] : q.op === '÷' ? [i * k, j * l] : [q.op === '+' ? i + k : Math.abs(i - k), j + l];
+      const step = 1 / 10 ** Math.max(...[n, q.a, q.b].map((t) => (String(t).split('.')[1] ?? '').length));
+      const all = FRAC.test(`${q.a} ${q.b}`)
+        ? [swap, [x + 1, d], [x - 1, d], [x + d, d], [x - d, d], [x + 2, d], [x * 2 + 1, d * 2]].filter(([t]) => t > 0).map(([t, y]) => asFrac(t, y, keep))
+        : [x / d + step, x / d - step, x / d + step * 2, x / d + step * 10, x / d - step * 10, ...('×÷'.includes(q.op) ? [(x / d) * 10, x / d / 10] : [])].map(asDot);
+      const of = (t) => ratio(t).reduce((u, v) => u / v);
+      return shuffle([...new Set(all)].filter((t) => of(t) > 0 && !String(t).includes('e') && Math.abs(of(t) - of(n)) > 1e-9 && (ratio(t)[1] < 100 || String(t).includes('.'))));
+    }
     if (typeof n === 'string') {
       const [whole, left] = n.split('⋯').map(Number);
       const say = (w, r) => (r ? `${w}⋯${r}` : w);
       return shuffle([...new Set([say(whole, left + 1 < q.b ? left + 1 : left - 1), say(whole + 1, left), say(whole - 1, left), whole])].filter((x) => x !== n && x !== 0 && !String(x).startsWith('0')));
     }
     const small = g === 1 && q.a < 10 && n < 10;
-    const all = g === 1 ? [n + 1, n - 1, n + 2, n - 2, ...(n > 12 ? [n - 10] : [])] : q.op === '÷' ? [n + 1, n - 1, n + 2, n - 2] : g === 3 ? (q.op === '×' ? [n + 10, n - 10, n + q.a, n - q.a, n + 20, n - 20] : [n + 10, n - 10, n + 100, n - 100, n + 1, n - 1]) : q.op === '×' ? [n + q.a, n - q.a, n + q.b, n - q.b, n + 1, n + 2] : [n + 10, n - 10, n + 1, n - 1, n + 2];
-    return shuffle([...new Set(all)].filter((x) => x >= (g === 1 ? 0 : 1) && x < (small ? 10 : 1000) && x !== n));
+    const all = g === 1 ? [n + 1, n - 1, n + 2, n - 2, ...(n > 12 ? [n - 10] : [])] : q.op === '÷' ? [n + 1, n - 1, n + 2, n - 2] : g > 2 ? (q.op === '×' ? [n + 10, n - 10, n + q.a, n - q.a, n + 20, n - 20] : [n + 10, n - 10, n + 100, n - 100, n + 1, n - 1]) : q.op === '×' ? [n + q.a, n - q.a, n + q.b, n - q.b, n + 1, n + 2] : [n + 10, n - 10, n + 1, n - 1, n + 2];
+    return shuffle([...new Set(all)].filter((x) => x >= (g === 1 ? 0 : 1) && x < (small ? 10 : g > 3 ? 1e5 : 1000) && x !== n));
   };
   // 9까지의 셈은 숫자판에서, 더 큰 셈은 네 답 가운데에서 고릅니다
   const keypad = () => grade === 1 && sum.a < 10 && answer() < 10;
@@ -1129,16 +1192,17 @@
   const drawSum = () => {
     const { a, b, op } = sum;
     const [sign, name] = OPS[op];
-    $('#sum').replaceChildren(make('span', 'tile', a), make('span', 'sum__op', sign), make('span', 'tile', b), make('span', 'sum__op', '='), make('span', 'tile tile--gap', '?'));
+    $('#sum').replaceChildren(faced('span', 'tile', a), make('span', 'sum__op', sign), faced('span', 'tile', b), make('span', 'sum__op', '='), make('span', 'tile tile--gap', '?'));
     $('#sum').setAttribute('role', 'img');
-    $('#sum').setAttribute('aria-label', `${a} ${name} ${b}`);
+    $('#sum').setAttribute('aria-label', `${aloud(a)} ${name} ${aloud(b)}`);
     // 딸기로 셀 수 있는 셈은 딸기를 함께 보여 줍니다
     const berries = grade === 1 && a < 19 && b < 10;
     $('#numbers').classList.toggle('numbers--four', !keypad());
     $('#math-berries').classList.toggle('berries--many', a + (op === '+' ? b : 0) > 9);
-    $('#sum').classList.toggle('sum--long', a > 99);
+    $('#sum').classList.toggle('sum--long', a > 99 || (grade > 3 && !FRAC.test(`${a} ${b}`)));
+    $('#sum').classList.toggle('sum--huge', grade > 3 && String(a).length + String(b).length > 4 && !FRAC.test(`${a} ${b}`));
     $('#numbers').replaceChildren(...options().map(numberKey));
-    playMsg('math', typeof answer() === 'string' ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
+    playMsg('math', String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : grade > 4 && FRAC.test(`${a} ${b}`) ? '답은 더 약분할 수 없는 분수로 골라요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
     // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
     if (!berries) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
     const bunch = (n, gone = 0) => { const g = make('span', 'berries__bunch', ''); g.append(...Array.from({ length: n }, (_, i) => { const e = new Image(); e.src = 'images/s/snack-0.webp'; e.alt = ''; e.width = 256; e.height = 256; if (i >= n - gone) e.className = 'is-gone'; return e; })); return g; };
@@ -1159,9 +1223,60 @@
   };
   const chosenTerm = (g = grade) => { const [at, v] = String(store.get('level', '')).split(':').map(Number); return at === g && [1, 2].includes(v) ? v : 0; };
   const term = (g = grade) => chosenTerm(g) || autoTerm(g);
-  const SUM_ABOUT = { 1: ['9까지 더하기와 빼기', '10이 넘는 더하기와 빼기'], 2: ['두 자리 수 더하기와 빼기', '두 자리 수와 곱셈구구'], 3: ['세 자리 수와 나눗셈', '큰 곱셈과 나머지'] };
+  const SUM_ABOUT = { 1: ['9까지 더하기와 빼기', '10이 넘는 더하기와 빼기'], 2: ['두 자리 수 더하기와 빼기', '두 자리 수와 곱셈구구'], 3: ['세 자리 수와 나눗셈', '큰 곱셈과 나머지'], 4: ['큰 수 곱하기와 나누기', '분수와 소수 더하기와 빼기'], 5: ['분모가 다른 분수 더하기와 빼기', '분수와 소수 곱하기'], 6: ['분수와 소수를 자연수로 나누기', '분수와 소수로 나누기'] };
+  // 분자와 분모를 더 나눌 수 없는 진분수
+  const pure = (d) => { let n; do n = rand(1, d - 1); while (gcd(n, d) > 1); return n; };
+  const less = (x, y) => { const [[a, b], [c, d]] = [ratio(x), ratio(y)]; return a * d < c * b; };
+  // 빼기는 큰 수가 앞에 오게 합니다
+  const lined = (a, b, op) => (op === '-' && less(a, b) ? { a: b, b: a, op } : { a, b, op });
   const randomSum = (op, g) => {
     const second = term(g) === 2;
+    if (g === 4 && !second) {
+      if (op === '×') return { a: rand(101, 999), b: rand(11, 99), op };
+      const b = rand(11, 49);
+      const much = rand(2, Math.min(40, Math.floor(999 / b) - 1));
+      return { a: b * much + (rand(1, 3) === 1 ? 0 : rand(1, b - 1)), b, op };
+    }
+    if (g === 4) {
+      let q;
+      if (rand(1, 2) === 1) {
+        const d = rand(5, 12);
+        const whole = rand(1, 3) === 1 ? `${rand(1, 4)}_` : '';
+        do q = lined(`${whole}${rand(1, d - 1)}/${d}`, `${rand(1, d - 1)}/${d}`, op); while (work(q) <= 0);
+        return q;
+      }
+      const p = 10 ** rand(1, 2);
+      const dot = () => { let n; do n = rand(p === 10 ? 2 : 11, p === 10 ? 99 : 499); while (!(n % 10)); return asDot(n / p); };
+      do q = lined(dot(), dot(), op); while (work(q) <= 0);
+      return q;
+    }
+    if (g === 5 && !second) {
+      let q;
+      do {
+        const [d, e] = [rand(2, 12), rand(2, 12)];
+        if (d === e || (d * e) / gcd(d, e) > 40) continue;
+        q = lined(`${rand(1, 4) === 1 ? `${rand(1, 3)}_` : ''}${pure(d)}/${d}`, `${pure(e)}/${e}`, op);
+      } while (!q || work(q) <= 0);
+      return q;
+    }
+    if (g === 5) {
+      const kind = rand(1, 4);
+      const d = rand(3, 9);
+      if (kind === 1) return { a: `${pure(d)}/${d}`, b: rand(2, 9), op };
+      if (kind === 2) { const e = rand(2, 9); return { a: `${pure(d)}/${d}`, b: `${pure(e)}/${e}`, op }; }
+      const dot = (lo, hi) => { let n; do n = rand(lo, hi); while (!(n % 10)); return asDot(n / 10); };
+      return { a: dot(2, 99), b: kind === 3 ? rand(2, 9) : dot(2, 29), op };
+    }
+    if (g === 6) {
+      const kind = rand(1, 2);
+      const d = rand(3, 9);
+      if (kind === 1 && !second) return { a: `${rand(1, 4) === 1 ? `${rand(1, 2)}_` : ''}${pure(d)}/${d}`, b: rand(2, 9), op };
+      if (kind === 1) { const e = rand(2, 9); let q; do q = { a: `${pure(d)}/${d}`, b: `${pure(e)}/${e}`, op }; while (q.a === q.b); return q; }
+      let b;
+      let n;
+      do [b, n] = [rand(2, second ? 29 : 9), rand(11, 99)]; while (!(b % 10) || !(n % 10) || !((b * n) % 10));
+      return second ? { a: asDot((b * n) / 100), b: asDot(b / 10), op } : { a: asDot((b * n) / 10), b, op };
+    }
     if (g === 3) {
       if (op === '÷') {
         const b = rand(2, 9);
@@ -1203,7 +1318,7 @@
     return op === '+' ? { a: part, b: big - part, op } : { a: big, b: part, op };
   };
   // 오늘의 셈은 배우는 셈을 번갈아 냅니다. 아이가 직접 고르면 고른 셈만 냅니다
-  const turns = () => (grade === 1 || (grade === 2 && term() === 1) ? ['+', '-', '+', '-'] : grade === 2 ? ['+', '-', '×', '×'] : ['+', '-', '×', '÷']);
+  const turns = () => (grade === 1 || (grade === 2 && term() === 1) ? ['+', '-', '+', '-'] : grade === 2 ? ['+', '-', '×', '×'] : grade === 3 ? ['+', '-', '×', '÷'] : { 4: ['×÷×÷', '+-+-'], 5: ['+-+-', '××××'], 6: ['÷÷÷÷', '÷÷÷÷'] }[grade][term() - 1].split(''));
   // 오늘 나온 셈은 다시 내지 않습니다. 틀려서 다시 풀 셈도 ‘틀린 문제’에서 나오니 뺍니다
   const seenSums = () => { const x = store.get('sums', {}) || {}; return x.day === today() && Array.isArray(x.seen) ? x.seen : []; };
   // 지난 사흘 동안 나온 셈
@@ -1231,9 +1346,9 @@
     sum = freshSum(op);
     drawSum();
   };
-  const heard = (n) => (typeof n === 'string' ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
+  const heard = (n) => (String(n).includes('⋯') ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
   const numberKey = (n) => {
-    const b = make('button', 'btn', n);
+    const b = faced('button', 'btn', n);
     if (typeof n === 'string') b.setAttribute('aria-label', aloud(n));
     b.addEventListener('click', () => {
       if (newDay()) return;
@@ -1247,8 +1362,8 @@
       rightOn('math', sumKey());
       $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
       b.classList.add('is-right');
-      $('#sum .tile--gap').replaceWith(make('span', 'tile tile--in', n));
-      $('#sum').setAttribute('aria-label', `${sum.a} ${OPS[sum.op][1]} ${sum.b}, 답은 ${aloud(n)}`);
+      $('#sum .tile--gap').replaceWith(faced('span', 'tile tile--in', n));
+      $('#sum').setAttribute('aria-label', `${aloud(sum.a)} ${OPS[sum.op][1]} ${aloud(sum.b)}, 답은 ${aloud(n)}`);
       const fresh = !sumsDone();
       if (fresh) { daily[grade].sums += 1; saveDaily(); }
       const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
@@ -1284,7 +1399,7 @@
   const drawMore = () => {
     const [ask, right, w1, w2, , look, story] = moreRow();
     drawStory('#more-story', story);
-    const english = subject.id === 'english';
+    const english = isEnglish(subject.id);
     const pic = ask[0] === '@' ? ask.slice(1) : '';
     $('#more-title').textContent = subject.name;
     $('#more-pic').replaceChildren();
@@ -1317,11 +1432,11 @@
   const pickMore = (b, c) => {
     if (newDay()) return;
     const row = moreRow();
-    const english = subject.id === 'english';
+    const english = isEnglish(subject.id);
     if (c !== row[1]) {
       wrongOn(subject.id, moreKey());
       markMiss(b);
-      const again = grade === 3 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?';
+      const again = grade > 2 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?';
       playMsg('more', `괜찮아요. ${again}`, 'miss');
       $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat(again);
@@ -1357,11 +1472,12 @@
   let told = null;
   READ.more = (pressed) => {
     const row = moreRow();
-    if (subject.id === 'english') { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
+    if (isEnglish(subject.id)) { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
     // 글은 글이 바뀔 때 한 번만 저절로 읽고, 단추를 누르면 다시 읽습니다
     const tell = row[6] && (pressed || told !== row[6]) ? row[6] : [];
     told = row[6] ?? told;
-    talk([...tell, row[0], ...[...document.querySelectorAll('#more-choices .btn')].map((x) => x.textContent)]);
+    // 4학년부터는 스스로 읽도록 보기는 읽지 않습니다
+    talk([...tell, row[0], ...(grade > 3 ? [] : [...document.querySelectorAll('#more-choices .btn')].map((x) => x.textContent))]);
   };
 
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
@@ -2140,7 +2256,7 @@
   });
 
   /* 학년 */
-  const swaps = [...document.querySelectorAll('[data-two]')].map((e) => [e, e.textContent]);
+  const swaps = [...document.querySelectorAll('[data-more]')].map((e) => [e, e.textContent]);
   // 날짜가 바뀌었으면 오늘 것으로 새로 그리고 true를 돌려줍니다
   const newDay = () => {
     if (daily.day === today()) return false;
@@ -2150,18 +2266,22 @@
     setGrade();
     return true;
   };
+  // 화면을 켜 둔 채 자정이 지나도 새 날로 바뀝니다
+  setInterval(() => { if (!document.hidden) newDay(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { newDay(); sync(); } else if (waiting) sync(); });
   const setGrade = () => {
     $('#grade').value = grade;
-    swaps.forEach(([e, one]) => { e.textContent = [one, e.dataset.two, e.dataset.three][grade - 1]; });
+    swaps.forEach(([e, one]) => { e.textContent = grade > 1 ? e.dataset.more.replace('N', grade) : one; });
     document.querySelectorAll('[data-grade]').forEach((e) => { e.hidden = !e.dataset.grade.includes(grade); });
     remake = false;
     drawWord();
     showKept();
     if ($('#print').classList.contains('is-on')) drawSheet();
-    // 2학년 1학기에는 아직 곱셈구구를 배우지 않습니다
-    [['mul', '×'], ['div', '÷']].forEach(([id, op]) => { $(`#op-${id}`).hidden = !turns().includes(op); $(`[for="op-${id}"]`).hidden = !turns().includes(op); });
-    if (!turns().includes($('input[name="op"]:checked').value)) $('#op-add').checked = true;
+    if ($('#sites').classList.contains('is-on')) drawSites();
+    // 그 학기에 배우는 셈만 고를 수 있습니다
+    [['add', '+'], ['sub', '-'], ['mul', '×'], ['div', '÷']].forEach(([id, op]) => { $(`#op-${id}`).hidden = !turns().includes(op); $(`[for="op-${id}"]`).hidden = !turns().includes(op); });
+    $('#op-add').closest('fieldset').hidden = new Set(turns()).size < 2;
+    if (!turns().includes($('input[name="op"]:checked').value)) $(`input[name="op"][value="${turns()[0]}"]`).checked = true;
     const asked = location.hash.slice(1);
     openMore(subjectIds.includes(asked) ? asked : subject.id);
     // 다른 학년의 과목을 보고 있었다면 학습관으로 돌아갑니다
@@ -2185,7 +2305,7 @@
     const year = now.getFullYear();
     const spring = new Date(year, 2, 1);
     const old = Object.keys(store.get('log', {}) || {}).some((k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) < spring; });
-    const show = [2, 3].includes(now.getMonth()) && grade < 3 && old && store.get('gradeAt', 0) < spring.getTime() && store.get('newYear', 0) !== year;
+    const show = [2, 3].includes(now.getMonth()) && grade < 6 && old && store.get('gradeAt', 0) < spring.getTime() && store.get('newYear', 0) !== year;
     $('#up').hidden = !show;
     if (!show) return;
     $('#up-title').textContent = `이제 ${grade + 1}학년인가요?`;
@@ -2660,13 +2780,13 @@
     $('#again-line').hidden = !q.line;
     const gap = make('span', 'blank', '');
     gap.append(make('span', 'visually-hidden', '빈칸'));
-    $('#again-line').replaceChildren(...(q.line ? [q.line[0], gap, q.line[1]] : []));
+    $('#again-line').replaceChildren(...(q.line ? [...(q.id === 'math' ? drawn(q.line[0]) : [q.line[0]]), gap, q.line[1]] : []));
     playMsg('again', '');
     $('#again-next').hidden = true;
     const all = shuffle([q.right, ...q.wrong]);
     $('#again-choices').classList.toggle('choices--rows', needRows(all));
     $('#again-choices').replaceChildren(...all.map((c) => {
-      const b = make('button', 'btn pick', c);
+      const b = q.id === 'math' ? faced('button', 'btn pick', c) : make('button', 'btn pick', c);
       if (q.voice && q.pic) b.lang = 'en';
       b.addEventListener('click', () => pickAgain(b, c, q));
       return b;
@@ -2688,7 +2808,7 @@
     rightOn('again', againKey);
     $('#again-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
-    if (q.line) $('#again-line .blank').replaceWith(make('span', 'blank blank--in', q.right));
+    if (q.line) $('#again-line .blank').replaceWith((q.id === 'math' ? faced : make)('span', 'blank blank--in', q.right));
     playMsg('again', `맞았어요! ${q.id === 'word' || q.id === 'math' ? '' : `${q.tell} `}${box >= GAPS.length ? '이제 완전히 알아요!' : `${sayDay(later(iso(new Date()), GAPS[box]))}에 한 번 더 풀어요.`}`, 'good');
     playBar('again', againToday(), againToday() + againLeft());
     // 마지막 문제면 다음 과목으로 바로 넘어가는 단추가 됩니다
@@ -2698,15 +2818,15 @@
     drawHub();
     const over = !againLeft();
     if (over) finish('again', $('#again-msg').textContent, '');
-    if (q.voice) { if (soundOn() || hears()) sayEnglish(q.voice, over && ENDED('다시 풀기')); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...inWords(Number(q.right))] : ['맞았어요!', q.tell]), ...(over ? ENDED('다시 풀기') : []));
+    if (q.voice) { if (soundOn() || hears()) sayEnglish(q.voice, over && ENDED('다시 풀기')); } else chat(...(q.id === 'math' ? ['맞았어요! 답은', ...heard(tok(q.right))] : ['맞았어요!', q.tell]), ...(over ? ENDED('다시 풀기') : []));
   };
   $('#again-next').addEventListener('click', () => { if (!againLeft()) { location.hash = $('#again-end').hash; return; } openAgain(); autoRead('again'); });
   READ.again = () => {
     const q = itemOf(againKey);
     if (!q) return;
     if (q.voice && !q.pic) { say(q.voice, 'en'); return; }
-    const [, a, op, b] = /(\d+)([-+×÷])(\d+)$/.exec(againKey) ?? [];
-    talk(q.id === 'math' ? [...inWords(Number(a)), OPS[op][1], ...inWords(Number(b)), '얼마일까요?'] : q.id !== 'word' ? [...(q.story ?? []), q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
+    const [, a, op, b] = SUM.exec(againKey.split(':')[2]) ?? [];
+    talk(q.id === 'math' ? [...inWords(tok(a)), OPS[op][1], ...inWords(tok(b)), '얼마일까요?'] : q.id !== 'word' ? [...(q.story ?? []), q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
   };
   Object.keys(HEARD).forEach((x) => {
     $(`#${x}-say`).addEventListener('click', () => { setListen(true); READ[x](true); });
@@ -2907,7 +3027,7 @@
     reader.play().catch((e) => { if (e.name !== 'AbortError' && talks === now) speakOut(now[0], 'ko', on); });
   };
   // 수는 앞말에 바로 이어 읽습니다
-  const talkOn = () => { talks.shift(); if (talks.length) rest = setTimeout(nextTalk, NUMBERS.has(talks[0]) ? 0 : 350); };
+  const talkOn = () => { talks.shift(); if (talks.length) rest = setTimeout(nextTalk, NUMBERS.has(talks[0]) || BIG.has(talks[0]) ? 0 : 350); };
   reader.addEventListener('ended', talkOn);
   const talk = (all) => {
     hush();
@@ -2917,22 +3037,24 @@
     talks.slice(1).map(tapeOf).filter(Boolean).forEach(loadClip);
   };
   const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
+  // 4학년부터 쓰는 큰 수, 분수, 소수의 조각: 천, 만, ‘오분의’, ‘일과’, ‘삼점’
+  const BIG = new Set([...Array.from({ length: 9 }, (_, i) => [(i + 1) * 1000, (i + 1) * 10000]).flat().flatMap(inWords), ...Array.from({ length: 98 }, (_, i) => `${upTo99(i + 2)}분의`), ...Array.from({ length: 60 }, (_, i) => `${upTo99(i + 1)}${wa(i + 1)}`), ...Array.from({ length: 100 }, (_, i) => `${upTo99(i)}점`)]);
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = (grades = GRADES) => [
-    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
+    ...NUMBERS, ...(grades.some((g) => g > 3) ? BIG : []), ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
     '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
     '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', 
     ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
     ...[1, 2].filter((g) => grades.includes(g)).flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
-    ...(grades.includes(3) ? TOPICS[3] : []).flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
+    ...grades.filter((g) => g > 2).flatMap((g) => TOPICS[g]).flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
     ...(grades.includes(1) ? WORDS : []).flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
-    ...[...(grades.includes(2) ? LINES : []), ...(grades.includes(3) ? TERMS : [])].map((q) => gapped(q.pre, q.post)),
+    ...[...(grades.includes(2) ? LINES : []), ...grades.filter((g) => g > 2).flatMap((g) => TERMS[g])].map((q) => gapped(q.pre, q.post)),
     ...builtIn.map((li) => `${li.querySelector('span').textContent}.`), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
     '잘 썼어요!', '새 스티커를 받았어요!', '선물 받는 날!', '약속한 선물', '어른에게 이 화면을 보여 줘요.',
     ...BOOKS.flatMap((b) => [`다음은 ${b.name} 스티커북이에요.`, ...b.words.map((w) => `${w} 스티커예요.`)]), ...Array.from({ length: 10 }, (_, i) => `${i + 1}권을 다 채웠어요!`),
   ];
   // 다른 과목에서 읽는 말
-  const subjectTalks = (grades = GRADES) => ['그림을 영어로 하면 무엇일까요?', ...grades.flatMap((g) => SUBJECTS[g].filter((x) => x.id !== 'english').flatMap((x) => x.rows.flatMap((r) => [...r.slice(0, 5), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
+  const subjectTalks = (grades = GRADES) => ['그림을 영어로 하면 무엇일까요?', ...grades.flatMap((g) => SUBJECTS[g].filter((x) => !isEnglish(x.id)).flatMap((x) => x.rows.flatMap((r) => [...(g > 3 ? [r[0], r[4]] : r.slice(0, 5)), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
   // 아이폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 저절로 틀 수 있습니다 (축하, 시간 끝)
   // 받아쓰기 소리와 같이 틀면 그 소리가 끊길 때가 있어 다음에 누를 때로 미룹니다
   document.addEventListener('click', () => { if (reader.src || !soundOn() || !player.paused) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); });
@@ -3016,7 +3138,11 @@
     word: '틀린 말을 함께 소리 내어 읽고 종이에 한 번 써 보세요.',
     math: '답만 묻지 말고 어떻게 풀었는지 말해 보게 하세요. 바둑돌이나 종이를 써도 좋아요.',
     dictation: '하루에 두세 개만 천천히 불러 주세요. 띄어 읽어 주면 더 쉬워요.',
-    ...Object.fromEntries(['a', 'b', 'c'].map((x) => [`read-${x}`, '글을 소리 내어 함께 읽고, 누가 무엇을 했는지 한 가지만 물어봐 주세요.'])),
+    'look-d': '종이를 접어 각을 만들어 보고, 신문에 나온 그래프를 함께 읽어 보세요.',
+    'look-e': '상자의 면과 모서리를 세어 보고, 방바닥의 넓이를 함께 재 보세요.',
+    'look-f': '할인하는 물건의 값을 함께 계산하고, 상자의 부피를 재 보세요.',
+    ...Object.fromEntries(['d', 'e', 'f'].map((x) => [`english-${x}`, '낱말을 듣고 따라 말하는 시간을 하루 5분만 가져 보세요.'])),
+    ...Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map((x) => [`read-${x}`, '글을 소리 내어 함께 읽고, 누가 무엇을 했는지 한 가지만 물어봐 주세요.'])),
     'look-a': '집에 있는 둥근 시계를 보며 지금 몇 시인지 하루에 한 번씩 물어봐 주세요.',
     'look-b': '물건 길이를 자로 재 보고, 거스름돈을 함께 세어 보세요.',
     'look-c': '간식을 똑같이 나누면서 몇 분의 몇인지 말해 보게 하세요.',
@@ -3082,7 +3208,7 @@
     $('#report-wrongs').replaceChildren(...(wrongs.length ? wrongs.map(([q, m]) => {
       const li = make('li', '', '');
       const text = make('div', '', '');
-      text.append(make('span', 'plans__what', q.line ? `${q.line[0]}□${q.line[1]}` : q.pic && q.id === 'english' ? '그림 보고 영어 고르기' : q.ask), make('small', '', `${NAME_OF[q.id]}, 답은 ‘${q.right}’`));
+      text.append(make('span', 'plans__what', q.line ? `${q.id === 'math' ? aloud(q.line[0]) : q.line[0]}□${q.line[1]}` : q.pic && isEnglish(q.id) ? '그림 보고 영어 고르기' : q.ask), make('small', '', `${NAME_OF[q.id]}, 답은 ‘${q.id === 'math' ? aloud(q.right) : q.right}’`));
       li.append(text, make('small', '', m[1] <= t ? '오늘 다시 풀어요' : `${sayDay(m[1])}에 다시 나와요`));
       return li;
     }) : [make('li', 'plans__none', '다시 풀 문제가 없어요.')]));
@@ -3106,7 +3232,7 @@
     if (q.alt) li.classList.add('has-look');
     if (q.pic) { const i = new Image(); i.alt = q.alt ?? ''; i.src = q.pic; li.append(i); }
     const body = make('div', '', '');
-    if (q.line) { const p = make('p', 'sheet__line', ''); p.append(q.line[0], make('span', 'sheet__gap', ''), q.line[1]); body.append(p); }
+    if (q.line) { const p = make('p', 'sheet__line', ''); p.append(...(q.id === 'math' ? drawn(q.line[0]) : [q.line[0]]), make('span', 'sheet__gap', ''), q.line[1]); body.append(p); }
     if (q.story) body.append(make('p', 'sheet__story', q.story.join(' ')));
     if (q.id !== 'math') body.append(make('p', q.line ? 'sheet__ask' : 'sheet__line', q.ask));
     const all = q.id === 'math' ? [] : shuffle([q.right, ...q.wrong]);
@@ -3170,7 +3296,7 @@
     const d = new Date();
     head.append(make('strong', '', `${grade}학년 학습지`), make('span', '', `${d.getFullYear()}년 ${sayDay(iso(d))}`), make('span', 'sheet__name', `이름 ${calledBy(kid)}`));
     const answers = make('div', 'sheet__answers', '');
-    answers.append(make('h3', '', '답지 (어른이 보세요)'), ...keys.flatMap(([name, all]) => { const ol = make('ol', '', ''); ol.append(...all.map((a) => make('li', '', a))); return [make('h4', '', name), ol]; }));
+    answers.append(make('h3', '', '답지 (어른이 보세요)'), ...keys.flatMap(([name, all]) => { const ol = make('ol', '', ''); ol.append(...all.map((a) => (/^수학|^틀렸던/.test(name) ? faced : make)('li', '', a))); return [make('h4', '', name), ol]; }));
     $('#sheet').replaceChildren(...(parts.length ? [head, ...parts, answers] : []));
     $('#print-go').disabled = !parts.length;
     $('#print-new').hidden = !on('math');
@@ -3718,6 +3844,19 @@
   });
   pickTint($('#diary-dots button'));
 
+  /* 학습 사이트 모음: 종류와 학년으로 골라 봅니다 */
+  const drawSites = () => {
+    const kind = $('input[name="site"]:checked').value;
+    const mine = $('#site-mine').checked;
+    $('#site-mine-text').textContent = `${grade}학년에 맞는 곳만`;
+    document.querySelectorAll('.site').forEach((x) => {
+      const rows = [...x.querySelectorAll('li')];
+      rows.forEach((li) => { li.hidden = mine && !li.dataset.for.includes(grade); });
+      x.hidden = (kind && kind !== x.dataset.site) || rows.every((li) => li.hidden);
+    });
+  };
+  $('#sites').addEventListener('change', drawSites);
+
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
   // 문제 화면마다 토끼와, 맞히면 나오는 별을 둡니다
@@ -3754,6 +3893,7 @@
     if (shown.id === 'trace') openTrace();
     if (shown.id === 'report') { weekBack = 0; drawReport(); }
     if (shown.id === 'print') drawSheet();
+    if (shown.id === 'sites') drawSites();
     if (shown.id === 'study') drawHub();
     if (shown.id === 'step') openStep(); else { only = ''; if (runs) stopClock(); }
     if (shown.id === 'diary') openDiary(); else saveLeaf();
@@ -3775,6 +3915,7 @@
   addEventListener('hashchange', openTab);
   openTab();
   document.documentElement.classList.add('tabs');
+  $('#first')?.remove();
 
   $('#toss-copy').addEventListener('click', async () => {
     const text = $('#toss-ask');
@@ -3930,6 +4071,20 @@
     const [did, didAt] = split(extra);
     put('bonus', { day: ahead > 0 ? theirs.day : mine.bonus.day, done: did, at: didAt });
   };
+  // 같은 기기에서 창을 둘 열어 두었을 때, 다른 창이 적은 기록을 이어받습니다. 보고 있는 아이는 창마다 따로입니다
+  let heardAt = 0;
+  addEventListener('storage', (e) => {
+    if (e.key === null || e.key === 'kid') return;
+    clearTimeout(heardAt);
+    heardAt = setTimeout(() => {
+      const next = readKids();
+      if (next.length) kids = next;
+      const lost = !kids.some((x) => x.id === kid);
+      if (lost) kid = kids[0].id;
+      loadKid(!lost);
+      drawKids();
+    }, 200);
+  });
   const receive = (d) => {
     const settings = () => JSON.stringify(['plan', 'gift', 'cheer', 'level'].map((k) => store.get(k, null)));
     const had = settings();
@@ -4181,7 +4336,7 @@
   const offline = 'serviceWorker' in navigator && 'caches' in window;
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'high'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다

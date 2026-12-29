@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('599e5b8c46');
+(window.BUILD ??= []).push('df333e70dd');
 /* 수학의 ‘시계와 모양’입니다. more.js 다음, app.js보다 먼저 읽힙니다.
    한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 하루 3문제가 시계와 돈, 모양, 규칙과 재기에서 하나씩 나오도록 섞습니다 */
 (() => {
@@ -315,6 +315,8 @@
     ['사과는 배보다 몇 개 더 많을까요?', '4개', '3개', '10개', '사과 7개에서 배 3개를 빼면 4개예요.', 'chart 사과=7 배=3 귤=5'],
   ]);
 
+  // 4학년부터 쓰는 그림은 high.js가 여기에 더합니다
+  LOOK.kit = { DRAW, ALT, INK, NAVY, RED, HUES, f, at, text, mix };
   window.LOOK = LOOK;
   [one, two, three].forEach((rows, i) => window.MORE.subjects[i + 1].unshift([`look-${'abc'[i]}`, '시계와 모양', rows]));
 })();
