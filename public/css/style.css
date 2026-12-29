@@ -664,9 +664,18 @@ select.field { width: auto; }
 .tabs[data-tab="sites"] main { min-height: calc(100svh - 24rem); }
 
 /* 달력과 예비초 준비 */
-.cal { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--space-2xl); align-items: start; }
+.cal { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: var(--space-lg); align-items: start; }
 .cal h3, .pre h3 { margin: 0 0 var(--space-xs); font: 700 var(--text-title)/1.3 var(--font-display); }
-.cal__head { display: flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.cal__month, .cal__day { overflow: hidden; border-radius: var(--radius-room); background: var(--color-card); box-shadow: var(--shadow-card); }
+.cal__month { padding-bottom: var(--space-md); }
+.cal__month > :not(.cal__head) { margin-inline: var(--space-md); }
+.cal__side { grid-column: 2; grid-row: 1 / 3; display: grid; gap: var(--space-md); }
+.cal__head h2 { white-space: nowrap; }
+.cal__day { --room: var(--color-room-look); }
+.cal__day .now__pic { min-height: 0; padding: var(--space-sm); }
+.cal__day .now__pic img { width: 136px; height: 136px; }
+.cal__day #cal-new { width: 100%; }
+.cal__head { display: flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-xs); padding: var(--space-md); background: var(--color-room-word); }
 .cal__head h2 { flex: 1; max-width: none; min-width: 0; font-variant-numeric: tabular-nums; }
 .cal__head .btn { min-height: 48px; padding: 0 var(--space-md); }
 .cal__head .cal__step { width: 48px; padding: 0; }
@@ -675,14 +684,15 @@ select.field { width: auto; }
 .cal__names, .cal__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal__names span { padding: var(--space-xs); text-align: center; }
 .cal__names span:first-child, .day--red .day__n, .day__rest { color: var(--color-stamp); }
-.cal__days { padding: 1px 0 0 1px; }
-.day { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; min-height: 92px; margin: -1px 0 0 -1px; padding: var(--space-2xs); border: 1px solid var(--color-edge); border-radius: 0; background: var(--color-card); color: var(--color-ink); font: 400 0.875rem/1.3 var(--font-body); text-align: left; cursor: pointer; }
+.cal__days { gap: var(--space-2xs); }
+.day { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; min-height: 92px; padding: var(--space-2xs); border: 0; border-radius: 12px; background: color-mix(in oklab, var(--color-room-word) 45%, var(--color-card)); color: var(--color-ink); font: 400 0.875rem/1.3 var(--font-body); text-align: left; cursor: pointer; }
 .day__n { display: inline-grid; place-items: center; width: 28px; height: 28px; font: 700 1.125rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .day[aria-current] .day__n { border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); }
 .day[aria-pressed="true"] { position: relative; z-index: 1; box-shadow: inset 0 0 0 2px var(--color-accent); }
 .day:focus-visible { position: relative; z-index: 2; outline: 3px solid var(--color-focus); outline-offset: 0; }
 .day__rest, .day__marks span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day__marks { display: grid; gap: var(--space-3xs); min-width: 0; }
+.day--red:has(.day__rest) { background: var(--color-room-science); }
 /* 파랑은 우리 집 일정, 주황은 예비초 준비, 빨강은 공휴일 */
 .day__marks span::before, .cal__key span::before, .plans__tag::before { content: ""; display: inline-block; flex-shrink: 0; width: 8px; height: 8px; margin-right: var(--space-2xs); border-radius: 2px; background: var(--color-plan); }
 .day__marks .prep::before, .cal__key .prep::before, .plans .prep .plans__tag::before { background: var(--color-prep); }
@@ -708,17 +718,27 @@ select.field { width: auto; }
 .cal__when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-xs); }
 .cal__do { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
 #cal-msg { min-height: 1.6em; margin: var(--space-xs) 0; }
-#cal-msg + h3 { margin-top: var(--space-lg); }
-.cal__more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-2xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-accent-2); }
+#cal-msg:empty { min-height: 0; margin: 0; }
+#cal-soon { display: grid; gap: var(--space-xs); margin: var(--space-sm) 0 0; border: 0; }
+#cal-soon li { padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-room); background: var(--color-card); }
+.cal__more { grid-column: 1; display: grid; gap: var(--space-md); }
+.cal__more .plate { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 var(--space-md); align-content: start; }
+.cal__more .plate > * { grid-column: 2; }
+.cal__more .plate > img { grid-column: 1; grid-row: 1 / 5; width: 96px; height: 96px; object-fit: contain; }
+.cal__more .btn { justify-self: start; background: var(--color-card); }
+.cal__pre { background: var(--color-room-life); }
+.cal__out { background: var(--color-room-nature); }
 .cal__more p { margin: 0 0 var(--space-sm); }
 .cal__more [role="status"] { margin: var(--space-xs) 0 0; }
 .cal > .link__note { grid-column: 1 / -1; margin: 0; }
 .pre .lead { margin-top: var(--space-xs); }
-.pre__pick { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs) var(--space-xl); }
+.pre__pick { margin-top: var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-room); background: var(--color-room-life); display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs) var(--space-xl); }
 .pre__pick .field { width: auto; max-width: 100%; }
+.pre__pick > div { min-width: 0; max-width: 100%; }
 .pre__count { margin: var(--space-md) 0 var(--space-lg); font-weight: 700; color: var(--color-mint-deep); }
 .pre .link__note { max-width: 42rem; }
-.steps { max-width: 56rem; margin: 0 0 var(--space-xl); padding: 0; list-style: none; }
+.steps { max-width: 56rem; margin: 0 0 var(--space-xl); padding: var(--space-2xs) var(--space-lg); border-radius: var(--radius-room); background: var(--color-card); box-shadow: var(--shadow-card); list-style: none; }
+.steps > li:first-child { border-top: 0; }
 .steps li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xs) var(--space-lg); padding-block: var(--space-sm); border-top: 1px solid var(--color-edge); }
 .steps li > label { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 48px; padding-top: var(--space-2xs); cursor: pointer; }
 .steps input[type="checkbox"] { flex-shrink: 0; width: 28px; height: 28px; margin: 0; accent-color: var(--color-mint-deep); }
@@ -741,9 +761,25 @@ select.field { width: auto; }
 .steps .steps__more li small { display: block; line-height: 1.5; color: var(--color-ink-2); }
 .steps .steps__sub { margin-top: var(--space-2xs); font-weight: 700; }
 @media (max-width: 60rem) {
-  .cal { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .cal { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-md); }
+  .cal__side { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 40rem) {
+  .cal__head { gap: var(--space-2xs); padding: var(--space-sm); }
+  .cal__head h2 { font-size: 1.375rem; }
+  .cal__month { padding-bottom: var(--space-sm); }
+  .cal__month > :not(.cal__head) { margin-inline: var(--space-xs); }
+  .cal__names span { padding-inline: 0; }
+  /* 휴대폰에서는 날짜를 누르면 일정이 바로 보이게 그림을 날짜 옆에 둡니다 */
+  .cal__day .now__pic { height: 72px; justify-items: start; padding: var(--space-2xs) var(--space-md); }
+  .cal__day .now__pic img { width: 60px; height: 60px; }
+  .cal__day .now__pic::before, .cal__day .now__pic::after { content: none; }
+  .cal__day .now__text { padding-top: var(--space-xs); }
+  #cal-day { position: relative; display: flex; align-items: center; height: 72px; margin: calc(-72px - var(--space-xs)) 0 var(--space-xs); padding-left: 76px; }
+  #cal-list { border-top: 0; }
+  .cal__more .plate { grid-template-columns: 64px minmax(0, 1fr); gap: 0 var(--space-sm); }
+  .cal__more .plate > img { width: 64px; height: 64px; }
+  .steps, .pre__pick { padding-inline: var(--space-md); }
   .cal__days .day { min-height: 56px; align-items: center; padding: var(--space-2xs) var(--space-3xs); }
   .day__rest { display: none; }
   .day__marks { width: 100%; padding-inline: var(--space-2xs); }
@@ -1041,6 +1077,11 @@ select.field { width: auto; }
   .who-open { margin: 0 auto 0 0; padding-left: 0; }
 }
 @media (max-width: 22rem) {
+  .cal__head h2 { font-size: 1.125rem; }
+  .pre__pick .field { padding-inline: var(--space-xs); }
+  .cal__head { padding-inline: var(--space-xs); }
+  .cal__head .btn { padding: 0 var(--space-xs); }
+  .cal__head .cal__step { width: 44px; }
   #habit .todo--cards .todo__pic { width: 64px; height: 64px; }
   #habit .todo--cards label:has(:checked)::after { top: 22px; left: 22px; }
   .choices--line { gap: var(--space-xs); }
@@ -1109,8 +1150,9 @@ select.field { width: auto; }
   .robot__art::before, .robot__art::after { content: ""; position: absolute; z-index: 1; width: 20px; height: 20px; background: var(--color-spark); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: art-spark 3.6s ease-in-out infinite; }
   .robot__art::before { left: calc(50% - 112px); top: 20%; }
   .robot__art::after { left: calc(50% + 92px); top: 58%; width: 16px; height: 16px; animation-delay: -1.8s; }
-  #habit .todo__pic, .plate--ready img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
+  #habit .todo__pic, .plate--ready img, .cal__more img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
   #bonus-list { --n: 5; } #bonus-list li:nth-child(2) { --n: 6; } .bonus__diary { --n: 7; } .plate--ready { --n: 8; }
+  .cal__out { --n: 1; } .cal__out img { --go: art-ring; }
   #habit [data-pic="teeth"], #habit [data-pic="tidy"], #habit [data-pic="screen"] { --go: art-ring; }
   #habit [data-pic="hands"], #habit [data-pic="bath"], #habit [data-pic="pet"] { --go: art-walk; }
   #habit [data-pic="meal"], #habit [data-pic="sleep"], #habit [data-pic="read"], .bonus__diary .todo__pic { --go: art-swing; }

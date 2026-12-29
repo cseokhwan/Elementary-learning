@@ -568,6 +568,9 @@
       <p class="link__note" id="cal-none" hidden></p>
     </div>
     <div class="cal__side">
+      <div class="cal__day">
+      <div class="now__pic"><img src="images/j/cal.webp" width="448" height="448" alt=""></div>
+      <div class="now__text">
       <h3 id="cal-day"></h3>
       <ul class="plans" id="cal-list"></ul>
       <button class="btn btn--primary" type="button" id="cal-new" aria-expanded="false" aria-controls="cal-form">일정 더하기</button>
@@ -583,16 +586,22 @@
         <div class="cal__do"><button class="btn btn--primary" type="submit" id="cal-save">저장하기</button><button class="btn" type="button" id="cal-cancel">그만두기</button></div>
       </form>
       <p role="status" id="cal-msg"></p>
-      <h3>다가오는 일정</h3>
-      <ul class="plans" id="cal-soon"></ul>
+      </div>
+      </div>
+      <div class="plate plate--book">
+        <h3>다가오는 일정</h3>
+        <ul class="plans" id="cal-soon"></ul>
+      </div>
     </div>
     <div class="cal__more">
-      <div>
+      <div class="plate cal__pre">
+        <img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt="">
         <h3>초등학교 입학을 앞두었나요</h3>
         <p id="cal-pre"></p>
         <a class="btn" href="#pre">예비초 준비 보기</a>
       </div>
-      <div>
+      <div class="plate cal__out">
+        <img src="images/h/screen.webp" width="384" height="384" loading="lazy" alt="">
         <h3>휴대폰 달력에서 알림 받기</h3>
         <p>여기 일정을 휴대폰 달력에 넣으면 때맞춰 알려 줘요.</p>
         <button class="btn" type="button" id="cal-out">달력 파일 받기</button>
