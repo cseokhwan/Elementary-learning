@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const U=process.env.U||'http://localhost:8123/';let bad=0,n=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;console.log('FAIL',t,x)}};
+(async()=>{const b=await chromium.launch();await Promise.all([1,2,3].map(async g=>{const c=await b.newContext({viewport:{width:390,height:800},locale:'ko-KR',timezoneId:'Asia/Seoul'});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>ok('error',0,e.message));await p.clock.setFixedTime(new Date('2026-12-28T10:00:00+09:00'));
+await p.addInitScript(g=>{speechSynthesis.speak=()=>{};localStorage.shown='99';if(!localStorage.grade){localStorage.grade=g;localStorage.missed=JSON.stringify({['s:'+g+':'+(g===1?'1+1':g===2?'2×2':'12×2')]:[1,'2026-12-30',1]})}},g);
+const dead=g===1?'1 더하기 1':g===2?'2 곱하기 2':'12 곱하기 2';
+const now=()=>p.evaluate(()=>document.querySelector('#sum').getAttribute('aria-label').split(', 답')[0]);
+const solve=()=>p.evaluate(()=>{const bs=[...document.querySelectorAll('#numbers .btn')];for(const x of bs){if(document.querySelector('#numbers .is-right'))break;x.click()}});
+const next=()=>p.evaluate(()=>document.querySelector('#math-next').click());
+await p.goto(U+'#math');await p.waitForTimeout(200);const seen=[];
+for(let i=0;i<10;i++){seen.push(await now());await solve();if(i===2||i===6){await p.reload();await p.waitForTimeout(200)}else await next()}
+ok('no repeat g'+g,new Set(seen).size===10,seen.join(' / '));ok('missed not shown g'+g,!seen.includes(dead));
+// 고른 셈만 계속
+const v=g===1?'+':'×';await p.evaluate(v=>{const r=[...document.querySelectorAll('input[name=op]')].find(x=>x.value===v);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))},v);
+const many=[];const left=g===1?20:40;for(let i=0;i<left;i++){many.push(await now());await next()}const w=many.filter(x=>!seen.includes(x));ok('many g'+g,new Set(many).size===left&&w.length===left,many.length-new Set(many).size);
+const t=Date.now();let pr='';for(let i=0;i<60;i++){const k=await now();ok('not twice running',k!==pr);pr=k;await next()}ok('no hang g'+g,Date.now()-t<9000,Date.now()-t);
+await p.clock.setFixedTime(new Date('2026-12-29T10:00:00+09:00'));await p.reload();await p.waitForTimeout(200);ok('new day resets',await p.evaluate(()=>{const x=JSON.parse(localStorage.sums);return x.day==='2026-12-29'&&x.seen.length<4}));await c.close()}));
+console.log('sums',n,'bad',bad);await b.close()})()

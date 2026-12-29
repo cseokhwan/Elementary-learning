@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');let bad=0,n=0;const said=new Set();const ok=(t,v,x='')=>{n++;if(!v){bad++;if(said.has(t))return;said.add(t);console.log('FAIL',t,x)}};
+(async()=>{const b=await chromium.launch();const jobs=[];
+for(const [g,day,st,lv,want] of [[1,'2027-03-10',[],'',1],[1,'2027-09-10',[],'',2],[1,'2026-12-20',[],'',1],[1,'2027-12-10',['2027-10-4'],'',2],[1,'2027-03-10',[],'1:2',2],[1,'2027-03-10',[],'2:2',1],[2,'2027-04-01',[],'',1],[2,'2027-10-01',[],'',2],[3,'2027-05-01',[],'',1],[3,'2028-01-10',[],'',2],[3,'2027-10-01',[],'3:1',1]])jobs.push(async()=>{
+const c=await b.newContext({viewport:{width:390,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',serviceWorkers:'block'});const p=await c.newPage();const T=`g${g} ${day} ${lv}`;p.on('pageerror',e=>ok('err '+T,0,e.message));await p.clock.setFixedTime(new Date(day+'T10:00:00+09:00'));
+await p.addInitScript(([g,st,lv])=>{speechSynthesis.speak=()=>{};localStorage.shown='99';localStorage.grade=g;localStorage.stamps=JSON.stringify(st);if(lv)localStorage.level=JSON.stringify(lv)},[g,st,lv]);
+await p.goto('http://localhost:8123/#math');await p.waitForTimeout(200);
+const r=await p.evaluate(()=>{const out={ops:[],s:[],bad:[]};const R=[...document.querySelectorAll('input[name=op]')].filter(x=>!x.hidden);out.ops=R.map(x=>x.value);for(const r of R){r.checked=true;r.dispatchEvent(new Event('change'));for(let i=0;i<60;i++){const l=document.querySelector('#sum').getAttribute('aria-label');const [a,o,b]=l.split(' ');const A=+a,B=+b;const v=o==='더하기'?A+B:o==='빼기'?A-B:o==='곱하기'?A*B:A%B?`${Math.floor(A/B)}⋯${A%B}`:A/B;const bs=[...document.querySelectorAll('#numbers .btn')].map(x=>x.textContent);out.s.push([o,A,B,v]);if(bs.filter(x=>x===String(v)).length!==1||new Set(bs).size!==bs.length||![4,10].includes(bs.length)||v>999||v<0)out.bad.push(l+' = '+v+' : '+bs);const be=document.querySelector('#math-berries');const cnt=be.querySelectorAll('img').length;if(!be.hidden&&cnt!==(o==='빼기'?A:A+B))out.bad.push('berries '+l+cnt);document.querySelector('#math-next').click()}}return out});
+ok('ok '+T,!r.bad.length,r.bad.slice(0,3).join(' | '));
+const S=r.s,has=f=>S.some(f);
+if(g===1){ok('1 '+T,has(x=>x[1]>9||x[3]>9)===(want===2),'');if(want===2)ok('carry',has(x=>x[0]==='더하기'&&x[1]<10&&x[2]<10&&x[3]>10)&&has(x=>x[0]==='빼기'&&x[1]>10&&x[1]<19&&x[3]<10))}
+if(g===2)ok('2 '+T,r.ops.includes('×')===(want===2),r.ops);
+if(g===3){ok('3 '+T,has(x=>typeof x[3]==='string')===(want===2)&&has(x=>x[0]==='곱하기'&&x[2]>9)===(want===2));}
+if(want===2&&g!==2){await p.evaluate(g=>{const r=document.querySelector(g===1?'#op-sub':'#op-div');r.checked=true;r.dispatchEvent(new Event('change'))},g);for(let i=0;i<40;i++){if(await p.evaluate(g=>{const t=[...document.querySelectorAll('#numbers .btn')].map(x=>x.textContent).join();return g===3?t.includes('⋯')&&!/^\d+$/.test(''):document.querySelectorAll('#math-berries img').length>14},g))break;await p.click('#math-next')}
+ok('over '+T,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(day!=='2027-12-10')await p.screenshot({path:`tm-${g}-${day}.png`});
+// 맞히고 틀리기
+await p.evaluate(()=>{for(const x of [...document.querySelectorAll('#numbers .btn')]){if(document.querySelector('.is-right'))break;x.click()}});ok('solved '+T,await p.evaluate(()=>/답은/.test(document.querySelector('#math-msg').textContent)));ok('missed key ok',await p.evaluate(()=>Object.keys(JSON.parse(localStorage.missed||'{}')).every(k=>/^(s:[123]:\d{1,3}[-+×÷]\d{1,3})$/.test(k))))}
+await c.close()});
+await Promise.all([0,1,2,3].map(async()=>{while(jobs.length)await jobs.shift()()}));
+// 학습관, 학습지, 어른 설정
+const c=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul',serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>ok('err',0,e.message));await p.clock.setFixedTime(new Date('2027-04-01T10:00:00+09:00'));await p.addInitScript(()=>{localStorage.grade??='1'});await p.goto('http://localhost:8123/#parent');await p.waitForTimeout(200);
+const q=await p.evaluate(()=>document.querySelector('#gate').textContent.match(/(\d+)\s*\S+\s*(\d+)/)?.slice(1).map(Number));console.log('gate',q);
+await p.fill('#gate-in',String(q?q[0]*q[1]:0));await p.evaluate(()=>document.querySelector('#gate').requestSubmit());await p.waitForTimeout(100);
+ok('opened',await p.locator('#parent-in').isVisible());if(await p.locator('#parent-in').isVisible()){ok('t1',/1학년 1학기.*9까지/.test(await p.textContent('#level-now')),await p.textContent('#level-now'));await p.selectOption('#level','2');ok('t2',/1학년 2학기.*10이 넘는/.test(await p.textContent('#level-now')),await p.textContent('#level-now'));ok('saved',await p.evaluate(()=>localStorage.level)==='"1:2"');await p.locator('#level').scrollIntoViewIfNeeded();await p.screenshot({path:'tm-parent.png'});await p.reload();ok('hub',/10이 넘는/.test(await p.evaluate(()=>document.querySelector('#study').textContent)))}
+console.log('term',n,'bad',bad);await b.close()})()

@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('0d6976a184');
+(window.BUILD ??= []).push('599e5b8c46');
 /* 글자 따라 쓰기의 획입니다. 획 하나는 가로세로 100칸 안의 점들이고, 교과서의 쓰는 순서대로 놓았습니다 */
 (() => {
   const ring = (cx, cy, r) => Array.from({ length: 33 }, (_, i) => { const a = (-90 - i * 11.25) * (Math.PI / 180); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });

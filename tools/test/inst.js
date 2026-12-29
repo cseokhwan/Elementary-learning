@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const U=process.env.U||'http://localhost:8123/';const ok=(n,v,x='')=>console.log(v?'ok  ':'FAIL',n,x);
+(async()=>{const b=await chromium.launch(U.startsWith('https')&&process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{});const c=await b.newContext({viewport:{width:457,height:600}});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.goto(U+'#install');await p.click('#install-keep');await p.waitForFunction(()=>/다 받았어요|받지 못/.test(document.querySelector('#install-msg').textContent),null,{timeout:30000});ok('offline files kept',(await p.textContent('#install-msg')).startsWith('다 받았'),await p.evaluate(async()=>(await (await caches.open('school')).keys()).length));
+await c.setOffline(true);await p.goto(U+'#word');ok('opens offline',await p.locator('#word-title').isVisible());
+let bad=0;for(let k=0;k<20;k++){const i=await p.evaluate(async()=>{const i=document.querySelector('.quiz__photo img');if(i){try{await i.decode()}catch{return 'x'}}const o=document.querySelector('#word-next');for(let n=0;n<20&&!document.querySelector('#word-choices .is-right');n++)[...document.querySelectorAll('#word-choices .btn:not(:disabled)')][0].click();o.click();return i?i.naturalWidth:1});if(!i||i==='x')bad++}ok('offline pictures',!bad,bad);
+await c.setOffline(false);ok('no api kept',!(await p.evaluate(async()=>(await (await caches.open('school')).keys()).map(r=>r.url))).some(u=>u.includes('/api/')));
+await p.goto(U+'#install');ok('awake shown',await p.locator('#install-awake').isVisible());await p.click('#install-awake');await p.waitForTimeout(300);console.log('awake:',await p.textContent('#install-msg'));
+await p.click('#install-full');await p.waitForTimeout(300);ok('fullscreen',await p.evaluate(()=>!!document.fullscreenElement));await p.click('#install-full');
+await p.click('.folds summary');await p.click('.folds a[href="#toss"]');await p.waitForTimeout(150);ok('toss opens',await p.locator('#toss').isVisible()&&(await p.locator('[aria-current]').innerText())==='설정');
+await p.goto(U+'#letter');await p.reload();ok('old letter link',await p.locator('#study').isVisible());
+await p.goto(U+'#word');await p.click('#word-topic');ok('remake',(await p.textContent('#word-title')).includes('만들어요'));await p.click('#word-next');ok('back to quiz',!(await p.textContent('#word-title')).includes('만들어요'));
+ok('no errors',!e.length,e.join());await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,300));process.exit(1)})

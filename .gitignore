@@ -1,3 +1,6 @@
 .hallmark/
 .wrangler/
 node_modules/
+tools/test/out/
+tools/voice/work/
+__pycache__/

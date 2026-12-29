@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('0d6976a184');
+(window.BUILD ??= []).push('599e5b8c46');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -4157,6 +4157,7 @@
     try { safe = await navigator.storage?.persisted?.() ?? false; if (!safe && hasRecord() && !/Firefox/.test(navigator.userAgent)) safe = await navigator.storage?.persist?.() ?? false; } catch { /* 부탁할 수 없는 브라우저 */ }
     const risky = isApple && !standalone && !inApp;
     $('#safe-how').textContent = risky ? '사파리는 7일 넘게 열지 않은 사이트의 기록을 지울 수 있어요. ‘이 기기에 설치하기’에 적힌 대로 홈 화면에 앱으로 넣어요.' : safe || standalone ? '이 기기에 기록을 잘 두고 있어요. 방문 기록을 지우면 함께 지워지니, 다른 기기도 연결해 두면 좋아요.' : '브라우저의 방문 기록을 지우면 도장과 스티커도 지워져요. 다른 기기를 연결해 두면 거기에도 남아요.';
+    $('#safe-why').textContent = '사파리는 7일 넘게 열지 않은 사이트의 기록을 지울 수 있어요. 어른과 함께 홈 화면에 앱으로 넣어요.';
     $('#safe').hidden = !(risky && hasRecord() && $('#up').hidden && Date.now() - (store.get('safeNo', 0) || 0) > 30 * 864e5);
   };
   $('#safe-no').addEventListener('click', () => { store.set('safeNo', Date.now()); $('#safe').hidden = true; $('#study-title').focus(); });
