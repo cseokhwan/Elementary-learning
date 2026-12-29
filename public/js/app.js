@@ -2813,21 +2813,21 @@
   };
   const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
   // 국어, 수학, 습관에서 읽는 말
-  const studyTalks = () => [
+  const studyTalks = (grades = GRADES) => [
     ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
     '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
     '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', 
     ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
-    ...[1, 2].flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
-    ...TOPICS[3].flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
-    ...WORDS.flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
-    ...[...LINES, ...TERMS].map((q) => gapped(q.pre, q.post)),
+    ...[1, 2].filter((g) => grades.includes(g)).flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
+    ...(grades.includes(3) ? TOPICS[3] : []).flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
+    ...(grades.includes(1) ? WORDS : []).flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
+    ...[...(grades.includes(2) ? LINES : []), ...(grades.includes(3) ? TERMS : [])].map((q) => gapped(q.pre, q.post)),
     ...builtIn.map((li) => `${li.querySelector('span').textContent}.`), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
     '잘 썼어요!', '새 스티커를 받았어요!', '선물 받는 날!', '약속한 선물', '어른에게 이 화면을 보여 줘요.',
     ...BOOKS.flatMap((b) => [`다음은 ${b.name} 스티커북이에요.`, ...b.words.map((w) => `${w} 스티커예요.`)]), ...Array.from({ length: 10 }, (_, i) => `${i + 1}권을 다 채웠어요!`),
   ];
   // 다른 과목에서 읽는 말
-  const subjectTalks = () => ['그림을 영어로 하면 무엇일까요?', ...GRADES.flatMap((g) => SUBJECTS[g].filter((x) => x.id !== 'english').flatMap((x) => x.rows.flatMap((r) => [...r.slice(0, 5), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
+  const subjectTalks = (grades = GRADES) => ['그림을 영어로 하면 무엇일까요?', ...grades.flatMap((g) => SUBJECTS[g].filter((x) => x.id !== 'english').flatMap((x) => x.rows.flatMap((r) => [...r.slice(0, 5), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
   // 아이폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 저절로 틀 수 있습니다 (축하, 시간 끝)
   // 받아쓰기 소리와 같이 틀면 그 소리가 끊길 때가 있어 다음에 누를 때로 미룹니다
   document.addEventListener('click', () => { if (reader.src || !soundOn() || !player.paused) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); });
@@ -3961,18 +3961,45 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
+  const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
+  const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
+  // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
-      await (await caches.open('school')).addAll(files());
-      store.set('offline', files().length);
+      const shelf = await caches.open('school');
+      const have = new Set((await shelf.keys()).map((r) => r.url));
+      const mark = listed();
+      const left = files().filter((f) => /\.(css|js|webmanifest)$|^\.\/$/.test(f) || !have.has(new URL(f, location.href).href));
+      const total = left.length;
+      let done = 0;
+      let lost = 0;
+      const one = async () => {
+        while (left.length && lost < 6) {
+          const f = left.shift();
+          try {
+            const r = await fetch(f);
+            if (!r.ok) throw new Error(f);
+            await shelf.put(f, r);
+            done += 1;
+            if (loud && total > 60 && done % 20 === 0) note(`그림과 소리를 받고 있어요. ${Math.floor((done / total) * 100)}%`);
+          } catch { lost += 1; }
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, one));
+      if (lost) throw new Error('lost');
+      store.set('offline', mark);
       if (loud) note('다 받았어요! 이제 인터넷이 없어도 문제를 풀 수 있어요.');
-    } catch { if (loud) note('지금은 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+    } catch { if (loud) note('다 받지 못했어요. 인터넷 연결을 확인하고 다시 누르면 남은 것부터 받아요.'); }
   };
+  // 저절로 받을 때는 휴대폰 데이터를 쓰지 않습니다. 와이파이인지 알 수 없는 기기에서는 받습니다
+  const costly = () => { const c = navigator.connection; return !!c && (c.saveData || c.type === 'cellular'); };
   $('#install-keep').hidden = !offline;
-  $('#install-keep').addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; note('그림과 글꼴을 받고 있어요.'); await keep(true); b.disabled = false; });
-  if (offline) navigator.serviceWorker.register('sw.js').then(() => { if ((standalone || store.get('offline', 0)) && store.get('offline', 0) !== files().length) keep(false); }).catch(() => { $('#install-keep').hidden = true; });
+  $('#install-keep').addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; note('그림과 소리를 받고 있어요.'); await keep(true); b.disabled = false; });
+  if (offline) navigator.serviceWorker.register('sw.js').then(() => { if ((standalone || store.get('offline', 0)) && !costly() && store.get('offline', 0) !== listed()) keep(false); }).catch(() => { $('#install-keep').hidden = true; });
   const root = document.documentElement;
   $('#install-full').hidden = !root.requestFullscreen || standalone;
   $('#install-full').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => note('이 기기에서는 전체 화면을 쓸 수 없어요.')); });
