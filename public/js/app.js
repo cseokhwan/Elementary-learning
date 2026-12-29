@@ -1091,6 +1091,7 @@
     ['맛있는 간식', 'snack', '딸기 / 수박 / 바나나 / 포도 / 체리 / 복숭아 / 파인애플 / 키위 / 아이스크림 / 도넛 / 쿠키 / 컵케이크 / 조각케이크 / 초콜릿 / 사탕 / 막대사탕 / 팝콘 / 피자 / 햄버거 / 생일케이크'],
     ['장난감과 놀이', 'toy', '곰인형 / 블록 / 팽이 / 요요 / 연 / 퍼즐 / 비눗방울 / 미끄럼틀 / 그네 / 시소 / 줄넘기 / 오뚝이 / 제기 / 윷가락 / 구슬 / 모래놀이 / 훌라후프 / 딱지 / 흔들목마 / 트램펄린'],
     ['곤충과 작은 동물', 'bug', '꿀벌 / 무당벌레 / 잠자리 / 개미 / 사슴벌레 / 장수풍뎅이 / 매미 / 메뚜기 / 반딧불이 / 애벌레 / 달팽이 / 올챙이 / 참새 / 도마뱀 / 부엉이 / 앵무새 / 사마귀 / 제비 / 두더지 / 박쥐'],
+    ['동화 나라', 'tale', '마법의 성 / 요정 / 마법사 모자 / 보물 상자 / 보물 지도 / 해적선 / 인어 / 나침반 / 유령 / 우주인 / 외계인 / 마법책 / 도깨비방망이 / 마법 빗자루 / 호박 마차 / 마법 양탄자 / 황금알 / 요술 램프 / 유리 구두 / 망원경'],
   ].map(([name, file, words]) => ({ name, file, words: words.split(' / ') }));
   const sticker = (i) => { const b = BOOKS[Math.floor(i / PAGE) % BOOKS.length]; return { src: `images/s/${b.file}-${i % PAGE}.webp`, name: b.words[i % PAGE] }; };
   const stickerPic = (i) => { const s = sticker(i); const e = new Image(); e.loading = 'lazy'; e.src = s.src; e.alt = s.name; e.width = 88; e.height = 88; return e; };
