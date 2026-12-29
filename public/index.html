@@ -262,26 +262,34 @@
     <div class="sheet" id="sheet"></div>
   </section>
 
-  <section class="band band--pale js-only" id="stamp">
-    <div class="container stamp">
-      <div class="stamp__today">
-        <p class="seal" id="seal" hidden>참<br>잘했어요</p>
-        <span class="seal-gap" id="seal-gap" aria-hidden="true"><span class="seal seal--soon">참<br>잘했어요</span></span>
-        <div>
+  <section class="container stamp js-only" id="stamp">
+    <div class="desk">
+      <div class="now" data-room="science">
+        <div class="now__pic stamp__pic">
+          <p class="seal" id="seal" hidden>참<br>잘했어요</p>
+          <span class="seal seal--soon" id="seal-gap" aria-hidden="true">참<br>잘했어요</span>
+          <img src="images/j/stamp.webp" width="384" height="384" alt="">
+        </div>
+        <div class="now__text">
           <h2>오늘의 도장</h2>
-          <p class="lead" id="stamp-msg" role="status"></p>
+          <p id="stamp-msg" role="status"></p>
+          <ul class="stamp__left" id="stamp-left"></ul>
           <a class="btn btn--primary" id="stamp-go" href="#word">국어 풀러 가기</a>
         </div>
       </div>
-      <div class="stamp__week">
-        <ul class="week" id="week" aria-label="이번 주 도장"></ul>
-        <p id="stamp-total"></p>
-        <div class="stamp__book">
+      <div class="stamp__side">
+        <div class="plate plate--week">
+          <h3>이번 주 도장</h3>
+          <ul class="week" id="week" aria-label="이번 주 도장"></ul>
+          <p id="stamp-total"></p>
+        </div>
+        <div class="plate plate--book">
+          <h3>모은 스티커</h3>
           <p class="stars" id="stamp-stars"></p>
+          <ul class="sticker-row" id="sticker-row"></ul>
           <a class="btn" href="#book" id="book-open">스티커북 열기</a>
         </div>
-        <ul class="sticker-row" id="sticker-row"></ul>
-        <p class="turn"><a href="#report">부모님 주간 리포트</a></p>
+        <a class="plate plate--report" href="#report"><img src="images/j/read.webp" width="384" height="384" alt=""><span><strong>부모님 주간 리포트</strong><span>이번 주에 푼 문제와 다시 풀 문제를 모아 봐요</span></span></a>
       </div>
     </div>
   </section>
