@@ -296,6 +296,21 @@
 
   let grade = gradeOf(store.get('grade', 1));
 
+  /* 문제 화면의 공통 부분: 위쪽 막대와 답을 고른 뒤의 말 */
+  const playBar = (id, n, of) => $(`#${id}-bar`).replaceChildren(...Array.from({ length: of }, (_, i) => make('i', i < n ? 'is-in' : i === n ? 'is-now' : '', '')));
+  const playNo = (id, n, of, unit = '문제') => { $(`#${id}-turn`).textContent = n < of ? `${of}${unit} 중 ${n + 1}번째` : '오늘 것은 다 했어요'; };
+  // kind는 맞으면 good, 틀리면 miss. 첫 마디를 크게 보여 줍니다
+  const playMsg = (id, text, kind = '') => {
+    const e = $(`#${id}-msg`);
+    e.classList.toggle('is-good', kind === 'good');
+    e.classList.toggle('is-miss', kind === 'miss');
+    const [, head, rest] = (kind && /^(.+?[.!?]) (.+)$/.exec(text)) || [];
+    e.replaceChildren(...(head ? [make('strong', '', head), ' ', make('span', '', rest)] : [text]));
+    // 작은 화면에서는 다음 단추가 아래에 가려지지 않게 올려 줍니다
+    if (kind) setTimeout(() => e.closest('.play').querySelector('.play__do').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), 60);
+  };
+  const markMiss = (b) => { b.disabled = true; b.classList.add('is-no'); };
+
   /* 오늘의 문제: 낱말(문장) 6개와 셈 4개. 날짜가 바뀌면 다음 묶음으로 넘어갑니다 */
   const DAILY_WORDS = 6;
   const DAILY_SUMS = 4;
@@ -341,12 +356,8 @@
   };
   const showDaily = () => {
     const { words, sums } = daily[grade];
-    const thing = grade > 1 ? '문장' : '낱말';
-    const [syl, about] = topicAt(startOf(grade));
-    $('#word-lead').textContent = wordsDone() ? `오늘의 ${josa(thing, '을', '를')} 다 풀었어요. 더 풀어도 좋아요.`
-      : words.length ? `오늘의 ${thing} ${DAILY_WORDS}문제 중 ${words.length}문제를 풀었어요.` : grade === 3 ? `${about} ${DAILY_WORDS}문제를 풀어요.` : `오늘의 글자는 ‘${syl}’, ${about} ${thing} ${DAILY_WORDS}문제예요.`;
-    $('#math-lead').textContent = sumsDone() ? '오늘의 셈을 다 풀었어요. 더 풀어도 좋아요.'
-      : sums ? `오늘의 셈 ${DAILY_SUMS}문제 중 ${sums}문제를 풀었어요.` : `오늘의 셈은 ${DAILY_SUMS}문제예요.`;
+    playBar('word', words.length, DAILY_WORDS);
+    playBar('math', sums, DAILY_SUMS);
     const [to, label] = !wordsDone() ? ['#word', '국어 풀러 가기'] : !sumsDone() ? ['#math', '수학 풀러 가기'] : ['#stamp', '도장 보러 가기'];
     [['#word-go', wordsDone()], ['#math-go', sumsDone()], ['#stamp-go', !allDone()]].forEach(([id, on]) => {
       $(id).hidden = !on;
@@ -627,7 +638,7 @@
     $('#word-hint').hidden = false;
     $('#word-hint').textContent = `‘${word}’는 무슨 뜻일까요?`.replace('’는', (word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '’은' : '’는');
     $('#word-tiles').replaceChildren();
-    $('#word-msg').textContent = '';
+    playMsg('word', '');
     $('#word-next').textContent = '문장 풀러 가기';
     rowsIfLong($('#word-choices'), means);
     $('#word-choices').replaceChildren(...shuffle(means).map((c) => {
@@ -635,8 +646,8 @@
       b.addEventListener('click', () => {
         if (newDay()) return;
         if (c !== means[0]) {
-          b.disabled = true;
-          $('#word-msg').textContent = '다른 뜻을 골라 보세요.';
+          markMiss(b);
+          playMsg('word', '괜찮아요. 다른 뜻을 골라 보세요.', 'miss');
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
           chat('다른 뜻을 골라 보세요.');
           return;
@@ -645,7 +656,7 @@
         b.classList.add('is-right');
         store.set('made', madeKey());
         remake = true;
-        $('#word-msg').textContent = '맞았어요.';
+        playMsg('word', `맞았어요! ${c}.`, 'good');
         $('#word-next').focus({ preventScroll: true });
         chat('맞았어요!', word, `${c}.`);
       });
@@ -671,7 +682,7 @@
     }));
     $('#word-next').textContent = grade > 1 ? '문장 풀러 가기' : '낱말 풀러 가기';
     if (last) return;
-    $('#word-msg').textContent = '';
+    playMsg('word', '');
     const right = parts[step];
     $('#word-choices').replaceChildren(...shuffle([right, ...shuffle(EASY[step].filter((c) => c !== right && !(right === 'ㅆ' && c === 'ㅅ') && !(right === 'ㄵ' && 'ㄴㅈ'.includes(c)))).slice(0, 2)]).map((c) => {
       const b = make('button', 'btn pick', c);
@@ -679,8 +690,8 @@
       b.addEventListener('click', () => {
         if (newDay()) return;
         if (c !== right) {
-          b.disabled = true;
-          $('#word-msg').textContent = '다른 것을 골라 볼까요?';
+          markMiss(b);
+          playMsg('word', '괜찮아요. 다른 것을 골라 볼까요?', 'miss');
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
           chat(SOUND[c], '다른 것을 골라 볼까요?');
           return;
@@ -692,7 +703,7 @@
         store.set('made', madeKey());
         remake = true;
         drawMake();
-        $('#word-msg').textContent = `맞았어요! ‘${syl}’가 되었어요.`.replace('’가', (syl.charCodeAt(0) - 0xac00) % 28 ? '’이' : '’가');
+        playMsg('word', `맞았어요! ‘${syl}’가 되었어요.`.replace('’가', (syl.charCodeAt(0) - 0xac00) % 28 ? '’이' : '’가'), 'good');
         $('#word-next').focus({ preventScroll: true });
         chat(...parts.map((x) => SOUND[x]), syl, '맞았어요!');
       });
@@ -702,7 +713,8 @@
   const drawWord = () => {
     showTopic();
     step = 0;
-    if (making()) { drawMake(); return; }
+    if (making()) { $('#word-turn').textContent = grade === 3 ? '오늘의 낱말' : '오늘의 글자'; drawMake(); return; }
+    playNo('word', daily[grade].words.length, DAILY_WORDS);
     $('#word-big').disabled = true;
     const q = quiz();
     const two = grade > 1;
@@ -719,7 +731,7 @@
     } else bigWord(topicAt(at[grade])[0]);
     $('#word-hint').hidden = false;
     $('#word-hint').textContent = q.ask ?? (two ? '어떤 말이 바를까요?' : q.hint);
-    $('#word-msg').textContent = '';
+    playMsg('word', '');
     $('#word-tiles').classList.toggle('tiles--line', two);
     $('#word-choices').classList.remove('choices--rows');
     $('#word-choices').classList.toggle('choices--line', two);
@@ -746,8 +758,8 @@
     if (b.textContent !== rightOf(q)) {
       wrongOn('word', `w:${grade}:${at[grade]}`);
       const again = two ? '다른 말을 골라 볼까요?' : '다른 글자를 골라 볼까요?';
-      b.disabled = true;
-      $('#word-msg').textContent = again;
+      markMiss(b);
+      playMsg('word', `괜찮아요. ${again}`, 'miss');
       $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat(...(two ? [] : [b.textContent]), again);
       return;
@@ -764,12 +776,11 @@
     store.set(KEPT[grade], [...kept[grade]]);
     changed();
     showKept();
-    $('#word-msg').textContent = grade === 3 ? '맞았어요.' : two ? '맞았어요! 바르게 썼어요.' : `맞았어요! ${josa(q.word, '이에요', '예요')}.`;
     const p = spot(grade);
     const fresh = p < DAILY_WORDS && !daily[grade].words.includes(p);
     if (fresh) { daily[grade].words.push(p); saveDaily(); }
     const end = fresh && wordsDone() ? ` 오늘의 국어 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
-    $('#word-msg').textContent += end;
+    playMsg('word', `맞았어요!${two ? (grade === 2 ? ' 바르게 썼어요.' : '') : ` ${josa(q.word, '이에요', '예요')}.`}${end}`, 'good');
     $(end ? '#word-go' : '#word-next').focus({ preventScroll: true });
     if (end) finish('word', two ? q.full : `${josa(q.word, '이에요', '예요')}.`, allDone() ? STAMPED : '');
     chat(...(two ? [q.full] : [b.textContent, q.word]), ...(end ? [...ENDED('국어'), allDone() && '도장을 받았어요.'] : []));
@@ -814,7 +825,13 @@
     $('#numbers').classList.toggle('numbers--four', grade > 1);
     $('#sum').classList.toggle('sum--long', a > 99);
     $('#numbers').replaceChildren(...options().map(numberKey));
-    $('#math-msg').textContent = grade > 1 ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : '답을 눌러요. 손가락으로 세어도 좋아요.';
+    playMsg('math', grade > 1 ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
+    // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
+    if (grade > 1) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
+    const bunch = (n, gone = 0) => { const g = make('span', 'berries__bunch', ''); g.append(...Array.from({ length: n }, (_, i) => { const e = new Image(); e.src = 'images/s/snack-0.webp'; e.alt = ''; e.width = 256; e.height = 256; if (i >= n - gone) e.className = 'is-gone'; return e; })); return g; };
+    $('#math-berries').hidden = grade > 1;
+    $('#math-berries').replaceChildren(...(grade > 1 ? [] : op === '-' ? [bunch(a, b)] : [bunch(a), make('span', 'sum__op', '+'), bunch(b)]));
+    playNo('math', daily[grade].sums, DAILY_SUMS);
   };
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const randomSum = (op, g) => {
@@ -870,8 +887,8 @@
       if (newDay()) return;
       if (n !== answer()) {
         wrongOn('math', sumKey());
-        b.disabled = true;
-        $('#math-msg').textContent = grade > 1 ? '천천히 다시 풀어 볼까요?' : '천천히 다시 세어 볼까요?';
+        markMiss(b);
+        playMsg('math', `괜찮아요. 천천히 다시 ${grade > 1 ? '풀어' : '세어'} 볼까요?`, 'miss');
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
         return;
       }
@@ -883,7 +900,7 @@
       const fresh = !sumsDone();
       if (fresh) { daily[grade].sums += 1; saveDaily(); }
       const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
-      $('#math-msg').textContent = `맞았어요! 답은 ${n}.${end}`;
+      playMsg('math', `맞았어요! 답은 ${n}.${end}`, 'good');
       $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
       if (end) finish('math', `맞았어요! 답은 ${n}.`, allDone() ? STAMPED : '');
       chat('맞았어요! 답은', ...inWords(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
@@ -904,8 +921,7 @@
   const startMore = () => (dayNo() * DAILY_MORE) % subject.rows.length;
   const moreLead = () => {
     const n = daily.more[subject.id].length;
-    $('#more-lead').textContent = moreDone(subject.id) ? `오늘의 ${josa(subject.name, '을', '를')} 다 풀고 별 1개를 받았어요. 더 풀어도 좋아요.`
-      : n ? `오늘의 ${subject.name} ${DAILY_MORE}문제 중 ${n}문제를 풀었어요.` : `오늘의 ${subject.name} ${DAILY_MORE}문제예요. 다 풀면 별 1개를 받아요.`;
+    playBar('more', n, DAILY_MORE);
     $('#more-go').hidden = !moreDone(subject.id);
     toNext('#more-go');
   };
@@ -921,6 +937,9 @@
     $('#more-title').textContent = subject.name;
     $('#more-pic').replaceChildren();
     $('#more-pic').hidden = !pic && !look;
+    $('#more-art').hidden = !!(pic || look || story || english);
+    $('#more-art').replaceChildren(artOf(subject.id));
+    $('#more').classList.toggle('has-bunny', !pic && !look && !story);
     if (look) { const i = new Image(); i.alt = LOOK.alt(look); i.src = LOOK.src(look); $('#more-pic').append(i); }
     if (pic) { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
     $('#more-word').hidden = !english || !!pic;
@@ -929,7 +948,8 @@
     $('#more-word').lang = 'en';
     $('#more-say').hidden = english && !pic && !canSpeak;
     $('#more-ask').textContent = !english ? ask : pic ? '그림을 영어로 하면 무엇일까요?' : '무슨 뜻일까요?';
-    $('#more-msg').textContent = '';
+    playMsg('more', '');
+    playNo('more', daily.more[subject.id].length, DAILY_MORE);
     const all = [right, w1, w2];
     $('#more-choices').classList.toggle('choices--rows', all.some((c) => c.length > 6) && !pic);
     $('#more-choices').replaceChildren(...shuffle(all).map((c) => {
@@ -948,9 +968,9 @@
     const english = subject.id === 'english';
     if (c !== row[1]) {
       wrongOn(subject.id, moreKey());
-      b.disabled = true;
+      markMiss(b);
       const again = grade === 3 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?';
-      $('#more-msg').textContent = again;
+      playMsg('more', `괜찮아요. ${again}`, 'miss');
       $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat(again);
       return;
@@ -964,7 +984,7 @@
     if (fresh) { did.push(moreAt); saveDaily(); }
     const end = fresh && moreDone(subject.id);
     moreLead();
-    $('#more-msg').textContent = `맞았어요. ${row[4]}${end ? ` 오늘의 ${subject.name} 끝! 별 1개를 받았어요.` : ''}`;
+    playMsg('more', `맞았어요! ${row[4]}${end ? ` 오늘의 ${subject.name} 끝! 별 1개를 받았어요.` : ''}`, 'good');
     $(end ? '#more-go' : '#more-next').focus({ preventScroll: true });
     const over = end && [...ENDED(subject.name), '별 1개를 받았어요.'];
     if (end) finish(subject.id, `맞았어요. ${row[4]}`, '별 1개를 받았어요.');
@@ -2154,8 +2174,14 @@
     const q = againKey && itemOf(againKey);
     const did = againToday();
     const next = Object.values(dict('missed')).filter((m) => m[0] < GAPS.length).map((m) => m[1]).sort()[0];
-    $('#again-lead').textContent = q ? `오늘 다시 풀 문제가 ${againLeft()}개 있어요.` : did ? `오늘은 ${did}문제를 다시 풀었어요. 잘했어요!` : next ? `오늘 다시 풀 문제는 없어요. ${next > iso(new Date()) ? `${sayDay(next)}에 다시 만나요.` : '다른 학년의 문제가 남아 있어요.'}` : '틀린 문제가 생기면 다음 날 여기에 나와요.';
+    $('#again-lead').hidden = !!q;
+    $('#again-lead').textContent = q ? '' : did ? `오늘은 ${did}문제를 다시 풀었어요. 잘했어요!` : next ? `오늘 다시 풀 문제는 없어요. ${next > iso(new Date()) ? `${sayDay(next)}에 다시 만나요.` : '다른 학년의 문제가 남아 있어요.'}` : '틀린 문제가 생기면 다음 날 여기에 나와요.';
     $('#again-card').hidden = !q;
+    playBar('again', did, q ? did + againLeft() : did);
+    if (q) playNo('again', did, did + againLeft()); else $('#again-turn').textContent = '';
+    $('#again-art').hidden = !!(q && (q.pic || q.story));
+    $('#again-art').replaceChildren(artOf(q ? q.id : 'again'));
+    $('#again').classList.toggle('has-bunny', !$('#again-art').hidden);
     $('#again-end').hidden = !!q;
     toNext('#again-end');
     if (!q) return;
@@ -2169,7 +2195,7 @@
     const gap = make('span', 'blank', '');
     gap.append(make('span', 'visually-hidden', '빈칸'));
     $('#again-line').replaceChildren(...(q.line ? [q.line[0], gap, q.line[1]] : []));
-    $('#again-msg').textContent = '';
+    playMsg('again', '');
     $('#again-next').hidden = true;
     const all = shuffle([q.right, ...q.wrong]);
     $('#again-choices').classList.toggle('choices--rows', all.some((c) => c.length > 6));
@@ -2184,8 +2210,8 @@
     if (newDay()) { openAgain(); return; }
     if (c !== q.right) {
       wrongOn('again', againKey);
-      b.disabled = true;
-      $('#again-msg').textContent = '다른 답을 골라 볼까요?';
+      markMiss(b);
+      playMsg('again', '괜찮아요. 다른 답을 골라 볼까요?', 'miss');
       $('#again-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat('다른 답을 골라 볼까요?');
       return;
@@ -2197,8 +2223,8 @@
     $('#again-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
     if (q.line) $('#again-line .blank').replaceWith(make('span', 'blank blank--in', q.right));
-    $('#again-msg').textContent = `맞았어요. ${q.id === 'word' || q.id === 'math' ? '' : `${q.tell} `}${box >= GAPS.length ? '이제 완전히 알아요!' : `${sayDay(later(iso(new Date()), GAPS[box]))}에 한 번 더 풀어요.`}`;
-    $('#again-lead').textContent = againLeft() ? `오늘 다시 풀 문제가 ${againLeft()}개 남았어요.` : '오늘 다시 풀 문제를 모두 풀었어요. 잘했어요!';
+    playMsg('again', `맞았어요! ${q.id === 'word' || q.id === 'math' ? '' : `${q.tell} `}${box >= GAPS.length ? '이제 완전히 알아요!' : `${sayDay(later(iso(new Date()), GAPS[box]))}에 한 번 더 풀어요.`}`, 'good');
+    playBar('again', againToday(), againToday() + againLeft());
     // 마지막 문제면 다음 과목으로 바로 넘어가는 단추가 됩니다
     if (againLeft()) $('#again-next').textContent = '다음 문제'; else { toNext('#again-end'); $('#again-next').textContent = $('#again-end').textContent; }
     $('#again-next').hidden = false;
@@ -2248,7 +2274,7 @@
   const traceLead = () => {
     const n = daily.more.trace.length;
     const over = moreDone('trace');
-    $('#trace-lead').textContent = over ? '오늘의 글자를 다 쓰고 별 1개를 받았어요. 더 써도 좋아요.' : n ? `오늘의 글자 ${DAILY_MORE}개 중 ${n}개를 썼어요.` : `오늘의 글자 ${DAILY_MORE}개를 다 쓰면 별 1개를 받아요.`;
+    playBar('trace', n, DAILY_MORE);
     $('#trace-go').hidden = !over;
     toNext('#trace-go');
   };
@@ -2268,7 +2294,8 @@
     pad.classList.toggle('is-full', /[가-힣]/.test(it));
     pad.setAttribute('aria-label', `${name} 따라 쓰기. 모두 ${paths.length}획이에요. 엔터를 누르면 한 획씩 써져요.`);
     $('#trace-name').textContent = it === name ? word : name;
-    $('#trace-msg').textContent = '빨간 점에서 시작해 길을 따라가요.';
+    playMsg('trace', '빨간 점에서 시작해 길을 따라가요.');
+    playNo('trace', daily.more.trace.length, DAILY_MORE, '개');
     showStroke();
     traceLead();
   };
@@ -2279,12 +2306,12 @@
     const fresh = traceI < DAILY_MORE && !did.includes(traceI);
     if (fresh) { did.push(traceI); saveDaily(); }
     const end = fresh && moreDone('trace');
-    $('#trace-msg').textContent = '잘 썼어요!';
+    playMsg('trace', '잘 썼어요!', 'good');
     traceLead();
     if (end) finish('trace', '글자 세 개를 바르게 썼어요.', '별 1개를 받았어요.'); else $('#trace-next').focus({ preventScroll: true });
     chat('잘 썼어요!', ...(end ? [...ENDED('글자 쓰기'), '별 1개를 받았어요.'] : []));
   };
-  const strokeDone = () => { strokeAt += 1; spotAt = 0; touching = null; showStroke(); if (strokeAt === paths.length) wrote(); else $('#trace-msg').textContent = `좋아요! 이제 ${strokeAt + 1}번이에요.`; };
+  const strokeDone = () => { strokeAt += 1; spotAt = 0; touching = null; showStroke(); if (strokeAt === paths.length) wrote(); else playMsg('trace', `좋아요! 이제 ${strokeAt + 1}번이에요.`); };
   const follow = (x, y) => {
     const p = paths[strokeAt];
     if (!p) return;
@@ -2303,7 +2330,7 @@
     showStroke();
     const at0 = onPad(e);
     const [x, y] = paths[strokeAt].all[spotAt];
-    if (Math.hypot(at0[0] - x, at0[1] - y) > 18) { $('#trace-msg').textContent = '빨간 점에서 시작해요.'; return; }
+    if (Math.hypot(at0[0] - x, at0[1] - y) > 18) { playMsg('trace', '빨간 점에서 시작해요.'); return; }
     touching = at0;
     pad.setPointerCapture(e.pointerId);
     e.preventDefault();
@@ -2333,7 +2360,7 @@
     strokeAt = paths.length;
     showStroke();
     await wait(700);
-    if (demo === mine) { drawTrace(); $('#trace-msg').textContent = '이제 손가락으로 써 볼까요?'; }
+    if (demo === mine) { drawTrace(); playMsg('trace', '이제 손가락으로 써 볼까요?'); }
   });
   const otherTrace = (now) => { const n = TRACE.list.length; return (extraOf('trace', n, DAILY_MORE, 'm:trace:', now) - ((dayNo() * DAILY_MORE) % n) + n) % n; };
   const openTrace = () => { traceI = [...Array(DAILY_MORE).keys()].find((i) => !daily.more.trace.includes(i)) ?? otherTrace(); drawTrace(); };
@@ -2472,7 +2499,8 @@
     strokes = [];
     drawInk();
     const n = daily.more.dictation.length;
-    $('#dict-lead').textContent = moreDone('dictation') ? '오늘의 받아쓰기를 다 하고 별 1개를 받았어요. 더 써도 좋아요.' : n ? `오늘의 받아쓰기 ${DAILY_DICT}개 중 ${n}개를 썼어요.` : `${one ? '낱말' : '문장'} ${DAILY_DICT}개를 듣고 써요. 종이에 써도 좋아요.`;
+    playBar('dict', n, DAILY_DICT);
+    playNo('dict', n, DAILY_DICT, '개');
     $('#dict-say').textContent = dictAt < DAILY_DICT ? `${dictAt + 1}번 듣기` : '더 듣기';
     $('#dict-right').hidden = true;
     $('#dict-show').hidden = false;
@@ -2481,7 +2509,7 @@
     toNext('#dict-go');
   };
   const otherDict = (now) => { const n = bank(grade).length; return (extraOf(`dict${grade}`, n, DAILY_WORDS, `w:${grade}:`, now) - startOf(grade) + n) % n; };
-  const openDict = () => { dictOn = false; const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? otherDict(); $('#dict-msg').textContent = ''; hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
+  const openDict = () => { dictOn = false; const i = [...Array(DAILY_DICT).keys()].find((x) => !daily.more.dictation.includes(x)); dictAt = i ?? otherDict(); playMsg('dict', '종이에 써도 좋아요.'); hush(); drawDict(); if (location.hash === '#dictation') [...Array(DAILY_DICT).keys()].forEach((x) => loadClip(dictClip(x))); };
   const endDict = (right) => {
     hush();
     if (newDay()) { openDict(); return; }
@@ -2494,7 +2522,7 @@
     const end = fresh && moreDone('dictation');
     const left = [...Array(DAILY_DICT).keys()].filter((x) => !did.includes(x));
     dictAt = left.find((x) => x > dictAt) ?? left[0] ?? otherDict((startOf(grade) + dictAt) % bank(grade).length);
-    $('#dict-msg').textContent = end ? '오늘의 받아쓰기를 다 했어요. 별 1개를 받았어요!' : `${right ? '잘 썼어요.' : '괜찮아요. 내일 다시 풀기에 나와요.'} ${dictAt < DAILY_DICT ? `이제 ${dictAt + 1}번을 들어요.` : '다음 것도 들어 봐요.'}`;
+    playMsg('dict', end ? '오늘의 받아쓰기를 다 했어요. 별 1개를 받았어요!' : `${right ? '잘 썼어요.' : '괜찮아요. 내일 다시 풀기에 나와요.'} ${dictAt < DAILY_DICT ? `이제 ${dictAt + 1}번을 들어요.` : '다음 것도 들어 봐요.'}`, right ? 'good' : 'miss');
     drawDict();
     $(end ? '#dict-go' : '#dict-say').focus({ preventScroll: true });
     if (end) { finish('dictation', '', '별 1개를 받았어요.'); chat(...ENDED('받아쓰기'), '별 1개를 받았어요.'); } else if (soundOn() || hears()) readDict();
@@ -2509,7 +2537,7 @@
     $('#dict-show').hidden = true;
     $('#dict-go').hidden = true;
     ['#dict-yes', '#dict-no'].forEach((x) => { $(x).hidden = false; });
-    $('#dict-msg').textContent = '내가 쓴 것과 똑같은가요?';
+    playMsg('dict', '내가 쓴 것과 똑같은가요?');
     $('#dict-right').focus({ preventScroll: true });
   });
   $('#dict-yes').addEventListener('click', () => endDict(true));
@@ -3128,6 +3156,17 @@
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
+  // 문제 화면마다 토끼와, 맞히면 나오는 별을 둡니다
+  $('#dict-art').append(artOf('dictation'));
+  $('#dictation').classList.add('has-bunny');
+  document.querySelectorAll('.play__next').forEach((x) => x.addEventListener('click', () => scrollTo({ top: 0, behavior: 'instant' })));
+  document.querySelectorAll('.play__scene').forEach((x) => {
+    const bunny = $('#study-bunny').cloneNode(true);
+    bunny.removeAttribute('id');
+    bunny.hidden = false;
+    bunny.classList.add('play__bunny');
+    x.append(bunny, ...[1, 2, 3].map((n) => { const e = new Image(); e.src = 'images/f/star.webp'; e.alt = ''; e.width = 256; e.height = 256; e.className = `play__star play__star--${n}`; return e; }));
+  });
   const TAB = { word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
@@ -3141,6 +3180,8 @@
     screens.forEach((x) => x.classList.toggle('is-on', x === shown));
     document.documentElement.dataset.tab = shown.id;
     if (shown.id === 'more') shown.dataset.room = ART[subject.id];
+    // 문제 화면에서는 과목 색이 화면 전체에 깔립니다
+    if (shown.classList.contains('play')) document.body.dataset.room = shown.dataset.room; else delete document.body.dataset.room;
     $('#site-name').hidden = shown.id === 'study';
     if (shown.id === 'cal') { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); }
     if (shown.id === 'pre') drawPre();

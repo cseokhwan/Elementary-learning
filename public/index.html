@@ -112,121 +112,164 @@
   </section>
   <h1 class="visually-hidden" id="site-name" hidden>초등학생 학습도움</h1>
 
-  <section class="hero container" id="word" data-room="word">
-    <div class="hero__text">
-      <p class="turn js-only"><a href="#study">학습관으로</a></p>
-      <h2 id="word-title">그림 보고 글자를 찾아요</h2>
-      <p class="lead" id="word-lead">1학년 낱말 놀이예요. 빈칸에 들어갈 글자를 눌러요.</p>
-      <div class="hero__do js-only">
-        <button class="btn btn--primary" type="button" id="word-say">문제 듣기</button>
-        <button class="btn" type="button" id="word-off" aria-label="듣기 끄기" hidden>끄기</button>
-        <button class="topic" type="button" id="word-topic"></button>
+  <section class="container play" id="word" data-room="word">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2>국어</h2>
+        <span class="play__no" id="word-turn"></span>
       </div>
+      <div class="play__bar" id="word-bar" aria-hidden="true"></div>
+      <div class="play__tools js-only"><button class="topic" type="button" id="word-topic"></button></div>
     </div>
-    <div class="card quiz" aria-label="낱말 놀이" role="group">
+    <div class="play__scene">
       <div class="quiz__photo is-drawing" data-slot="hero" data-alt="빨간 사과가 가득 담긴 바구니">
         <button class="quiz__big" id="word-big" type="button" disabled></button>
         <img id="word-img" src="images/w/apple.webp" width="480" height="480" alt="빨간 과일이 가득 담긴 바구니" loading="lazy">
       </div>
-      <div class="quiz__play">
-        <p class="quiz__hint" id="word-hint">빨갛고 아삭한 과일이에요.</p>
-        <p class="tiles" id="word-tiles"><span class="tile tile--gap"><span class="visually-hidden">빈칸</span></span><span class="tile">과</span></p>
-        <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
-        <p class="say" id="word-msg" role="status"></p>
-        <button class="btn js-only" type="button" id="word-next">다음 낱말</button>
-        <a class="btn btn--primary" id="word-go" href="#math" hidden>수학 풀러 가기</a>
+    </div>
+    <div class="play__sheet" aria-labelledby="word-title" role="group">
+      <h3 class="visually-hidden" id="word-title">그림 보고 글자를 찾아요</h3>
+      <p class="tiles" id="word-tiles"><span class="tile tile--gap"><span class="visually-hidden">빈칸</span></span><span class="tile">과</span></p>
+      <p class="quiz__hint" id="word-hint">빨갛고 아삭한 과일이에요.</p>
+      <div class="choices" id="word-choices"><button class="btn pick" type="button">사</button><button class="btn pick" type="button">소</button><button class="btn pick" type="button">시</button></div>
+      <p class="say" id="word-msg" role="status"></p>
+      <div class="play__do js-only">
+        <button class="btn play__say" type="button" id="word-say">문제 듣기</button>
+        <button class="btn" type="button" id="word-off" aria-label="듣기 끄기" hidden>끄기</button>
+        <button class="btn play__next" type="button" id="word-next">다음 낱말</button>
+        <a class="btn btn--primary play__go" id="word-go" href="#math" hidden>수학 풀러 가기</a>
       </div>
       <p class="strip"><span class="strip__label">내가 모은 낱말</span> <span id="word-kept">맞히면 여기에 붙어요.</span></p>
     </div>
   </section>
 
-  <section class="container math" id="math" data-room="math">
-    <p class="turn js-only"><a href="#study">학습관으로</a></p>
-    <div class="math__head">
-      <h2 data-two="두 자리 수와 곱셈구구" data-three="세 자리 수와 나눗셈">9까지 더하고 빼요</h2>
-      <fieldset class="seg"><legend class="visually-hidden">셈 고르기</legend>
+  <section class="container play" id="math" data-room="math">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2>수학</h2>
+        <span class="play__no" id="math-turn"></span>
+      </div>
+      <div class="play__bar" id="math-bar" aria-hidden="true"></div>
+      <fieldset class="seg play__tools"><legend class="visually-hidden">셈 고르기</legend>
         <input type="radio" name="op" id="op-add" value="+" checked><label for="op-add">더하기</label>
         <input type="radio" name="op" id="op-sub" value="-"><label for="op-sub">빼기</label>
         <input type="radio" name="op" id="op-mul" value="×" data-grade="23" hidden><label for="op-mul" data-grade="23" hidden>곱하기</label>
         <input type="radio" name="op" id="op-div" value="÷" data-grade="3" hidden><label for="op-div" data-grade="3" hidden>나누기</label>
       </fieldset>
     </div>
-    <p class="lead math__lead" id="math-lead"></p>
-    <p class="sum" id="sum" aria-label="3 더하기 2는?"><span class="tile">3</span><span class="sum__op">+</span><span class="tile">2</span><span class="sum__op">=</span><span class="tile tile--gap">?</span></p>
-    <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
-    <div class="math__foot">
+    <div class="play__scene" id="math-scene"><div class="berries" id="math-berries" aria-hidden="true"></div></div>
+    <div class="play__sheet" id="math-sheet">
+      <p class="sum" id="sum" aria-label="3 더하기 2는?"><span class="tile">3</span><span class="sum__op">+</span><span class="tile">2</span><span class="sum__op">=</span><span class="tile tile--gap">?</span></p>
+      <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
       <p class="say" id="math-msg" role="status">답을 눌러요. 손가락으로 세어도 좋아요.</p>
-      <div class="math__do js-only"><button class="btn" type="button" id="math-say">문제 듣기</button><button class="btn" type="button" id="math-off" aria-label="듣기 끄기" hidden>끄기</button></div>
-      <button class="btn js-only" type="button" id="math-next">다음 문제</button>
-      <a class="btn btn--primary" id="math-go" href="#stamp" hidden>도장 보러 가기</a>
+      <div class="play__do js-only">
+        <button class="btn play__say" type="button" id="math-say">문제 듣기</button>
+        <button class="btn" type="button" id="math-off" aria-label="듣기 끄기" hidden>끄기</button>
+        <button class="btn play__next" type="button" id="math-next">다음 문제</button>
+        <a class="btn btn--primary play__go" id="math-go" href="#stamp" hidden>도장 보러 가기</a>
+      </div>
     </div>
   </section>
 
-  <section class="container more js-only" id="more">
-    <p class="turn"><a href="#study">학습관으로</a></p>
-    <h2 id="more-title"></h2>
-    <p class="lead math__lead" id="more-lead"></p>
-    <div class="card more__card">
-      <div class="more__pic" id="more-pic" hidden></div>
+  <section class="container play js-only" id="more">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2 id="more-title"></h2>
+        <span class="play__no" id="more-turn"></span>
+      </div>
+      <div class="play__bar" id="more-bar" aria-hidden="true"></div>
+    </div>
+    <div class="play__scene">
+      <div class="play__pic" id="more-art"></div>
+      <div class="play__pic" id="more-pic" hidden></div>
       <button class="more__word" id="more-word" type="button" hidden></button>
       <p class="story" id="more-story" hidden></p>
-      <p class="more__ask" id="more-ask"></p>
+    </div>
+    <div class="play__sheet">
+      <p class="play__ask" id="more-ask"></p>
       <div class="choices choices--line" id="more-choices" role="group" aria-label="답 고르기"></div>
-      <p class="say more__msg" id="more-msg" role="status"></p>
-      <div class="more__do">
-        <button class="btn" type="button" id="more-say">문제 듣기</button>
+      <p class="say" id="more-msg" role="status"></p>
+      <div class="play__do">
+        <button class="btn play__say" type="button" id="more-say">문제 듣기</button>
         <button class="btn" type="button" id="more-off" aria-label="듣기 끄기" hidden>끄기</button>
-        <button class="btn" type="button" id="more-next">다음 문제</button>
-        <a class="btn btn--primary" id="more-go" href="#study" hidden></a>
+        <button class="btn play__next" type="button" id="more-next">다음 문제</button>
+        <a class="btn btn--primary play__go" id="more-go" href="#study" hidden></a>
       </div>
     </div>
   </section>
 
-  <section class="container more js-only" id="trace" data-room="trace">
-    <p class="turn"><a href="#study">학습관으로</a></p>
-    <h2>글자를 따라 써요</h2>
-    <p class="lead math__lead" id="trace-lead"></p>
-    <div class="card more__card trace__card">
+  <section class="container play js-only" id="trace" data-room="trace">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2>글자 쓰기</h2>
+        <span class="play__no" id="trace-turn"></span>
+      </div>
+      <div class="play__bar" id="trace-bar" aria-hidden="true"></div>
+    </div>
+    <div class="play__scene">
       <div class="trace__box" id="trace-box"><svg id="trace-pad" aria-label="글자 따라 쓰기" viewBox="-15 -15 330 330" tabindex="0" role="button"></svg></div>
-      <div class="trace__side">
-        <p class="more__ask" id="trace-name"></p>
-        <p class="say more__msg" id="trace-msg" role="status"></p>
-        <div class="more__do">
-          <button class="btn" type="button" id="trace-show">쓰는 순서 보기</button>
-          <button class="btn" type="button" id="trace-say">문제 듣기</button>
-          <button class="btn" type="button" id="trace-off" aria-label="듣기 끄기" hidden>끄기</button>
-          <button class="btn" type="button" id="trace-next">다음 글자</button>
-          <a class="btn btn--primary" id="trace-go" href="#study" hidden></a>
+    </div>
+    <div class="play__sheet">
+      <p class="play__ask" id="trace-name"></p>
+      <p class="say" id="trace-msg" role="status"></p>
+      <div class="play__do">
+        <button class="btn" type="button" id="trace-show">쓰는 순서 보기</button>
+        <button class="btn play__say" type="button" id="trace-say">문제 듣기</button>
+        <button class="btn" type="button" id="trace-off" aria-label="듣기 끄기" hidden>끄기</button>
+        <button class="btn play__next" type="button" id="trace-next">다음 글자</button>
+        <a class="btn btn--primary play__go" id="trace-go" href="#study" hidden></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container play again js-only" id="again" data-room="again">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2>다시 풀기</h2>
+        <span class="play__no" id="again-turn"></span>
+      </div>
+      <div class="play__bar" id="again-bar" aria-hidden="true"></div>
+    </div>
+    <div class="play__scene">
+      <div class="play__pic" id="again-art"></div>
+      <div class="play__pic" id="again-pic" hidden></div>
+      <p class="story" id="again-story" hidden></p>
+    </div>
+    <div class="play__sheet">
+      <p class="play__ask" id="again-lead" role="status"></p>
+      <div class="play__quiz" id="again-card">
+        <p class="play__ask" id="again-ask"></p>
+        <p class="again__line" id="again-line" hidden></p>
+        <div class="choices choices--line" id="again-choices" role="group" aria-label="답 고르기"></div>
+        <p class="say" id="again-msg" role="status"></p>
+        <div class="play__do">
+          <button class="btn play__say" type="button" id="again-say">문제 듣기</button>
+        <button class="btn" type="button" id="again-off" aria-label="듣기 끄기" hidden>끄기</button>
+          <button class="btn play__next" type="button" id="again-next" hidden>다음 문제</button>
         </div>
       </div>
+      <a class="btn btn--primary play__go" id="again-end" href="#study" hidden></a>
     </div>
   </section>
 
-  <section class="container again js-only" id="again">
-    <p class="turn"><a href="#study">학습관으로</a></p>
-    <h2>틀렸던 문제를 다시 풀어요</h2>
-    <p class="lead math__lead" id="again-lead" role="status"></p>
-    <div class="card more__card" id="again-card">
-      <div class="more__pic" id="again-pic" hidden></div>
-      <p class="story" id="again-story" hidden></p>
-      <p class="more__ask" id="again-ask"></p>
-      <p class="again__line" id="again-line" hidden></p>
-      <div class="choices choices--line" id="again-choices" role="group" aria-label="답 고르기"></div>
-      <p class="say more__msg" id="again-msg" role="status"></p>
-      <div class="more__do">
-        <button class="btn" type="button" id="again-say">문제 듣기</button>
-        <button class="btn" type="button" id="again-off" aria-label="듣기 끄기" hidden>끄기</button>
-        <button class="btn btn--primary" type="button" id="again-next" hidden>다음 문제</button>
+  <section class="container play dict js-only" id="dictation" data-room="dictation">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back js-only" href="#study">학습관으로</a>
+        <h2>받아쓰기</h2>
+        <span class="play__no" id="dict-turn"></span>
       </div>
+      <div class="play__bar" id="dict-bar" aria-hidden="true"></div>
     </div>
-    <a class="btn btn--primary" id="again-end" href="#study" hidden></a>
-  </section>
-
-  <section class="container dict js-only" id="dictation">
-    <p class="turn"><a href="#study">학습관으로</a></p>
-    <h2>듣고 받아써요</h2>
-    <p class="lead math__lead" id="dict-lead"></p>
-    <div class="card dict__card">
+    <div class="play__scene">
+      <div class="play__pic" id="dict-art"></div>
+    </div>
+    <div class="play__sheet">
       <div class="dict__top">
         <button class="btn btn--primary" type="button" id="dict-say">1번 듣기</button>
         <button class="btn" type="button" id="dict-wipe">지우기</button>
@@ -235,12 +278,12 @@
       <p class="dict__count" id="dict-count"></p>
       <div class="dict__paper" id="dict-paper"><div class="dict__cells" id="dict-cells" aria-hidden="true"></div><canvas id="dict-pen" role="img" aria-label="손가락으로 글씨를 쓰는 칸이에요. 종이에 써도 돼요."></canvas></div>
       <p class="dict__right" id="dict-right" tabindex="-1" hidden></p>
-      <p class="say more__msg" id="dict-msg" role="status"></p>
-      <div class="more__do">
+      <p class="say" id="dict-msg" role="status"></p>
+      <div class="play__do">
         <button class="btn" type="button" id="dict-show">답 보기</button>
         <button class="btn btn--primary" type="button" id="dict-yes" hidden>맞게 썼어요</button>
         <button class="btn" type="button" id="dict-no" hidden>틀렸어요</button>
-        <a class="btn btn--primary" id="dict-go" href="#study" hidden></a>
+        <a class="btn btn--primary play__go" id="dict-go" href="#study" hidden></a>
       </div>
     </div>
   </section>
