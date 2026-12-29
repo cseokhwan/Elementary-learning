@@ -1359,7 +1359,7 @@
     teeth: [['tooth', 400, 421], ['brush', 480, 117]],
     hands: [...Array(4).fill(['bubble', 160, 160]), ['soap', 420, 303]],
     move: [['ball', 340, 340]],
-    tidy: [['box', 480, 380], ['cube', 180, 177], ['green', 110, 111], ['wand', 110, 209]],
+    tidy: [['box', 480, 380], ['cube', 180, 177], ['green', 180, 180], ['wand', 160, 301]],
   };
   const acting = (kind) => {
     if (!ACTS[kind]) return null;
