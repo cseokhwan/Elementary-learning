@@ -601,7 +601,7 @@
         <a class="btn" href="#pre">예비초 준비 보기</a>
       </div>
       <div class="plate cal__out">
-        <img src="images/h/screen.webp" width="384" height="384" loading="lazy" alt="">
+        <img src="images/i/alarm.webp" width="288" height="288" loading="lazy" alt="">
         <h3>휴대폰 달력에서 알림 받기</h3>
         <p>여기 일정을 휴대폰 달력에 넣으면 때맞춰 알려 줘요.</p>
         <button class="btn" type="button" id="cal-out">달력 파일 받기</button>
@@ -675,25 +675,30 @@
   <section class="container install" id="install">
     <h2>설정</h2>
     <p class="lead">어른과 함께 기기를 연결하고 앱처럼 설치해요.</p>
-    <div class="join js-only" id="inapp" hidden>
-      <div>
-        <h3 id="inapp-title">지금은 카카오톡 안에서 열렸어요</h3>
-        <p>여기서 모은 기록은 크롬이나 사파리로 저절로 옮겨지지 않아요.</p>
+    <div class="sets">
+      <div class="plate set set--move js-only" id="inapp" hidden>
+        <img src="images/i/share.webp" width="288" height="288" alt="">
+        <div>
+          <h3 id="inapp-title">지금은 카카오톡 안에서 열렸어요</h3>
+          <p>여기서 모은 기록은 크롬이나 사파리로 저절로 옮겨지지 않아요.</p>
+        </div>
+        <div class="set__do"><button class="btn btn--primary" id="inapp-move" type="button">기록 옮기기</button></div>
       </div>
-      <button class="btn btn--primary" id="inapp-move" type="button">기록 옮기기</button>
-    </div>
-    <div class="join js-only">
-      <div>
-        <h3>기기 연결</h3>
-        <p>휴대폰과 태블릿, 다른 브라우저에서 도장, 별, 스티커를 함께 모아요.</p>
+      <div class="plate set set--link js-only">
+        <img src="images/i/link.webp" width="288" height="288" alt="">
+        <div>
+          <h3>기기 연결</h3>
+          <p>휴대폰과 태블릿, 다른 브라우저에서 도장, 별, 스티커를 함께 모아요.</p>
+        </div>
+        <div class="set__do"><a class="btn btn--primary" href="#link">기기 연결하기</a></div>
       </div>
-      <a class="btn btn--primary" href="#link">기기 연결하기</a>
-    </div>
-    <div class="install__two">
-      <div>
-        <h3>이 기기에 설치하기</h3>
-        <p id="install-how">브라우저 메뉴에서 ‘홈 화면에 추가’⁠를 골라요.</p>
-        <div class="install__do js-only">
+      <div class="plate set set--app">
+        <img src="images/i/install.webp" width="288" height="288" alt="">
+        <div>
+          <h3>이 기기에 설치하기</h3>
+          <p id="install-how">브라우저 메뉴에서 ‘홈 화면에 추가’⁠를 골라요.</p>
+        </div>
+        <div class="set__do js-only">
           <button class="btn btn--primary" id="install-go" type="button" hidden>지금 설치하기</button>
           <button class="btn" id="install-keep" type="button">인터넷 없이도 쓰기</button>
           <button class="btn" id="install-full" type="button">전체 화면으로 쓰기</button>
@@ -701,17 +706,33 @@
         </div>
         <p class="install__msg" id="install-msg" role="status"></p>
       </div>
-      <div class="install__other">
-        <img src="images/qr.svg" width="148" height="148" alt="이 사이트를 여는 큐알 코드">
+      <div class="plate set set--share">
+        <img src="images/i/share.webp" width="288" height="288" alt="">
         <div>
           <h3>다른 기기에서 열기</h3>
           <p>카메라로 큐알 코드를 비추거나 주소를 넣어요.</p>
-          <p class="install__url" id="install-url"><span class="whole">https://</span><wbr><span class="whole">el-school.</span><wbr><span class="whole">kljuisky3.workers.dev</span></p>
-          <button class="btn js-only" id="install-share" type="button">주소 보내기</button>
+        </div>
+        <div class="set__qr">
+          <img src="images/qr.svg" width="148" height="148" alt="이 사이트를 여는 큐알 코드">
+          <div>
+            <p class="install__url" id="install-url"><span class="whole">https://</span><wbr><span class="whole">el-school.</span><wbr><span class="whole">kljuisky3.workers.dev</span></p>
+            <button class="btn js-only" id="install-share" type="button">주소 보내기</button>
+          </div>
+        </div>
+      </div>
+      <div class="plate set set--book">
+        <img src="images/i/manual.webp" width="288" height="288" alt="">
+        <div>
+          <h3>설명서 (PDF)</h3>
+          <p>설치하는 방법과 화면마다 하는 일을 그림으로 봐요.</p>
+        </div>
+        <div class="set__do">
+          <a class="btn" href="guide/install.pdf" target="_blank" rel="noopener">설치 설명서</a>
+          <a class="btn" href="guide/screens.pdf" target="_blank" rel="noopener">화면 설명서</a>
         </div>
       </div>
     </div>
-    <details class="folds">
+    <details class="folds sets__more">
       <summary>다른 기기에 설치하는 방법</summary>
       <dl class="ways">
         <div><dt>아이폰, 아이패드</dt><dd>사파리에서 공유 단추, 홈 화면에 추가. 설치한 앱은 기록이 새로 시작돼요.</dd></div>
@@ -721,13 +742,6 @@
         <div><dt>토스 프론트 단말기</dt><dd>안 쓰는 기기를 안드로이드 태블릿으로 바꾸면 쓸 수 있어요. <a href="#toss">방법 보기</a></dd></div>
       </dl>
     </details>
-    <div class="papers">
-      <h3>설명서 (PDF)</h3>
-      <div class="install__do">
-        <a class="btn" href="guide/install.pdf" target="_blank" rel="noopener">설치 설명서</a>
-        <a class="btn" href="guide/screens.pdf" target="_blank" rel="noopener">화면 설명서</a>
-      </div>
-    </div>
   </section>
 
   <section class="container install guide" id="toss">
@@ -815,12 +829,12 @@
 
   <section class="container sites" id="sites">
     <h2>어른과 함께 여는 학습 사이트</h2>
-    <ul class="index">
-      <li><a href="https://pengtalk-student.ebse.co.kr/" target="_blank" rel="noopener">AI 펭톡</a><span>3학년부터 하는 영어 말하기 연습. EBS 회원으로 로그인해요.</span><span>EBS</span></li>
-      <li><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a><span>게임처럼 푸는 초등 수학</span><span>한국교육학술정보원</span></li>
-      <li><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a><span>1학년 1학기 국어 강의</span><span>EBS 초등</span></li>
-      <li><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1~3학년 과목별 강의 찾기</span><span>EBS</span></li>
-      <li><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a><span>우리말로도 듣는 그림책 영상</span><span>국립어린이청소년도서관</span></li>
+    <ul class="places">
+      <li style="--room: var(--color-room-english)"><img src="images/i/talk.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://pengtalk-student.ebse.co.kr/" target="_blank" rel="noopener">AI 펭톡</a><span>3학년부터 하는 영어 말하기 연습. EBS 회원으로 로그인해요.</span><span>EBS</span></div></li>
+      <li style="--room: var(--color-room-math)"><img src="images/i/map.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://www.toctocmath.kr/" target="_blank" rel="noopener">똑똑! 수학탐험대</a><span>게임처럼 푸는 초등 수학</span><span>한국교육학술정보원</span></div></li>
+      <li style="--room: var(--color-room-life)"><img src="images/i/korean.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://primary.ebs.co.kr/course/view?courseId=100006189" target="_blank" rel="noopener">만점왕 국어 1-1</a><span>1학년 1학기 국어 강의</span><span>EBS 초등</span></div></li>
+      <li style="--room: var(--color-room-nature)"><img src="images/i/tv.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://primary.ebs.co.kr/" target="_blank" rel="noopener">EBS 초등</a><span>1~3학년 과목별 강의 찾기</span><span>EBS</span></div></li>
+      <li style="--room: var(--color-room-look)"><img src="images/i/story.webp" width="288" height="288" loading="lazy" alt=""><div><a href="https://www.nlcy.go.kr/NLCY/contents/C10503010000.do" target="_blank" rel="noopener">다국어 동화구연</a><span>우리말로도 듣는 그림책 영상</span><span>국립어린이청소년도서관</span></div></li>
     </ul>
   </section>
 </main>
@@ -846,7 +860,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참&nbsp;잘했어요.</p>
     <a class="btn" href="#study">학습관으로 가기</a>
-    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 로봇은 직접 만든 3D 그림. 과목, 메뉴, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식 스티커 그림: Gemini로 만든 그림. 낱말 그림: Fluent Emoji, Microsoft (MIT). 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
+    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 사진: <a href="https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg">George Chernilevsky</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Mens%27_ballroom_shoes,_Eurodance_CZ.jpg">Martin Kozák</a> (Public domain, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Raleigh_lady%27s_loop_frame_bicycle_1930s.jpg">DeFacto</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg">Trougnouf</a> (CC BY 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Tailor%27s_scissors_-_Macedonian_tailoring_craft.jpg">Orce Wiki</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Re_460_058-1_%2B_IC_2000_St._Gallen,_2014_(1).JPG">Bahnfrend</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg">Von.grzanka</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg">W.carter</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Cherves-Richemont_16_Poirier_2014.jpg">JLPC</a> (CC BY-SA 3.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg">Ivar Leidus</a> (CC BY-SA 4.0, Wikimedia Commons), <a href="https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_-_Vogelpark_Steinen_03.jpg">H. Zell</a> (CC BY-SA 3.0, Wikimedia Commons). 크기를 줄이고 화면에 맞게 잘라 썼어요. 링크 공유 이미지는 W.carter의 사진에 글자를 더한 것으로, 같은 CC BY-SA 4.0 조건을 따라요. 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식 스티커 그림: Gemini로 만든 그림. 낱말 그림: Fluent Emoji, Microsoft (MIT). 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
 <script src="js/more.js"></script>
