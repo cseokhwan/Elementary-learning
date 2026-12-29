@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('35dfa62a13');
+(window.BUILD ??= []).push('0d6976a184');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1892,7 +1892,8 @@
     if (only && !left.some((b) => b.name === only)) only = '';
     if (left.length && left.every((b) => skipped.has(b.name))) skipped.clear();
     const now = left.find((b) => (only ? b.name === only : !skipped.has(b.name)));
-    const who = `${callName()}${only ? '이 일을 해 볼까요?' : `지금 할 일이에요. ${left.length}개 남았어요.`}`;
+    const who = `${callName()}${only ? '이 일을 해 볼까요?' : '지금 할 일이에요.'}`;
+    $('#step-no').textContent = now ? `${left.length}개 남았어요` : '';
     if (doing && now?.name === doing && !speak) { $('#step-who').textContent = who; return; }
     stopClock();
     doing = now?.name ?? '';
@@ -2157,6 +2158,7 @@
     remake = false;
     drawWord();
     showKept();
+    if ($('#print').classList.contains('is-on')) drawSheet();
     // 2학년 1학기에는 아직 곱셈구구를 배우지 않습니다
     [['mul', '×'], ['div', '÷']].forEach(([id, op]) => { $(`#op-${id}`).hidden = !turns().includes(op); $(`[for="op-${id}"]`).hidden = !turns().includes(op); });
     if (!turns().includes($('input[name="op"]:checked').value)) $('#op-add').checked = true;
@@ -2616,7 +2618,16 @@
     });
     // 입학한 뒤에는 지나간 일이 많아, 다가오는 일 아래로 내립니다
     if (now > `${year}-03-31`) groups.splice(3, 0, ...groups.splice(1, 1));
-    $('#pre-list').replaceChildren(...groups.filter(([, all]) => all.length).flatMap(([name, all]) => { const ul = make('ul', 'steps', ''); ul.append(...all); return [make('h3', '', name), ul]; }));
+    $('#pre-list').replaceChildren(...groups.filter(([, all]) => all.length).flatMap(([name, all]) => { const ul = make('ul', 'steps', '');
+      ul.append(...all);
+      if (name === '지금 할 일') return [make('h3', '', name), ul];
+      const box = make('details', 'folds pre__fold', '');
+      box.dataset.of = name;
+      // 지금 할 일이 없으면 바로 다음 묶음을 펴 둡니다
+      box.open = opened.length || groups[0][1].length ? opened.includes(name) : name === '다음에 할 일';
+      box.append(make('summary', '', `${name} ${all.length}가지`), ul);
+      return [box];
+    }));
     countPre();
   };
   $('#pre-year').addEventListener('change', () => { savePre(Number($('#pre-year').value), $('#pre-on').checked); drawPre(); });
@@ -3092,13 +3103,14 @@
   };
   const sheetItem = (q) => {
     const li = make('li', q.pic ? 'has-pic' : '', '');
-    if (q.pic) { const i = new Image(); i.alt = ''; i.src = q.pic; li.append(i); }
+    if (q.alt) li.classList.add('has-look');
+    if (q.pic) { const i = new Image(); i.alt = q.alt ?? ''; i.src = q.pic; li.append(i); }
     const body = make('div', '', '');
     if (q.line) { const p = make('p', 'sheet__line', ''); p.append(q.line[0], make('span', 'sheet__gap', ''), q.line[1]); body.append(p); }
     if (q.story) body.append(make('p', 'sheet__story', q.story.join(' ')));
     if (q.id !== 'math') body.append(make('p', q.line ? 'sheet__ask' : 'sheet__line', q.ask));
     const all = q.id === 'math' ? [] : shuffle([q.right, ...q.wrong]);
-    if (all.length) body.append(make('p', 'sheet__pick', all.map((c, i) => `${NUM[i]} ${c}`).join('\u2003')));
+    if (all.length) { const p = make('p', 'sheet__pick', ''); p.append(...all.map((c, i) => make('span', '', `${NUM[i]} ${c}`))); body.append(p); }
     li.append(body);
     return [li, all.length ? `${NUM[all.indexOf(q.right)]} ${q.right}` : q.right];
   };
@@ -3107,6 +3119,20 @@
     if (first) { newSheetSums(); sheetSums.grade = grade; }
     const wrongs = Object.entries(dict('missed')).filter(([k, m]) => Array.isArray(m) && m[0] < GAPS.length && itemOf(k)?.g === grade).sort((a, b) => a[1][1].localeCompare(b[1][1])).slice(0, 6).map(([k]) => itemOf(k));
     $('#print-again').hidden = !wrongs.length;
+    // 학년마다 다른 과목을 고를 수 있게 넣습니다
+    if ($('#print-pick').dataset.of !== String(grade)) {
+      $('#print-pick').dataset.of = grade;
+      $('#print-pick').querySelectorAll('[data-subject]').forEach((x) => x.remove());
+      $('#print-dict').before(...SUBJECTS[grade].map((x) => {
+        const l = make('label', 'pickup', '');
+        const b = make('input', '', '');
+        b.type = 'checkbox';
+        b.value = x.id;
+        l.dataset.subject = x.id;
+        l.append(b, make('span', '', x.name));
+        return l;
+      }));
+    }
     const on = (v) => $(`#print-pick input[value="${v}"]`).checked;
     const parts = [];
     const keys = [];
@@ -3122,6 +3148,12 @@
     };
     if (on('word')) add('국어', 'sheet__two', Array.from({ length: DAILY_WORDS }, (_, i) => sheetItem(itemOf(dictKey(i)))));
     if (on('math')) add('수학', 'sheet__two sheet__sums', sheetSums.map((q) => sheetItem(itemOf(`s:${grade}:${q.a}${q.op}${q.b}`))));
+    SUBJECTS[grade].filter((x) => on(x.id)).forEach((x) => {
+      const n = x.rows.length;
+      const items = Array.from({ length: DAILY_MORE }, (_, i) => itemOf(`m:${x.id}:${(firstIn(x.id, n, DAILY_MORE) + i) % n}`));
+      // 같은 글에 딸린 물음은 글을 한 번만 싣습니다
+      add(x.name, items.some((q) => q.story) ? 'sheet__one' : 'sheet__two', items.map((q, i) => sheetItem(q.story && items[i - 1]?.story?.join() === q.story.join() ? { ...q, story: null } : q)));
+    });
     if (wrongs.length && on('again')) add('틀렸던 문제', 'sheet__two', wrongs.map(sheetItem));
     if (on('dictation')) {
       add('받아쓰기', 'sheet__dict', Array.from({ length: DAILY_DICT }, (_, i) => {

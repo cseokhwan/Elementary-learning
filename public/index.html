@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="35dfa62a13">
+<meta name="build" content="0d6976a184">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/app-ios.png">
@@ -301,17 +301,24 @@
 
   <section class="container print js-only" id="print">
     <div class="print__set">
-      <p class="turn"><a href="#study">학습관으로</a></p>
-      <h2>종이 학습지를 뽑아요</h2>
-      <p class="lead">넣을 것을 고르고 A4 종이에 인쇄해요. 답지는 맨 뒤에 따로 나와요.</p>
-      <div class="print__pick" id="print-pick">
-        <label class="check"><input type="checkbox" value="word" checked><span>국어</span></label>
-        <label class="check"><input type="checkbox" value="math" checked><span>수학</span></label>
-        <label class="check"><input type="checkbox" value="dictation" checked><span>받아쓰기</span></label>
-        <label class="check" id="print-again"><input type="checkbox" value="again" checked><span>틀렸던 문제</span></label>
+      <div class="play__top">
+        <div class="play__row"><a class="play__back js-only" href="#study">학습관으로</a><h2>종이 학습지</h2></div>
       </div>
-      <div class="cal__do"><button class="btn btn--primary" type="button" id="print-go">인쇄하기</button><button class="btn" type="button" id="print-new">셈 문제 바꾸기</button></div>
-      <p role="status" id="print-msg"></p>
+      <div class="now now--row" data-room="science">
+        <div class="now__pic"><img src="images/j/print.webp" width="384" height="384" loading="lazy" alt=""></div>
+        <div class="now__text">
+          <h3>무엇을 넣을까요?</h3>
+          <p>A4 종이에 인쇄해요. 답지는 맨 뒤에 따로 나와요.</p>
+          <div class="print__pick" id="print-pick" role="group" aria-label="학습지에 넣을 것">
+            <label class="pickup"><input type="checkbox" value="word" checked><span>국어</span></label>
+            <label class="pickup"><input type="checkbox" value="math" checked><span>수학</span></label>
+            <label class="pickup" id="print-dict"><input type="checkbox" value="dictation" checked><span>받아쓰기</span></label>
+            <label class="pickup" id="print-again"><input type="checkbox" value="again" checked><span>틀렸던 문제</span></label>
+          </div>
+          <div class="print__do"><button class="btn btn--primary" type="button" id="print-go">인쇄하기</button><button class="btn" type="button" id="print-new">셈 문제 바꾸기</button></div>
+          <p role="status" id="print-msg"></p>
+        </div>
+      </div>
     </div>
     <div class="sheet" id="sheet"></div>
   </section>
@@ -467,7 +474,7 @@
 
   <section class="container book js-only" id="book">
     <div class="book__head">
-      <h2 id="book-title">내 스티커북</h2>
+      <div class="play__row"><a class="play__back" href="#stamp">도장으로</a><h2 id="book-title">내 스티커북</h2></div>
       <p class="lead" id="book-msg" role="status"></p>
       <p class="gift" id="gift-msg"></p>
       <div class="now-vol" id="book-now">
@@ -479,7 +486,6 @@
           <a class="btn btn--primary" href="#album" id="now-vol-go"></a>
         </div>
       </div>
-      <p class="turn turn--two"><a href="#stamp">도장</a><a href="#habit">습관</a></p>
     </div>
     <div class="shelves">
       <div id="shelves"></div>
@@ -503,12 +509,17 @@
     <ol class="page" id="page"></ol>
   </section>
 
-  <section class="container step js-only" id="step">
-    <div class="step__art" id="step-art"></div>
-    <div class="step__text">
-      <p class="lead" id="step-who"></p>
-      <h2 id="step-title" tabindex="-1">지금 할 일</h2>
-      <p class="lead" id="step-small"></p>
+  <section class="container play step js-only" id="step" data-room="nature">
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2>하나씩 하기</h2><span class="play__no" id="step-no"></span></div>
+    </div>
+    <div class="play__scene"><div class="step__art" id="step-art"></div></div>
+    <div class="play__sheet step__text">
+      <div>
+        <p id="step-who"></p>
+        <h3 class="step__title" id="step-title" tabindex="-1">지금 할 일</h3>
+        <p id="step-small"></p>
+      </div>
       <div class="step__time" id="step-time">
         <strong id="step-left" role="timer"></strong>
         <button class="btn" type="button" id="step-run"></button>
@@ -518,7 +529,6 @@
         <button class="btn btn--primary" type="button" id="step-done">다 했어요</button>
         <button class="btn" type="button" id="step-later">나중에 할게요</button>
       </div>
-      <p class="turn turn--two"><a href="#habit">할 일 모두 보기</a></p>
     </div>
   </section>
 
@@ -726,16 +736,22 @@
   </section>
 
   <section class="container pre js-only" id="pre">
-    <h2>예비초 부모님 준비</h2>
-    <p class="lead">입학하는 해를 고르면 입학 전부터 1학년이 끝날 때까지 할 일이 때맞춰 나와요.</p>
-    <div class="pre__pick">
-      <div><label class="lab" for="pre-year">입학하는 해</label><select class="field" id="pre-year"></select></div>
-      <label class="check"><input type="checkbox" id="pre-on"><span>달력에도 보여 줘요</span></label>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back js-only" href="#cal">달력으로</a><h2>예비초 준비</h2></div>
     </div>
-    <p class="pre__count" id="pre-count" role="status"></p>
+    <div class="now now--row" data-room="life">
+      <div class="now__pic"><img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""></div>
+      <div class="now__text">
+        <h3>입학 전부터 1학년이 끝날 때까지</h3>
+        <p class="pre__count" id="pre-count" role="status"></p>
+        <div class="pre__pick">
+          <div><label class="lab" for="pre-year">입학하는 해</label><select class="field" id="pre-year"></select></div>
+          <label class="check"><input type="checkbox" id="pre-on"><span>달력에도 보여 줘요</span></label>
+        </div>
+      </div>
+    </div>
     <div id="pre-list"></div>
     <p class="link__note">교육부와 질병관리청 안내를 확인해 2026년 12월에 정리했어요. 학교와 지역마다 날짜와 규정이 다르니 학교 안내문을 먼저 따라요. 한 일 표시와 날짜는 연결한 기기와 함께 써요.</p>
-    <p class="turn"><a href="#cal">달력으로 돌아가기</a></p>
   </section>
 
   <section class="container link js-only" id="link">
@@ -872,18 +888,22 @@
   </section>
 
   <section class="container install guide" id="toss">
-    <h2>안 쓰는 토스 기기로 공부해요</h2>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back js-only" href="#install">설정으로</a><h2>토스 기기로 공부하기</h2></div>
+    </div>
     <p class="lead">가게에서 쓰던 토스 프론트를 태블릿처럼 쓰는 방법이에요. 어른이 해 주세요.</p>
     <img class="guide__pic" src="images/t/use.webp" width="1440" height="810" loading="lazy" alt="세워 둔 7인치 기기 두 대에 학습도움의 학습관과 수학 화면이 떠 있는 그림">
     <p>토스 프론트는 가게 계산대에서 손님 쪽을 보고 서 있던 7인치 결제 화면이에요. 결제 프로그램 대신 안드로이드를 새로 넣은 중고 기기가 있으면, 인터넷 창을 열어 학습도움을 띄울 수 있어요.</p>
     <p>집에 남는 태블릿이나 휴대폰이 있다면 그쪽이 더 쉽고 빨라요. <a href="#install">설정 화면</a>에서 바로 설치해요.</p>
 
-    <h3 class="guide__head">사기 전에 꼭 확인해요</h3>
+    <div class="plate guide__warn" data-room="trace">
+    <h3>사기 전에 꼭 확인해요</h3>
     <ul class="care">
       <li>계약이 끝난 기기만 사요. 가게가 빌려 쓰던 기기일 수도 있어요.</li>
       <li>바꾼 기기로는 카드 결제를 할 수 없어요.</li>
       <li>토스의 공식 방법이 아니에요. 고장이 나도 수리를 받기 어려울 수 있어요.</li>
     </ul>
+    </div>
 
     <ol class="ways ways--steps guide__steps">
       <li><h3>바뀐 기기 고르기</h3><div>
@@ -951,7 +971,6 @@
       </dl>
     </details>
     <p class="guide__note">공개된 자료를 확인해 2026년 12월에 정리한 글이에요. 기기마다 화면과 메뉴 이름이 조금씩 달라요. 그림은 이해를 돕는 예시예요. 토스와 토스 프론트는 비바리퍼블리카의 상표이고, 학습도움은 토스와 관계없어요.</p>
-    <p class="turn"><a href="#install">설정으로 돌아가기</a></p>
   </section>
 
   <section class="container sites" id="sites">
