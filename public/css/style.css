@@ -851,8 +851,10 @@ select.field { width: auto; }
   .tabs .more__card { gap: var(--space-sm); margin-top: var(--space-sm); padding: var(--space-md); }
   .story { padding: var(--space-sm); font-size: 1.125rem; line-height: 1.6; }
   .trace__card { grid-template-columns: minmax(0, 1fr); }
-  .trace__box { max-width: 20rem; margin-inline: auto; }
-  .trace__side { gap: var(--space-xs); }
+  .trace__box { max-width: min(20rem, 38svh); margin-inline: auto; }
+  .trace__side { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-xs) var(--space-sm); }
+  .trace__side .more__msg { min-height: 0; }
+  .trace__side .more__do { grid-column: 1 / -1; }
   .more__pic { height: 120px; }
   .more__word { min-height: 80px; font-size: 1.75rem; padding-inline: var(--space-xl); }
   /* the 학습관 tab sits right under the thumb here */

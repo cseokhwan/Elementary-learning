@@ -1676,7 +1676,7 @@
     const asked = location.hash.slice(1);
     openMore(subjectIds.includes(asked) ? asked : subject.id);
     // 다른 학년의 과목을 보고 있었다면 학습관으로 돌아갑니다
-    if (subjectIds.includes(asked) && asked !== subject.id) location.hash = '#study';
+    if ((subjectIds.includes(asked) && asked !== subject.id) || (asked === 'trace' && grade !== 1)) location.hash = '#study';
     picked = false;
     newSum();
     showDaily();
@@ -2220,7 +2220,7 @@
   const traceLead = () => {
     const n = daily.more.trace.length;
     const over = moreDone('trace');
-    $('#trace-lead').textContent = over ? '오늘의 글자를 다 쓰고 별 1개를 받았어요. 더 써도 좋아요.' : n ? `오늘의 글자 ${DAILY_MORE}개 중 ${n}개를 썼어요.` : `오늘의 글자 ${DAILY_MORE}개를 손가락으로 따라 써요. 다 쓰면 별 1개를 받아요.`;
+    $('#trace-lead').textContent = over ? '오늘의 글자를 다 쓰고 별 1개를 받았어요. 더 써도 좋아요.' : n ? `오늘의 글자 ${DAILY_MORE}개 중 ${n}개를 썼어요.` : `오늘의 글자 ${DAILY_MORE}개를 다 쓰면 별 1개를 받아요.`;
     $('#trace-go').hidden = !over;
     toNext('#trace-go');
   };
@@ -2558,7 +2558,7 @@
     $('#report-wrongs').replaceChildren(...(wrongs.length ? wrongs.map(([q, m]) => {
       const li = make('li', '', '');
       const text = make('div', '', '');
-      text.append(make('span', 'plans__what', q.line ? `${q.line[0]}□${q.line[1]}` : q.pic ? '그림 보고 영어 고르기' : q.ask), make('small', '', `${NAME_OF[q.id]}, 답은 ‘${q.right}’`));
+      text.append(make('span', 'plans__what', q.line ? `${q.line[0]}□${q.line[1]}` : q.pic && q.id === 'english' ? '그림 보고 영어 고르기' : q.ask), make('small', '', `${NAME_OF[q.id]}, 답은 ‘${q.right}’`));
       li.append(text, make('small', '', m[1] <= t ? '오늘 다시 풀어요' : `${sayDay(m[1])}에 다시 나와요`));
       return li;
     }) : [make('li', 'plans__none', '다시 풀 문제가 없어요.')]));
@@ -3106,7 +3106,7 @@
     if (!next && document.querySelector('.is-on')) return;
     const shown = next ?? screens[0];
     if (shown.id === 'more' && id !== subject.id) openMore(id);
-    if (subjectIds.includes(id) && id !== subject.id) { location.replace('#study'); return; }
+    if ((subjectIds.includes(id) && id !== subject.id) || (id === 'trace' && grade !== 1)) { location.replace('#study'); return; }
     hush();
     if (canSpeak) speechSynthesis.cancel();
     screens.forEach((x) => x.classList.toggle('is-on', x === shown));
