@@ -1329,3 +1329,9 @@ select.field { width: auto; }
 @keyframes art-walk { 0%, 11%, 100% { transform: none; } 3% { transform: translate(5px, -5px) rotate(6deg); } 6% { transform: translate(-4px, -2px) rotate(-6deg); } 9% { transform: translate(3px, 0) rotate(3deg); } }
 @keyframes art-swing { 0%, 11%, 100% { transform: none; } 3.5% { transform: rotate(-8deg) scale(1.06); } 7.5% { transform: rotate(7deg) scale(1.03); } }
 @keyframes art-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+
+/* 10이 넘는 셈: 더할 때는 5개씩, 뺄 때는 10개씩 줄을 세워 10을 한눈에 봅니다 */
+.berries--many .berries__bunch { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; gap: var(--space-2xs); max-width: none; }
+.berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
+.play .berries--many { gap: var(--space-xs); }
+.play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }

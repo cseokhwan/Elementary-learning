@@ -539,7 +539,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'newYear'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'newYear', 'level', 'levelAt'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -707,7 +707,9 @@
     changed();
   };
   const signOf = (op) => OPS[op][0];
-  const work = ({ a, b, op }) => (op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b);
+  // 나누어떨어지지 않으면 '3⋯2'처럼 몫과 나머지를 함께 답으로 씁니다
+  const work = ({ a, b, op }) => (op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a % b ? `${Math.floor(a / b)}⋯${a % b}` : a / b);
+  const aloud = (n) => String(n).replace('⋯', ', 나머지 ');
   // 저장한 번호로 문제를 다시 만듭니다. 없어진 문제면 null입니다
   const itemOf = (k) => {
     const [type, id, rest] = k.split(':');
@@ -732,7 +734,7 @@
     const q = { a: Number(m[1]), op: m[2], b: Number(m[3]) };
     const g = Number(id);
     const n = work(q);
-    if (!Number.isInteger(n) || n < 0) return null;
+    if (n < 0 || !q.b || (q.op === '÷' && g < 3 && q.a % q.b)) return null;
     return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), tell: `${q.a} ${signOf(q.op)} ${q.b} = ${n}` };
   };
   // 오늘의 문제에 이미 들어 있으면 ‘다시 풀기’에는 다음 날 냅니다
@@ -754,7 +756,7 @@
     return [
       ...(again + left ? [['again', '다시 풀기', left ? `틀렸던 문제 ${left}개` : '오늘은 다 풀었어요', again, again + left]] : []),
       ['word', '국어', grade === 3 ? `오늘의 낱말 ‘${syl}’, ${about}` : `오늘의 글자 ‘${syl}’, ${about}`, daily[grade].words.length, DAILY_WORDS],
-      ['math', '수학', ['9까지 더하기와 빼기', '두 자리 수와 곱셈구구', '세 자리 수와 나눗셈'][grade - 1], daily[grade].sums, DAILY_SUMS],
+      ['math', '수학', SUM_ABOUT[grade][term() - 1], daily[grade].sums, DAILY_SUMS],
       ...SUBJECTS[grade].map((x) => [x.id, x.name, ABOUT[x.id], daily.more[x.id].length, DAILY_MORE]),
       ...(grade === 1 ? [['trace', '글자 쓰기', '손가락으로 따라 쓰기', daily.more.trace.length, DAILY_MORE]] : []),
       ['dictation', '받아쓰기', grade > 1 ? '듣고 문장 쓰기' : '듣고 낱말 쓰기', daily.more.dictation.length, DAILY_DICT],
@@ -1076,8 +1078,10 @@
   $('#word-big').addEventListener('click', () => talk([$('#word-big').textContent]));
   READ.word = () => talk(making() ? askMake() : grade === 3 ? [gapped(quiz().pre, quiz().post), quiz().ask] : grade === 2 ? [quiz().full, '바르게 쓴 말을 눌러요.'] : [...askWord(), '빈칸에 들어갈 글자를 눌러요.']);
 
-  /* 셈. 1학년: 답과 수가 모두 9를 넘지 않습니다. 2학년: 답이 99를 넘지 않는 두 자리 수와 2단부터 9단까지.
-     3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나머지가 없는 나눗셈 */
+  /* 셈. 학교에서 배우는 차례에 맞춰 학기마다 바뀝니다. 답은 언제나 999를 넘지 않습니다
+     1학년: 9까지의 셈, 2학기에는 10을 넘는 덧셈과 뺄셈
+     2학년: 두 자리 수 더하기와 빼기, 2학기에는 곱셈구구까지
+     3학년: 세 자리 수, 두 자리 수 곱하기 한 자리 수, 나눗셈. 2학기에는 더 큰 곱셈과 나머지가 있는 나눗셈 */
   const OPS = { '+': ['+', '더하기'], '-': ['\u2212', '빼기'], '×': ['×', '곱하기'], '÷': ['÷', '나누기'] };
   let sum = { a: 3, b: 2, op: '+' };
   // 수를 읽는 말: 342는 '삼백'과 '사십이'로 나눠 읽습니다
@@ -1092,10 +1096,18 @@
   // 헷갈리기 쉬운 틀린 답
   const near = (q, g) => {
     const n = work(q);
-    const all = g === 1 ? [n + 1, n - 1, n + 2, n - 2] : q.op === '÷' ? [n + 1, n - 1, n + 2, n - 2] : g === 3 ? (q.op === '×' ? [n + 10, n - 10, n + q.a, n - q.a, n + 20] : [n + 10, n - 10, n + 100, n - 100, n + 1, n - 1]) : q.op === '×' ? [n + q.a, n - q.a, n + q.b, n - q.b, n + 1, n + 2] : [n + 10, n - 10, n + 1, n - 1, n + 2];
-    return shuffle([...new Set(all)].filter((x) => x >= (g === 1 ? 0 : 1) && x < (g === 1 ? 10 : 1000) && x !== n));
+    if (typeof n === 'string') {
+      const [whole, left] = n.split('⋯').map(Number);
+      const say = (w, r) => (r ? `${w}⋯${r}` : w);
+      return shuffle([...new Set([say(whole, left + 1 < q.b ? left + 1 : left - 1), say(whole + 1, left), say(whole - 1, left), whole])].filter((x) => x !== n && x !== 0 && !String(x).startsWith('0')));
+    }
+    const small = g === 1 && q.a < 10 && n < 10;
+    const all = g === 1 ? [n + 1, n - 1, n + 2, n - 2, ...(n > 12 ? [n - 10] : [])] : q.op === '÷' ? [n + 1, n - 1, n + 2, n - 2] : g === 3 ? (q.op === '×' ? [n + 10, n - 10, n + q.a, n - q.a, n + 20, n - 20] : [n + 10, n - 10, n + 100, n - 100, n + 1, n - 1]) : q.op === '×' ? [n + q.a, n - q.a, n + q.b, n - q.b, n + 1, n + 2] : [n + 10, n - 10, n + 1, n - 1, n + 2];
+    return shuffle([...new Set(all)].filter((x) => x >= (g === 1 ? 0 : 1) && x < (small ? 10 : 1000) && x !== n));
   };
-  const options = () => (grade === 1 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : shuffle([answer(), ...near(sum, grade).slice(0, 3)]));
+  // 9까지의 셈은 숫자판에서, 더 큰 셈은 네 답 가운데에서 고릅니다
+  const keypad = () => grade === 1 && sum.a < 10 && answer() < 10;
+  const options = () => (keypad() ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : shuffle([answer(), ...near(sum, grade).slice(0, 3)]));
   const sumKey = () => `s:${grade}:${sum.a}${sum.op}${sum.b}`;
   const drawSum = () => {
     const { a, b, op } = sum;
@@ -1103,38 +1115,78 @@
     $('#sum').replaceChildren(make('span', 'tile', a), make('span', 'sum__op', sign), make('span', 'tile', b), make('span', 'sum__op', '='), make('span', 'tile tile--gap', '?'));
     $('#sum').setAttribute('role', 'img');
     $('#sum').setAttribute('aria-label', `${a} ${name} ${b}`);
-    $('#numbers').classList.toggle('numbers--four', grade > 1);
+    // 딸기로 셀 수 있는 셈은 딸기를 함께 보여 줍니다
+    const berries = grade === 1 && a < 19 && b < 10;
+    $('#numbers').classList.toggle('numbers--four', !keypad());
+    $('#math-berries').classList.toggle('berries--many', a + (op === '+' ? b : 0) > 9);
     $('#sum').classList.toggle('sum--long', a > 99);
     $('#numbers').replaceChildren(...options().map(numberKey));
-    playMsg('math', grade > 1 ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
+    playMsg('math', typeof answer() === 'string' ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
     // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
-    if (grade > 1) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
+    if (!berries) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
     const bunch = (n, gone = 0) => { const g = make('span', 'berries__bunch', ''); g.append(...Array.from({ length: n }, (_, i) => { const e = new Image(); e.src = 'images/s/snack-0.webp'; e.alt = ''; e.width = 256; e.height = 256; if (i >= n - gone) e.className = 'is-gone'; return e; })); return g; };
-    $('#math-berries').hidden = grade > 1;
-    $('#math-berries').replaceChildren(...(grade > 1 ? [] : op === '-' ? [bunch(a, b)] : [bunch(a), make('span', 'sum__op', '+'), bunch(b)]));
+    $('#math-berries').hidden = !berries;
+    $('#math-berries').replaceChildren(...(!berries ? [] : op === '-' ? [bunch(a, b)] : [bunch(a), make('span', 'sum__op', '+'), bunch(b)]));
     playNo('math', daily[grade].sums, DAILY_SUMS);
   };
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  /* 지금 몇 학기인지. 어른이 고르면 그대로 따르고, 아니면 날짜를 봅니다(9월부터 2월까지 2학기).
+     12월부터 2월 사이에 처음 온 1학년은 곧 입학할 아이로 보고 1학기 셈을 냅니다 */
+  const autoTerm = (g) => {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    if (m > 2 && m < 9) return 1;
+    if (g > 1 || (m > 8 && m < 12)) return 2;
+    const y = now.getFullYear() - (m < 3 ? 1 : 0);
+    return store.get('pre', null)?.on !== true && [...stamps, ...list('habitDays')].some((k) => { const [a, b] = k.split('-').map(Number); return a === y && b > 2 && b < 12; }) ? 2 : 1;
+  };
+  const chosenTerm = (g = grade) => { const [at, v] = String(store.get('level', '')).split(':').map(Number); return at === g && [1, 2].includes(v) ? v : 0; };
+  const term = (g = grade) => chosenTerm(g) || autoTerm(g);
+  const SUM_ABOUT = { 1: ['9까지 더하기와 빼기', '10이 넘는 더하기와 빼기'], 2: ['두 자리 수 더하기와 빼기', '두 자리 수와 곱셈구구'], 3: ['세 자리 수와 나눗셈', '큰 곱셈과 나머지'] };
   const randomSum = (op, g) => {
+    const second = term(g) === 2;
     if (g === 3) {
-      if (op === '÷') { const b = rand(2, 9); return { a: b * rand(2, 9), b, op }; }
-      if (op === '×') return { a: rand(12, 99), b: rand(2, 9), op };
+      if (op === '÷') {
+        const b = rand(2, 9);
+        if (!second) return { a: b * rand(2, 9), b, op };
+        // 셋 가운데 하나는 나누어떨어지는 세 자리 수, 나머지는 나머지가 있는 두 자리 수입니다
+        if (rand(1, 3) === 1) return { a: b * rand(Math.ceil(101 / b), Math.floor(999 / b)), b, op };
+        const a = rand(b * 2 + 1, 99);
+        return a % b ? { a, b, op } : { a: a - 1, b, op };
+      }
+      if (op === '×') {
+        if (!second) return { a: rand(12, 99), b: rand(2, 9), op };
+        if (rand(1, 2) === 1) { const a = rand(101, 330); return { a, b: rand(2, Math.min(9, Math.floor(999 / a))), op }; }
+        const a = rand(11, 60);
+        return { a, b: rand(11, Math.min(60, Math.floor(999 / a))), op };
+      }
       if (op === '+') { const a = rand(101, 898); return { a, b: rand(101, 999 - a), op }; }
       const a = rand(211, 999);
       return { a, b: rand(101, a - 10), op };
     }
     if (g === 2) {
       if (op === '×') return { a: rand(2, 9), b: rand(1, 9), op };
-      if (op === '+') { const a = rand(11, 88); return { a, b: rand(11, 99 - a), op }; }
+      const short = !second && rand(1, 3) === 1;
+      if (op === '+') { const a = rand(11, 88); return { a, b: short ? rand(2, 9) : rand(11, 99 - a), op }; }
       const a = rand(21, 99);
-      return { a, b: rand(11, a - 1), op };
+      return { a, b: short ? rand(2, 9) : rand(11, a - 1), op };
+    }
+    if (second) {
+      const kind = rand(1, 6);
+      // 10을 만들거나 10에서 빼는 셈
+      if (kind === 1) { const n = rand(1, 9); return op === '+' ? { a: n, b: 10 - n, op } : { a: 10, b: n, op }; }
+      // 받아올림과 받아내림이 없는 두 자리 수와 한 자리 수
+      if (kind === 2) { const ten = rand(2, 9) * 10; const u = rand(2, 9); const v = rand(1, u - 1); return op === '+' ? { a: ten + v, b: u - v, op } : { a: ten + u, b: v, op }; }
+      const a = rand(2, 9);
+      const b = rand(11 - a, 9);
+      return op === '+' ? { a, b, op } : { a: a + b, b, op };
     }
     const big = rand(2, 9);
     const part = rand(1, big - 1);
     return op === '+' ? { a: part, b: big - part, op } : { a: big, b: part, op };
   };
-  // 오늘의 셈은 더하기, 빼기(2학년은 곱하기까지)를 번갈아 냅니다. 아이가 직접 고르면 고른 셈만 냅니다
-  const TURN = { 1: ['+', '-', '+', '-'], 2: ['+', '-', '×', '×'], 3: ['+', '-', '×', '÷'] };
+  // 오늘의 셈은 배우는 셈을 번갈아 냅니다. 아이가 직접 고르면 고른 셈만 냅니다
+  const turns = () => (grade === 1 || (grade === 2 && term() === 1) ? ['+', '-', '+', '-'] : grade === 2 ? ['+', '-', '×', '×'] : ['+', '-', '×', '÷']);
   // 오늘 나온 셈은 다시 내지 않습니다. 틀려서 다시 풀 셈도 ‘틀린 문제’에서 나오니 뺍니다
   const seenSums = () => { const x = store.get('sums', {}) || {}; return x.day === today() && Array.isArray(x.seen) ? x.seen : []; };
   // 지난 사흘 동안 나온 셈
@@ -1157,19 +1209,21 @@
   };
   let picked = false;
   const newSum = () => {
-    if (!picked && !sumsDone()) document.querySelectorAll('input[name="op"]').forEach((x) => { x.checked = x.value === TURN[grade][daily[grade].sums]; });
+    if (!picked && !sumsDone()) document.querySelectorAll('input[name="op"]').forEach((x) => { x.checked = x.value === turns()[daily[grade].sums]; });
     const op = $('input[name="op"]:checked').value;
     sum = freshSum(op);
     drawSum();
   };
+  const heard = (n) => (typeof n === 'string' ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
   const numberKey = (n) => {
     const b = make('button', 'btn', n);
+    if (typeof n === 'string') b.setAttribute('aria-label', aloud(n));
     b.addEventListener('click', () => {
       if (newDay()) return;
       if (n !== answer()) {
         wrongOn('math', sumKey());
         markMiss(b);
-        playMsg('math', `괜찮아요. 천천히 다시 ${grade > 1 ? '풀어' : '세어'} 볼까요?`, 'miss');
+        playMsg('math', `괜찮아요. 천천히 다시 ${$('#math-berries').hidden ? '풀어' : '세어'} 볼까요?`, 'miss');
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
         return;
       }
@@ -1177,14 +1231,14 @@
       $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
       b.classList.add('is-right');
       $('#sum .tile--gap').replaceWith(make('span', 'tile tile--in', n));
-      $('#sum').setAttribute('aria-label', `${sum.a} ${OPS[sum.op][1]} ${sum.b}, 답은 ${n}`);
+      $('#sum').setAttribute('aria-label', `${sum.a} ${OPS[sum.op][1]} ${sum.b}, 답은 ${aloud(n)}`);
       const fresh = !sumsDone();
       if (fresh) { daily[grade].sums += 1; saveDaily(); }
       const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
-      playMsg('math', `맞았어요! 답은 ${n}.${end}`, 'good');
+      playMsg('math', `맞았어요! 답은 ${aloud(n)}.${end}`, 'good');
       $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
-      if (end) finish('math', `맞았어요! 답은 ${n}.`, allDone() ? STAMPED : '');
-      chat('맞았어요! 답은', ...inWords(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
+      if (end) finish('math', `맞았어요! 답은 ${aloud(n)}.`, allDone() ? STAMPED : '');
+      chat('맞았어요! 답은', ...heard(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
     });
     return b;
   };
@@ -2016,6 +2070,7 @@
       save({ ...plan, own: [...plan.own, { id, text, when: $('#plan-when').value }] });
     };
   };
+  const tellLevel = () => { $('#level-now').textContent = `지금은 ${grade}학년 ${term()}학기 셈이 나와요. ${josa(SUM_ABOUT[grade][term() - 1], '이에요', '예요')}.`; };
   const drawParent = () => {
     const g = readGift();
     $('#parent-who').textContent = kids.length > 1 || calledBy(kid) ? `${nameOf(me())}의 설정이에요. 고치면 바로 저장돼요.` : '고치면 바로 저장돼요.';
@@ -2024,6 +2079,8 @@
     $('#gift-text').value = g.text;
     $('#gift-more').hidden = !g.on;
     $('#cheer-text').value = store.get('cheer', '');
+    $('#level').value = String(chosenTerm() || '');
+    tellLevel();
     $('#sound-on').checked = soundOn();
     drawPlan();
   };
@@ -2041,6 +2098,7 @@
     $('#gift-more').hidden = !$('#gift-on').checked;
     drawBook();
   }));
+  $('#level').addEventListener('change', (e) => { store.set('level', e.target.value && `${grade}:${e.target.value}`); store.set('levelAt', Date.now()); changed(); sheetSums = []; setGrade(); tellLevel(); });
   $('#cheer-text').addEventListener('change', (e) => { store.set('cheer', e.target.value.trim()); store.set('cheerAt', Date.now()); changed(); });
   $('#sound-on').addEventListener('change', (e) => store.set('mute', !e.target.checked));
   shutGate();
@@ -2082,7 +2140,9 @@
     remake = false;
     drawWord();
     showKept();
-    if (!Object.values(TURN[grade]).includes($('input[name="op"]:checked').value)) $('#op-add').checked = true;
+    // 2학년 1학기에는 아직 곱셈구구를 배우지 않습니다
+    [['mul', '×'], ['div', '÷']].forEach(([id, op]) => { $(`#op-${id}`).hidden = !turns().includes(op); $(`[for="op-${id}"]`).hidden = !turns().includes(op); });
+    if (!turns().includes($('input[name="op"]:checked').value)) $('#op-add').checked = true;
     const asked = location.hash.slice(1);
     openMore(subjectIds.includes(asked) ? asked : subject.id);
     // 다른 학년의 과목을 보고 있었다면 학습관으로 돌아갑니다
@@ -2831,7 +2891,7 @@
   const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = (grades = GRADES) => [
-    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
+    ...NUMBERS, ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
     '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
     '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', 
     ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
@@ -3011,7 +3071,7 @@
     const shown = new Set(seenSums());
     let tries = 0;
     sheetSums = [];
-    while (sheetSums.length < 10) { tries += 1; const q = randomSum(TURN[grade][sheetSums.length % 4], grade); const k = `${q.a}${q.op}${q.b}`; if (!seen.has(k) && (tries > 400 || !shown.has(`s:${grade}:${k}`))) { seen.add(k); sheetSums.push(q); } }
+    while (sheetSums.length < 10) { tries += 1; const q = randomSum(turns()[sheetSums.length % 4], grade); const k = `${q.a}${q.op}${q.b}`; if (!seen.has(k) && (tries > 400 || !shown.has(`s:${grade}:${k}`))) { seen.add(k); sheetSums.push(q); } }
   };
   const sheetItem = (q) => {
     const li = make('li', q.pic ? 'has-pic' : '', '');
@@ -3662,6 +3722,7 @@
         };
       })(),
       gift: (({ on, every, text }) => [on === true, every || 10, text || '', get('giftAt', 0) || (on || text ? 1 : 0)])(dict('gift', id)),
+      level: [get('level', ''), get('levelAt', 0)],
       cheer: [get('cheer', ''), get('cheerAt', 0) || (get('cheer', '') ? 1 : 0)],
       preDates: (() => { const when = dict('preDatesAt', id); const own = dict('preDates', id); return Object.fromEntries([...new Set([...Object.keys(own), ...Object.keys(when)])].map((k) => [k, [own[k] ?? '', when[k] || 1]])); })(),
     };
@@ -3678,6 +3739,7 @@
     // 이름과 어른 설정. 때가 같으면 서버에 모인 쪽을 따릅니다
     if (d.called?.[1] && d.called[1] >= mine.called[1]) { put('name', d.called[0]); put('nameAt', d.called[1]); }
     if (d.cheer?.[1] && d.cheer[1] >= mine.cheer[1]) { put('cheer', d.cheer[0]); put('cheerAt', d.cheer[1]); }
+    if (d.level?.[1] && d.level[1] >= mine.level[1]) { put('level', d.level[0]); put('levelAt', d.level[1]); }
     if (d.gift?.[3] && d.gift[3] >= mine.gift[3]) { put('gift', { on: d.gift[0], every: d.gift[1], text: d.gift[2] }); put('giftAt', d.gift[3]); }
     if (d.chores) {
       const late = (a, b, at) => { const out = { ...a }; Object.entries(b).forEach(([k, m]) => { if (!out[k] || at(m) >= at(out[k])) out[k] = m; }); return out; };
@@ -3744,7 +3806,7 @@
     put('bonus', { day: ahead > 0 ? theirs.day : mine.bonus.day, done: did, at: didAt });
   };
   const receive = (d) => {
-    const settings = () => JSON.stringify(['plan', 'gift', 'cheer'].map((k) => store.get(k, null)));
+    const settings = () => JSON.stringify(['plan', 'gift', 'cheer', 'level'].map((k) => store.get(k, null)));
     const had = settings();
     const gone = d.removed.filter((id) => kids.some((x) => x.id === id));
     Object.entries(d.kids).forEach(([id, rec]) => {
