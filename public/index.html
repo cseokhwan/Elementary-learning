@@ -42,7 +42,7 @@
 </header>
 
 <dialog class="who end" id="end" aria-labelledby="end-title">
-  <span class="week__seal end__seal" aria-hidden="true">참</span>
+  <div class="end__top" aria-hidden="true"><span id="end-pic"></span><span class="week__seal end__seal">참</span></div>
   <h2 id="end-title"></h2>
   <p id="end-tell"></p>
   <p class="end__got" id="end-got"></p>
@@ -86,14 +86,32 @@
 
 <main id="main" tabindex="-1">
   <section class="container study" id="study">
-    <h1>오늘은 무엇을 공부할까요?</h1>
-    <p class="lead" id="study-lead" role="status">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
-    <ul class="rooms" id="study-list"><li><a class="room" href="#word"><span class="room__tile" aria-hidden="true">국</span><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span><span class="room__end" aria-hidden="true">0/6</span></a></li><li><a class="room" href="#math"><span class="room__tile" aria-hidden="true">수</span><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span><span class="room__end" aria-hidden="true">0/4</span></a></li><li class="js-only"><a class="room" href="#life-a"><span class="room__tile" aria-hidden="true">생</span><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#nature-a"><span class="room__tile" aria-hidden="true">자</span><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span><span class="room__end" aria-hidden="true">0/3</span></a></li><li class="js-only"><a class="room" href="#dictation"><span class="room__tile" aria-hidden="true">받</span><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span><span class="room__end" aria-hidden="true">0/5</span></a></li></ul>
-    <p class="turn turn--two js-only"><a href="#print">종이 학습지 뽑기</a><a href="#diary">그림일기 쓰기</a></p>
+    <div class="hi">
+      <img class="hi__face js-only" id="study-face" src="images/f/rabbit.webp" width="256" height="256" alt="">
+      <div>
+        <h1 id="study-title">오늘은 무엇을 공부할까요?</h1>
+        <p class="lead" id="study-lead" role="status">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
+      </div>
+    </div>
+    <div class="desk">
+      <div class="now" id="now" data-room="word">
+        <div class="now__pic" id="now-pic"><img src="images/j/word.webp" width="256" height="256" alt=""></div>
+        <div class="now__text">
+          <h2 id="now-name">국어</h2>
+          <p id="now-about">그림 보고 글자 찾기</p>
+          <a class="btn btn--primary" id="now-go" href="#word">시작하기</a>
+        </div>
+      </div>
+      <ul class="rooms" id="study-list"><li><a class="room" href="#word" data-room="word"><img src="images/j/word.webp" width="256" height="256" alt=""><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span></a></li><li><a class="room" href="#math" data-room="math"><img src="images/j/math.webp" width="256" height="256" alt=""><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span></a></li><li class="js-only"><a class="room" href="#look-a" data-room="look"><img src="images/j/look.webp" width="256" height="256" alt=""><span class="room__text"><strong>시계와 모양</strong><span>시계, 돈, 모양, 규칙</span></span></a></li><li class="js-only"><a class="room" href="#read-a" data-room="read"><img src="images/j/read.webp" width="256" height="256" alt=""><span class="room__text"><strong>글 읽기</strong><span>세 줄 글</span></span></a></li><li class="js-only"><a class="room" href="#life-a" data-room="life"><img src="images/j/life.webp" width="256" height="256" alt=""><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span></a></li><li class="js-only"><a class="room" href="#nature-a" data-room="nature"><img src="images/j/nature.webp" width="256" height="256" alt=""><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span></a></li><li class="js-only"><a class="room" href="#trace" data-room="trace"><img src="images/j/trace.webp" width="256" height="256" alt=""><span class="room__text"><strong>글자 쓰기</strong><span>손가락으로 따라 쓰기</span></span></a></li><li class="js-only"><a class="room" href="#dictation" data-room="dictation"><img src="images/j/dictation.webp" width="256" height="256" alt=""><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span></a></li></ul>
+    </div>
+    <div class="study__foot js-only">
+      <p>국어와 수학을 끝내면 도장을 받아요. 다른 과목은 별을 하나씩 받아요.</p>
+      <p class="turn turn--two"><a href="#diary" id="study-diary">그림일기 쓰기</a><a href="#print" id="study-print">종이 학습지 뽑기</a></p>
+    </div>
   </section>
   <h1 class="visually-hidden" id="site-name" hidden>초등학생 학습도움</h1>
 
-  <section class="hero container" id="word">
+  <section class="hero container" id="word" data-room="word">
     <div class="hero__text">
       <p class="turn js-only"><a href="#study">학습관으로</a></p>
       <h2 id="word-title">그림 보고 글자를 찾아요</h2>
@@ -121,7 +139,7 @@
     </div>
   </section>
 
-  <section class="container math" id="math">
+  <section class="container math" id="math" data-room="math">
     <p class="turn js-only"><a href="#study">학습관으로</a></p>
     <div class="math__head">
       <h2 data-two="두 자리 수와 곱셈구구" data-three="세 자리 수와 나눗셈">9까지 더하고 빼요</h2>
@@ -150,6 +168,7 @@
     <div class="card more__card">
       <div class="more__pic" id="more-pic" hidden></div>
       <button class="more__word" id="more-word" type="button" hidden></button>
+      <p class="story" id="more-story" hidden></p>
       <p class="more__ask" id="more-ask"></p>
       <div class="choices choices--line" id="more-choices" role="group" aria-label="답 고르기"></div>
       <p class="say more__msg" id="more-msg" role="status"></p>
@@ -162,12 +181,33 @@
     </div>
   </section>
 
+  <section class="container more js-only" id="trace" data-room="trace">
+    <p class="turn"><a href="#study">학습관으로</a></p>
+    <h2>글자를 따라 써요</h2>
+    <p class="lead math__lead" id="trace-lead"></p>
+    <div class="card more__card trace__card">
+      <div class="trace__box" id="trace-box"><svg id="trace-pad" aria-label="글자 따라 쓰기" viewBox="-15 -15 330 330" tabindex="0" role="button"></svg></div>
+      <div class="trace__side">
+        <p class="more__ask" id="trace-name"></p>
+        <p class="say more__msg" id="trace-msg" role="status"></p>
+        <div class="more__do">
+          <button class="btn" type="button" id="trace-show">쓰는 순서 보기</button>
+          <button class="btn" type="button" id="trace-say">문제 듣기</button>
+          <button class="btn" type="button" id="trace-off" aria-label="듣기 끄기" hidden>끄기</button>
+          <button class="btn" type="button" id="trace-next">다음 글자</button>
+          <a class="btn btn--primary" id="trace-go" href="#study" hidden></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="container again js-only" id="again">
     <p class="turn"><a href="#study">학습관으로</a></p>
     <h2>틀렸던 문제를 다시 풀어요</h2>
     <p class="lead math__lead" id="again-lead" role="status"></p>
     <div class="card more__card" id="again-card">
       <div class="more__pic" id="again-pic" hidden></div>
+      <p class="story" id="again-story" hidden></p>
       <p class="more__ask" id="again-ask"></p>
       <p class="again__line" id="again-line" hidden></p>
       <div class="choices choices--line" id="again-choices" role="group" aria-label="답 고르기"></div>
@@ -239,6 +279,7 @@
           <p class="stars" id="stamp-stars"></p>
           <a class="btn" href="#book" id="book-open">스티커북 열기</a>
         </div>
+        <ul class="sticker-row" id="sticker-row"></ul>
         <p class="turn"><a href="#report">부모님 주간 리포트</a></p>
       </div>
     </div>
@@ -783,6 +824,10 @@
   </div>
 </footer>
 <script src="js/more.js"></script>
+<script src="js/look.js"></script>
+<script src="js/plus.js"></script>
+<script src="js/read.js"></script>
+<script src="js/trace.js"></script>
 <script src="js/cal.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -24,7 +24,10 @@
   --color-plan: oklch(52% 0.17 256); --color-plan-pale: oklch(93% 0.04 250); --color-prep: oklch(66% 0.17 52); --color-prep-pale: oklch(94% 0.05 72);
   --ink-red: oklch(60% 0.22 27); --ink-orange: oklch(73% 0.17 55); --ink-yellow: oklch(87% 0.17 95); --ink-green: oklch(60% 0.15 150); --ink-sky: oklch(77% 0.12 230);
   --ink-blue: oklch(50% 0.18 258); --ink-violet: oklch(52% 0.19 300); --ink-pink: oklch(78% 0.13 0); --ink-brown: oklch(45% 0.08 55); --ink-black: oklch(25% 0.02 258);
-  --radius-card: 6px; --radius-stock: 4px; --radius-input: 4px; --radius-pill: 6px; --rule-hair: 1px;
+  --color-room-word: oklch(93.5% 0.032 245); --color-room-math: oklch(95% 0.055 92); --color-room-look: oklch(93.5% 0.035 205);
+  --color-room-life: oklch(92.5% 0.04 45); --color-room-nature: oklch(93.5% 0.045 155); --color-room-english: oklch(93% 0.036 285);
+  --color-room-social: oklch(93.5% 0.05 120); --color-room-science: oklch(92.5% 0.038 15); --color-room-dictation: oklch(92.5% 0.032 300); --color-room-read: oklch(94% 0.045 65); --color-room-trace: oklch(93% 0.035 345); --color-room-again: oklch(94% 0.05 72);
+  --radius-room: 16px; --radius-card: 6px; --radius-stock: 4px; --radius-input: 4px; --radius-pill: 6px; --rule-hair: 1px;
   --shadow-card: 0 0 0 1px var(--color-rule);
   --tracking-display: -0.02em; --display-weight: 600;
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
