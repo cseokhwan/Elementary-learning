@@ -331,11 +331,11 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .plate--report span span { color: var(--color-ink-2); line-height: 1.35; }
 .plate--report:hover strong { text-decoration: underline; text-underline-offset: 0.25em; }
 .plate--report:active { transform: scale(0.98); }
-.stamp .week { gap: var(--space-xs); margin: var(--space-sm) 0; padding: 0; }
-.stamp .week li { margin: 0; }
-.stamp .week__box { border-radius: 50%; background: var(--color-card); box-shadow: none; }
-.stamp .is-today .week__box { box-shadow: 0 0 0 3px var(--color-accent-2); }
-.stamp .week__seal { width: 84%; border-width: 3px; font-size: 1.5rem; }
+.plate--week .week { gap: var(--space-xs); margin: var(--space-sm) 0; padding: 0; }
+.plate--week .week li { margin: 0; }
+.plate--week .week__box { border-radius: 50%; background: var(--color-card); box-shadow: none; }
+.plate--week .is-today .week__box { box-shadow: 0 0 0 3px var(--color-accent-2); }
+.plate--week .week__seal { width: 84%; border-width: 3px; font-size: 1.5rem; }
 .stamp .star:not(.is-on) { background: color-mix(in oklab, var(--color-ink) 18%, transparent); }
 .stamp .sticker-row { max-width: none; margin: var(--space-sm) 0 var(--space-md); }
 .stamp .sticker-row li:nth-child(n) { background: var(--color-card); }
@@ -351,14 +351,9 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .week__seal { display: grid; place-items: center; width: 74%; aspect-ratio: 1; border: 2px solid var(--color-stamp); border-radius: 50%; color: var(--color-stamp); font: 700 1.25rem/1 var(--font-display); transform: rotate(-9deg); }
 
 /* habits: the day's robot, built one part per habit */
-.habit { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; padding-top: var(--section-gap); }
-.robot { display: grid; gap: var(--space-lg); }
-.robot__art { background: var(--cross), var(--color-paper-2); border-radius: var(--radius-stock); }
-.robot__art { height: min(400px, 46svh); padding: var(--space-md); }
 .bot { position: relative; display: block; width: 100%; height: 100%; }
 .bot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .bot__ghost { filter: grayscale(1) contrast(0.6) brightness(1.5); opacity: 0.3; }
-.habit .lead { margin-top: var(--space-xs); }
 .sticker-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); max-width: 32rem; margin: var(--space-md) 0; padding: 0; list-style: none; }
 .sticker-row li { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--radius-room); background: var(--color-room-math); color: var(--color-muted); }
 .sticker-row li:nth-child(5n + 2) { background: var(--color-room-word); }
@@ -384,13 +379,39 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .habit .todo span:last-of-type:nth-last-child(1) { align-self: center; grid-row: span 2; }
 .habit .todo label:has(:checked)::after { content: "참"; grid-column: 3; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; width: 40px; aspect-ratio: 1; border: 2px solid var(--color-stamp); border-radius: 50%; color: var(--color-stamp); font: 700 1.125rem/1 var(--font-display); transform: rotate(-9deg); }
 .habit .todo label:has(:checked)::after { justify-self: center; background: var(--color-card); }
-.habit__go { width: 100%; margin-top: var(--space-sm); }
+.plate--week .week:last-child { margin-bottom: 0; }
+/* 습관: 학습관처럼 만들기 카드와 할 일 그림 카드로 보여 줍니다 */
+.habit { padding-top: var(--section-gap); }
+.habit .desk { margin-top: 0; }
+.habit .stars { margin-top: var(--space-xs); }
+.robot__art { height: min(320px, 42svh); padding: var(--space-md); background: var(--room); }
+.now .room__bar { margin-top: 0; }
+.now .habit__go { margin-top: var(--space-xs); }
+#habit .todo--cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+#habit .todo--cards li { display: grid; border: 0; }
+#habit .todo--cards li[hidden] { display: none; }
+#habit .todo--cards label { --room: var(--color-room-math); position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3xs); min-height: 200px; padding: var(--space-md); border-radius: var(--radius-room); background: var(--room); font: 700 1.25rem/1.3 var(--font-display); }
+#habit .todo--cards label:has([name="bed"]), #habit .todo--cards label:has([name="screen"]) { --room: var(--color-room-word); }
+#habit .todo--cards label:has([name="teeth"]), #habit .todo--cards label:has([name="move"]) { --room: var(--color-room-nature); }
+#habit .todo--cards label:has([name="hands"]) { --room: var(--color-room-look); }
+#habit .todo--cards label:has([name="tidy"]) { --room: var(--color-room-life); }
+#habit .todo--cards label:has([name="sleep"]) { --room: var(--color-room-dictation); }
+#habit .todo--cards .todo__pic { align-self: flex-start; width: 96px; height: 96px; margin-bottom: var(--space-2xs); }
+#habit .todo--cards input { position: absolute; top: var(--space-sm); right: var(--space-sm); width: 40px; height: 40px; }
+#habit .todo--cards span { align-self: stretch; }
+#habit .todo--cards small { font-size: 1rem; line-height: 1.35; align-self: stretch; }
+#habit .todo--cards label:has(:checked)::after { grid-area: auto; position: absolute; top: calc(var(--space-md) + 26px); left: calc(var(--space-md) + 26px); width: 44px; }
+.bonus .todo label, .bonus__diary { padding-inline: var(--space-md); border-radius: var(--radius-room); background: var(--color-card); }
+.habit__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+.plate--link { display: flex; align-items: center; gap: var(--space-sm); padding-block: var(--space-sm); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-edge); text-decoration: none; }
+.plate--link img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.plate--link strong { font: 700 1.125rem/1.3 var(--font-display); }
+.plate--link:hover strong { text-decoration: underline; text-underline-offset: 0.25em; }
+.plate--link:active { transform: scale(0.98); }
+.plate--ready { background: var(--color-room-life); box-shadow: none; }
 .habit__go[hidden] { display: none; }
-.streak { margin-top: var(--space-lg); }
-.streak h3 { margin-bottom: var(--space-xs); font: 700 1.125rem/1.4 var(--font-display); }
-.streak .week { max-width: 420px; margin-bottom: 0; }
 /* 그림일기 */
-.bonus__diary { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 0 var(--space-md); align-items: center; min-height: 84px; border-top: 1px solid var(--color-edge); text-decoration: none; }
+.bonus__diary { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 0 var(--space-md); align-items: center; min-height: 84px; margin-top: var(--space-xs); text-decoration: none; }
 .bonus__diary strong { align-self: end; font: 700 1.25rem/1.3 var(--font-display); text-decoration: underline; text-underline-offset: 4px; }
 .bonus__diary small { align-self: start; font-size: 1rem; color: var(--color-ink-2); }
 .bonus__diary .todo__pic { grid-column: 2; }
@@ -495,8 +516,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .plan li > .check, .plan li > span { flex: 1; min-width: 0; }
 .plan .plan__when { min-height: 0; padding-top: var(--space-md); font-weight: 700; }
 .plan .plans__do:disabled { visibility: hidden; }
-.bonus { margin-top: var(--space-md); padding-inline: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-stock); }
-.bonus h3 { padding-top: var(--space-sm); font: 700 1.125rem/1.4 var(--font-display); }
+.bonus h3 { margin-bottom: var(--space-sm); }
 .turn--two { display: flex; gap: var(--space-xl); margin-top: var(--space-sm); }
 
 /* sticker book */
@@ -842,10 +862,8 @@ select.field { width: auto; }
   .hero, .desk { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: 0; }
   .diary__two { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
-  .habit, .book, .parent__two, .step { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .book, .parent__two, .step { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .parent__two { gap: 0; }
-  .robot { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); align-items: center; }
-  .robot__art { height: 240px; padding: var(--space-xs); }
   .hero .lead { margin: var(--space-sm) 0 var(--space-lg); }
   .numbers:not(.numbers--four) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .index li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); padding-block: var(--space-md); }
@@ -911,10 +929,32 @@ select.field { width: auto; }
   .stamp__side { gap: var(--space-sm); }
   .plate { padding: var(--space-md); }
   .plate h3 { font-size: 1.25rem; }
+  .robot__art { height: 128px; padding: var(--space-2xs); }
+  .habit .stars { margin-top: 0; }
+  .habit .stars a { min-height: 40px; }
+  .habit__how { margin: var(--space-xs) 0; }
+  #habit .todo--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+  #habit .todo--cards label { min-height: 168px; padding: var(--space-sm); font-size: 1.125rem; }
+  #habit .todo--cards .todo__pic { width: 80px; height: 80px; }
+  #habit .todo--cards small { font-size: 0.875rem; }
+  #habit .todo--cards label:has(:checked)::after { top: 30px; left: 30px; }
+  /* 홀수로 남은 마지막 할 일은 한 줄을 다 씁니다 */
+  #habit .is-wide { grid-column: 1 / -1; }
+  #habit .is-wide label { display: grid; grid-template-columns: 80px minmax(0, 1fr) 40px; gap: 0 var(--space-sm); min-height: 104px; }
+  #habit .is-wide input { top: calc(50% - 20px); }
+  #habit .is-wide label:has(:checked)::after { grid-area: auto; top: calc(50% - 22px); }
+  #habit .is-wide .todo__pic { grid-column: 1; grid-row: 1 / 3; align-self: center; margin: 0; }
+  #habit .is-wide span { grid-column: 2; align-self: end; }
+  #habit .is-wide span:nth-last-child(1) { align-self: center; grid-row: 1 / 3; }
+  #habit .is-wide small { grid-column: 2; align-self: start; }
+  .habit__more { gap: var(--space-xs); }
+  .plate--link { gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); }
+  .plate--link img { width: 48px; height: 48px; }
+  .plate--link strong { font-size: 1rem; }
   .plate--report { padding-block: var(--space-sm); }
   .plate--report img { width: 72px; height: 72px; }
-  .stamp .week { gap: var(--space-2xs); }
-  .stamp .week__seal { border-width: 2px; font-size: 1.125rem; }
+  .plate--week .week { gap: var(--space-2xs); }
+  .plate--week .week__seal { border-width: 2px; font-size: 1.125rem; }
   .link__off, .link__on, .install__two { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .ways div { grid-template-columns: minmax(0, 1fr); }
   .folds { margin-top: var(--space-md); }
@@ -952,12 +992,7 @@ select.field { width: auto; }
   .tabs .numbers { margin-bottom: var(--space-md); }
   .tabs .todo label { min-height: 64px; padding-block: var(--space-xs); font-size: 1.125rem; }
   .tabs .todo small { font-size: 1rem; }
-  .tabs .habit, .tabs .book { gap: var(--space-sm); }
-  .robot { grid-template-columns: 136px minmax(0, 1fr); gap: var(--space-sm); }
   .math__head { align-items: flex-start; }
-  .robot__art { height: 136px; padding: var(--space-2xs); }
-  .robot { align-items: start; }
-  .robot__text { display: contents; }
   .tabs .step { gap: var(--space-sm); }
   .diary { padding-block: var(--space-md) var(--space-lg); }
   .think, .think:has(#think-open[hidden]) { margin-top: var(--space-sm); padding: var(--space-md); }
@@ -978,10 +1013,6 @@ select.field { width: auto; }
   .step__time, .step__do { justify-content: center; margin-top: var(--space-xs); }
   .step__do .btn { flex: 1; padding-inline: var(--space-sm); }
   .step .turn--two { justify-content: center; }
-  .robot h2 { grid-column: 1 / -1; grid-row: 1; }
-  .robot__art { grid-row: 2 / 4; }
-  .robot .lead { align-self: end; margin-top: 0; }
-  .robot .lead { font-size: 1rem; }
   .star { width: 20px; height: 20px; }
   .stars { min-height: 0; }
   .stars__text { margin-left: 0; font-size: 1rem; }
@@ -1010,6 +1041,8 @@ select.field { width: auto; }
   .who-open { margin: 0 auto 0 0; padding-left: 0; }
 }
 @media (max-width: 22rem) {
+  #habit .todo--cards .todo__pic { width: 64px; height: 64px; }
+  #habit .todo--cards label:has(:checked)::after { top: 22px; left: 22px; }
   .choices--line { gap: var(--space-xs); }
   .choices--line .pick { font-size: 1.125rem; }
 }

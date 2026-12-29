@@ -321,22 +321,25 @@
   </section>
 
   <section class="container habit" id="habit">
-    <div class="robot">
-      <div class="robot__art" id="robot" role="img" aria-label="오늘 만드는 것"></div>
-      <div class="robot__text">
-        <h2 id="robot-title">오늘의 만들기</h2>
-        <p class="lead" id="habit-msg" role="status">할 일을 하나 해낼 때마다 조각이 하나씩 끼워져요.</p>
-        <p class="stars js-only"><a href="#book" id="habit-stars"></a></p>
+    <div class="desk">
+      <div class="now" data-room="nature">
+        <div class="robot__art" id="robot" role="img" aria-label="오늘 만드는 것"></div>
+        <div class="now__text">
+          <h2 id="robot-title">오늘의 만들기</h2>
+          <p id="habit-msg" role="status">할 일을 하나 해낼 때마다 조각이 하나씩 끼워져요.</p>
+          <span class="room__bar js-only" id="robot-bar" aria-hidden="true"></span>
+          <p class="stars js-only"><a href="#book" id="habit-stars"></a></p>
+          <a class="btn btn--primary habit__go js-only" href="#step" id="step-open">하나씩 하기</a>
+        </div>
       </div>
-    </div>
-    <div class="habit__list">
-      <div class="when js-only" role="group" aria-label="언제 할 일인가요">
-        <button type="button" id="when-am" data-when="am">아침</button>
-        <button type="button" id="when-pm" data-when="pm">저녁</button>
-      </div>
-      <a class="btn btn--primary habit__go js-only" href="#step" id="step-open">하나씩 하기</a>
-      <p class="habit__how js-only">할 일을 누르면 크게 나와요. 다 했으면 네모를 눌러요.</p>
-      <ul class="todo" id="habit-list">
+      <div class="stamp__side">
+        <div>
+          <div class="when js-only" role="group" aria-label="언제 할 일인가요">
+            <button type="button" id="when-am" data-when="am">아침</button>
+            <button type="button" id="when-pm" data-when="pm">저녁</button>
+          </div>
+          <p class="habit__how js-only">그림을 누르면 크게 나와요. 다 했으면 네모를 눌러요.</p>
+          <ul class="todo todo--cards" id="habit-list">
         <li data-when="am"><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
         <li data-when="am"><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
         <li data-when="am"><label><input type="checkbox" name="teeth"><span>이를 깨끗이 닦아요</span><small>아침과 자기 전에</small></label></li>
@@ -346,16 +349,21 @@
         <li data-when="pm"><label><input type="checkbox" name="screen"><span>휴대폰은 약속한 만큼만 봐요</span><small>시간이 되면 스스로 끄기</small></label></li>
         <li data-when="pm"><label><input type="checkbox" name="sleep"><span>정한 시간에 잠자리에 들어요</span><small>내일을 위해 푹 자기</small></label></li>
       </ul>
-      <div class="bonus js-only">
-        <h3>보너스 미션</h3>
-        <ul class="todo" id="bonus-list"></ul>
-        <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
+        </div>
+        <div class="plate plate--book bonus js-only">
+          <h3>보너스 미션</h3>
+          <ul class="todo" id="bonus-list"></ul>
+          <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
+        </div>
+        <div class="plate plate--week js-only">
+          <h3 id="streak-title">이번 주</h3>
+          <ul class="week" id="streak" aria-labelledby="streak-title"></ul>
+        </div>
+        <div class="habit__more">
+          <a class="plate plate--link plate--ready" href="#ready"><img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><strong>학교 갈 준비</strong></a>
+          <a class="plate plate--link js-only" href="#parent"><img src="images/j/tab-set.webp" width="128" height="128" loading="lazy" alt=""><strong>어른 설정</strong></a>
+        </div>
       </div>
-      <div class="streak js-only">
-        <h3 id="streak-title">이번 주</h3>
-        <ul class="week" id="streak" aria-labelledby="streak-title"></ul>
-      </div>
-      <p class="turn turn--two"><a href="#ready">학교 갈 준비</a><a class="js-only" href="#parent">어른 설정</a></p>
     </div>
   </section>
 

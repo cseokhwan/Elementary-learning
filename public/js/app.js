@@ -1267,6 +1267,7 @@
     const parts = did === total ? 8 : Math.min(7, Math.ceil((did * 8) / total));
     const look = `${botOf(day)}-${parts}`;
     if ($('#robot').dataset.look !== look) { $('#robot').dataset.look = look; $('#robot').replaceChildren(robot(day, parts)); }
+    $('#robot-bar').replaceChildren(...Array.from({ length: 8 }, (_, i) => make('i', i < parts ? 'is-in' : '', '')));
     $('#robot-title').textContent = `오늘은 ${josa(BOTS[botOf(day)], '을', '를')} 만들어요`;
     $('#robot').setAttribute('aria-label', did === total ? `완성한 ${BOTS[botOf(day)]}` : `${BOTS[botOf(day)]} 조각 8개 가운데 ${parts}개를 끼웠어요`);
     if (act && did === total && store.get('robotDay', '') !== day) {
@@ -1306,6 +1307,8 @@
   };
   const showHalf = () => {
     document.querySelectorAll('#habit-list li').forEach((li) => { li.hidden = li.dataset.when !== half || readPlan().hide.includes(li.querySelector('input').name); });
+    const seen = [...document.querySelectorAll('#habit-list li')].filter((li) => !li.hidden);
+    document.querySelectorAll('#habit-list li').forEach((li) => li.classList.toggle('is-wide', seen.length % 2 === 1 && li === seen.at(-1)));
     ['am', 'pm'].forEach((w) => {
       const mine = habits.filter((b) => b.closest('li').dataset.when === w);
       const b = $(`#when-${w}`);
@@ -1462,7 +1465,10 @@
   $('#habit-list').addEventListener('click', (e) => {
     const l = e.target.closest('label');
     const b = l?.querySelector('input');
-    if (!b || e.target === b || b.checked || e.clientX < l.querySelector('span').getBoundingClientRect().left) return;
+    if (!b || e.target === b || b.checked) return;
+    // 네모 둘레를 눌러도 네모를 누른 것으로 봅니다
+    const r = b.getBoundingClientRect();
+    if (e.clientX > r.left - 12 && e.clientY < r.bottom + 12) return;
     e.preventDefault();
     if (newDay()) return;
     only = b.name;
