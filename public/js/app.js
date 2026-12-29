@@ -2417,7 +2417,8 @@
   // 다른 과목에서 읽는 말
   const subjectTalks = () => ['그림을 영어로 하면 무엇일까요?', ...GRADES.flatMap((g) => SUBJECTS[g].filter((x) => x.id !== 'english').flatMap((x) => x.rows.flatMap((r) => [...r.slice(0, 5), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
   // 아이폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 저절로 틀 수 있습니다 (축하, 시간 끝)
-  document.addEventListener('click', () => { if (reader.src || !soundOn()) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); }, { once: true });
+  // 받아쓰기 소리와 같이 틀면 그 소리가 끊길 때가 있어 다음에 누를 때로 미룹니다
+  document.addEventListener('click', () => { if (reader.src || !soundOn() || !player.paused) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); });
   const playDict = () => {
     const text = dictText();
     player.play().catch((e) => {
