@@ -90,9 +90,14 @@
       <img class="hi__face" id="study-face" src="images/f/rabbit.webp" width="256" height="256" alt="" hidden>
       <span class="hi__bunny" id="study-bunny" aria-hidden="true"><img class="hi__arm" src="images/j/bunny-arm.webp" width="330" height="507" alt=""><img src="images/j/bunny.webp" width="330" height="507" alt=""><img class="hi__blink" src="images/j/bunny-blink.webp" width="330" height="507" alt=""></span>
       <div>
-        <h1 id="study-title">오늘은 무엇을 공부할까요?</h1>
+        <h1 id="study-title" tabindex="-1">오늘은 무엇을 공부할까요?</h1>
         <p class="lead" id="study-lead" role="status">국어와 수학을 다 풀면 도장을, 다른 과목을 다 풀면 별을 받아요.</p>
       </div>
+    </div>
+    <div class="plate up js-only" id="up" data-room="math" hidden>
+      <img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt="">
+      <div><h2 id="up-title"></h2><p>새 학년 문제로 바꿔 드려요. 도장과 스티커는 그대로 있어요.</p></div>
+      <div class="up__do"><button class="btn btn--primary" type="button" id="up-yes"></button><button class="btn" type="button" id="up-no">아직 아니에요</button></div>
     </div>
     <div class="desk">
       <div class="now" id="now" data-room="word">
@@ -338,29 +343,40 @@
   </section>
 
   <section class="container report js-only" id="report">
-    <div class="cal__head">
-      <h2 id="report-title"></h2>
-      <button class="btn cal__step" type="button" id="report-prev" aria-label="지난주"><span class="cal__arrow"></span></button>
-      <button class="btn cal__step" type="button" id="report-next" aria-label="다음 주"><span class="cal__arrow cal__arrow--next"></span></button>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#stamp">도장으로</a><h2>주간 리포트</h2></div>
     </div>
-    <p class="lead" id="report-sum"></p>
-    <div class="report__two">
-      <div>
-        <h3>날마다 푼 문제</h3>
-        <div class="bars" id="report-bars"></div>
-        <p class="report__day" id="report-day" role="status"></p>
-        <p id="report-more"></p>
+    <div class="desk">
+      <div class="now" data-room="nature">
+        <div class="now__pic"><img src="images/j/read.webp" width="448" height="448" loading="lazy" alt=""></div>
+        <div class="now__text">
+          <div class="report__when">
+            <p id="report-title" aria-live="polite"></p>
+            <button class="btn cal__step" type="button" id="report-prev" aria-label="지난주"><span class="cal__arrow"></span></button>
+            <button class="btn cal__step" type="button" id="report-next" aria-label="다음 주"><span class="cal__arrow cal__arrow--next"></span></button>
+          </div>
+          <h3 id="report-sum"></h3>
+          <p id="report-more"></p>
+        </div>
       </div>
-      <div>
-        <h3>과목마다 한 번에 맞힌 문제</h3>
-        <table class="marks"><thead><tr><th scope="col">과목</th><th scope="col">한 번에 맞힘</th><th scope="col">맞힌 문제</th></tr></thead><tbody id="report-marks"></tbody></table>
-        <p id="report-tip"></p>
+      <div class="stamp__side">
+        <div class="plate plate--week report__days">
+          <h3>날마다 푼 문제</h3>
+          <div class="bars" id="report-bars"></div>
+          <p class="report__day" id="report-day" role="status"></p>
+        </div>
+        <div class="plate plate--book report__marks">
+          <h3>과목마다 한 번에 맞힌 문제</h3>
+          <table class="marks"><thead class="visually-hidden"><tr><th scope="col">과목</th><th scope="col">한 번에 맞힘</th><th scope="col">맞힌 문제</th></tr></thead><tbody id="report-marks"></tbody></table>
+          <p id="report-tip"></p>
+        </div>
+        <div class="plate" data-room="again">
+          <h3>다시 풀 문제</h3>
+          <ul class="wrongs" id="report-wrongs"></ul>
+        </div>
+        <p class="link__note">리포트는 이 기능이 생긴 2026년 12월 말부터 푼 문제로 만들어요. 연결한 기기가 있으면 함께 모아요.</p>
       </div>
     </div>
-    <h3>다시 풀 문제</h3>
-    <ul class="wrongs" id="report-wrongs"></ul>
-    <p class="link__note">리포트는 이 기능이 생긴 2026년 12월 말부터 푼 문제로 만들어요. 연결한 기기가 있으면 함께 모아요.</p>
-    <p class="turn"><a href="#stamp">도장으로 돌아가기</a></p>
   </section>
 
   <section class="container habit" id="habit">
@@ -410,28 +426,36 @@
     </div>
   </section>
 
-  <section class="band band--pale" id="ready">
-    <div class="container ready">
-      <div class="ready__head">
-        <h2 data-two="스스로 하는 2학년이에요" data-three="스스로 하는 3학년이에요">학교 갈 준비, 할 수 있어요</h2>
-        <p class="lead">해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
-        <p class="ready__done" id="ready-msg" role="status"></p>
-        <p class="turn"><a href="#habit">생활 습관으로 돌아가기</a></p>
+  <section class="container habit" id="ready">
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2>학교 갈 준비</h2></div>
+    </div>
+    <div class="desk">
+      <div class="now" data-room="life">
+        <div class="now__pic"><img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""></div>
+        <div class="now__text">
+          <h3 data-two="스스로 하는 2학년이에요" data-three="스스로 하는 3학년이에요">학교 갈 준비, 할 수 있어요</h3>
+          <p>해낸 일에 표시해요. <span id="ready-where">이 기기에만 저장돼요.</span></p>
+          <span class="room__bar js-only" id="ready-bar" aria-hidden="true"></span>
+          <p class="ready__done" id="ready-msg" role="status"></p>
+        </div>
       </div>
-      <ul class="todo" data-grade="1">
-        <li><label><input type="checkbox" name="ready-name"><span>내 이름을 한글로 써요</span><small>성과 이름을 또박또박</small></label></li>
-        <li><label><input type="checkbox" name="ready-pencil"><span>연필을 바르게 잡아요</span><small>엄지와 검지로 살며시</small></label></li>
-        <li><label><input type="checkbox" name="ready-bag"><span>책가방을 스스로 챙겨요</span><small>필통과 물통도 잊지 않기</small></label></li>
-        <li><label><input type="checkbox" name="ready-toilet"><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
-        <li><label><input type="checkbox" name="ready-hello"><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
+      <div class="stamp__side">
+      <ul class="todo todo--cards" data-grade="1">
+        <li><label><input type="checkbox" name="ready-name"><img class="todo__pic" src="images/i/korean.webp" width="384" height="384" loading="lazy" alt=""><span>내 이름을 한글로 써요</span><small>성과 이름을 또박또박</small></label></li>
+        <li><label><input type="checkbox" name="ready-pencil"><img class="todo__pic" src="images/j/trace.webp" width="384" height="384" loading="lazy" alt=""><span>연필을 바르게 잡아요</span><small>엄지와 검지로 살며시</small></label></li>
+        <li><label><input type="checkbox" name="ready-bag"><img class="todo__pic" src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><span>책가방을 스스로 챙겨요</span><small>필통과 물통도 잊지 않기</small></label></li>
+        <li><label><input type="checkbox" name="ready-toilet"><img class="todo__pic" src="images/h/soap.webp" width="384" height="384" loading="lazy" alt=""><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
+        <li class="is-wide"><label><input type="checkbox" name="ready-hello"><img class="todo__pic" src="images/i/talk.webp" width="384" height="384" loading="lazy" alt=""><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
       </ul>
-      <ul class="todo" data-grade="23" hidden>
-        <li><label><input type="checkbox" name="two-homework"><span>숙제를 스스로 해요</span><small>놀기 전에 먼저 하기</small></label></li>
-        <li><label><input type="checkbox" name="two-bag"><span>준비물을 전날 챙겨요</span><small>알림장을 보고 하나씩</small></label></li>
-        <li><label><input type="checkbox" name="two-clock"><span>시계를 보고 몇 시 몇 분인지 말해요</span><small>긴바늘과 짧은바늘 살피기</small></label></li>
-        <li><label><input type="checkbox" name="two-book"><span>책을 소리 내어 읽어요</span><small>하루에 한 권</small></label></li>
-        <li><label><input type="checkbox" name="two-friend"><span>친구 말을 끝까지 들어요</span><small>다 듣고 내 생각 말하기</small></label></li>
+      <ul class="todo todo--cards" data-grade="23" hidden>
+        <li><label><input type="checkbox" name="two-homework"><img class="todo__pic" src="images/j/print.webp" width="384" height="384" loading="lazy" alt=""><span>숙제를 스스로 해요</span><small>놀기 전에 먼저 하기</small></label></li>
+        <li><label><input type="checkbox" name="two-bag"><img class="todo__pic" src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><span>준비물을 전날 챙겨요</span><small>알림장을 보고 하나씩</small></label></li>
+        <li><label><input type="checkbox" name="two-clock"><img class="todo__pic" src="images/j/look.webp" width="384" height="384" loading="lazy" alt=""><span>시계를 보고 몇 시 몇 분인지 말해요</span><small>긴바늘과 짧은바늘 살피기</small></label></li>
+        <li><label><input type="checkbox" name="two-book"><img class="todo__pic" src="images/h/read.webp" width="384" height="384" loading="lazy" alt=""><span>책을 소리 내어 읽어요</span><small>하루에 한 권</small></label></li>
+        <li class="is-wide"><label><input type="checkbox" name="two-friend"><img class="todo__pic" src="images/i/story.webp" width="384" height="384" loading="lazy" alt=""><span>친구 말을 끝까지 들어요</span><small>다 듣고 내 생각 말하기</small></label></li>
       </ul>
+      </div>
     </div>
   </section>
 
@@ -493,11 +517,17 @@
   </section>
 
   <section class="container diary js-only" id="diary">
-    <h2 id="diary-title">그림일기</h2>
-    <div class="diary__weather">
-      <h3 id="diary-sky-title">오늘 날씨</h3>
-      <div class="when diary__sky" id="diary-sky" role="group" aria-labelledby="diary-sky-title">
-        <button type="button" aria-pressed="false">맑음</button><button type="button" aria-pressed="false">흐림</button><button type="button" aria-pressed="false">비</button><button type="button" aria-pressed="false">눈</button><button type="button" aria-pressed="false">바람</button>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2>그림일기</h2></div>
+    </div>
+    <div class="now now--row" data-room="dictation">
+      <div class="now__pic"><img src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""></div>
+      <div class="now__text">
+        <h3 id="diary-title"></h3>
+        <p id="diary-sky-title">날씨가 어땠나요?</p>
+        <div class="skies" id="diary-sky" role="group" aria-labelledby="diary-sky-title">
+          <button type="button" aria-pressed="false"><img src="images/s/nature-0.webp" width="96" height="96" loading="lazy" alt="">맑음</button><button type="button" aria-pressed="false"><img src="images/s/nature-4.webp" width="96" height="96" loading="lazy" alt="">흐림</button><button type="button" aria-pressed="false"><img src="images/w/umbrella.webp" width="96" height="96" loading="lazy" alt="">비</button><button type="button" aria-pressed="false"><img src="images/s/nature-6.webp" width="96" height="96" loading="lazy" alt="">눈</button><button type="button" aria-pressed="false"><img src="images/s/town-1.webp" width="96" height="96" loading="lazy" alt="">바람</button>
+        </div>
       </div>
     </div>
     <div class="think" id="think">
@@ -562,19 +592,21 @@
         <p role="status" id="diary-msg"></p>
       </div>
     </div>
-    <div class="diary__old">
+    <div class="diary__old plate" data-room="nature">
       <h3 id="diary-old-title">내 일기장</h3>
       <ul class="shelf" id="shelf"></ul>
       <button class="btn" type="button" id="shelf-more" hidden>더 보기</button>
       <p class="link__note">그림일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 오래 간직할 일기는 사진으로 저장해 두세요.</p>
     </div>
-    <p class="turn"><a href="#habit">습관으로 돌아가기</a></p>
   </section>
 
   <section class="container parent js-only" id="parent">
-    <h2>어른 설정</h2>
-    <form id="gate">
-      <p class="lead">어른만 들어와요. 답을 적어 주세요.</p>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2>어른 설정</h2></div>
+    </div>
+    <form class="plate" id="gate" data-room="math">
+      <h3>어른만 들어와요</h3>
+      <p>답을 적어 주세요.</p>
       <label class="gate__sum" for="gate-in" id="gate-q"></label>
       <div class="field-row"><input class="field" id="gate-in" inputmode="numeric" autocomplete="off" maxlength="4"><button class="btn btn--primary" type="submit">들어가기</button></div>
       <p role="status" id="gate-msg"></p>
@@ -582,22 +614,28 @@
     <div class="parent__in" id="parent-in" hidden>
       <p class="lead" id="parent-who"></p>
       <div class="parent__two">
-        <div>
-          <h3>약속한 선물</h3>
-          <label class="check"><input type="checkbox" id="gift-on"><span>스티커를 모으면 선물을 줘요</span></label>
-          <div id="gift-more">
-            <label class="lab" for="gift-every">스티커 몇 개마다</label>
-            <select class="field" id="gift-every"><option>5</option><option>10</option><option>15</option><option>20</option></select>
-            <label class="lab" for="gift-text">어떤 선물인가요</label>
-            <input class="field" id="gift-text" maxlength="30" autocomplete="off" placeholder="예: 둘이서 도서관 나들이">
+        <div class="stamp__side">
+          <div class="plate" data-room="trace">
+            <div class="plate__head"><img src="images/h/bonus.webp" width="384" height="384" loading="lazy" alt=""><h3>약속한 선물</h3></div>
+            <label class="check"><input type="checkbox" id="gift-on"><span>스티커를 모으면 선물을 줘요</span></label>
+            <div id="gift-more">
+              <label class="lab" for="gift-every">스티커 몇 개마다</label>
+              <select class="field" id="gift-every"><option>5</option><option>10</option><option>15</option><option>20</option></select>
+              <label class="lab" for="gift-text">어떤 선물인가요</label>
+              <input class="field" id="gift-text" maxlength="30" autocomplete="off" placeholder="예: 둘이서 도서관 나들이">
+            </div>
           </div>
-          <h3>응원 말</h3>
-          <label class="lab" for="cheer-text">오늘의 만들기를 완성하면 들려줘요</label>
-          <input class="field" id="cheer-text" maxlength="40" autocomplete="off" placeholder="예: 스스로 해내다니 정말 자랑스러워!">
-          <h3>소리</h3>
-          <label class="check"><input type="checkbox" id="sound-on"><span>축하 소리와 말소리를 저절로 들려줘요</span></label>
+          <div class="plate" data-room="math">
+            <div class="plate__head"><img src="images/i/talk.webp" width="288" height="288" loading="lazy" alt=""><h3>응원 말</h3></div>
+            <label class="lab" for="cheer-text">오늘의 만들기를 완성하면 들려줘요</label>
+            <input class="field" id="cheer-text" maxlength="40" autocomplete="off" placeholder="예: 스스로 해내다니 정말 자랑스러워!">
+          </div>
+          <div class="plate" data-room="word">
+            <div class="plate__head"><img src="images/i/alarm.webp" width="288" height="288" loading="lazy" alt=""><h3>소리</h3></div>
+            <label class="check"><input type="checkbox" id="sound-on"><span>축하 소리와 말소리를 저절로 들려줘요</span></label>
+          </div>
         </div>
-        <div>
+        <div class="plate" data-room="nature">
           <h3>할 일 고르기</h3>
           <ul class="plan" id="plan"></ul>
           <form id="plan-add">
@@ -610,7 +648,6 @@
       </div>
       <p class="link__note">선물, 칭찬 말, 할 일은 연결한 기기에서도 똑같이 보여요. 소리는 기기마다 따로 정해요.</p>
     </div>
-    <p class="turn"><a href="#habit">습관으로 돌아가기</a></p>
   </section>
 
   <section class="container cal js-only" id="cal">
@@ -684,18 +721,23 @@
   </section>
 
   <section class="container link js-only" id="link">
-    <div class="link__head">
-      <h2>다른 곳에서 이어 쓰기</h2>
-      <p class="lead">태블릿이나 같은 휴대폰의 다른 브라우저에서도 기록을 이어 써요. 어른과 함께 연결해요.</p>
-      <p class="turn"><a href="#install">설정으로 돌아가기</a></p>
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#install">설정으로</a><h2>기기 연결</h2></div>
+    </div>
+    <div class="now now--row" data-room="word">
+      <div class="now__pic"><img src="images/i/link.webp" width="288" height="288" loading="lazy" alt=""></div>
+      <div class="now__text">
+        <h3>다른 곳에서 이어 써요</h3>
+        <p>태블릿이나 같은 휴대폰의 다른 브라우저에서도 기록을 이어 써요. 어른과 함께 연결해요.</p>
+      </div>
     </div>
     <div class="link__off" id="link-off">
-      <div>
+      <div class="plate" data-room="nature">
         <h3>기록이 여기에 있어요</h3>
         <p>번호를 만들어 새로 쓸 곳에 넣어요. 카카오톡에서 쓰던 기록은 카카오톡에서 이 화면을 열고 만들어요.</p>
         <button class="btn btn--primary" id="link-start" type="button">연결 번호 만들기</button>
       </div>
-      <form id="link-join" novalidate>
+      <form class="plate" id="link-join" data-room="math" novalidate>
         <h3><label for="link-input">번호를 받았어요</label></h3>
         <p id="join-sub">기록이 있는 곳에서 만든 숫자 8개를 넣어요.</p>
         <div class="link__row">
@@ -705,13 +747,13 @@
       </form>
     </div>
     <div class="link__on" id="link-on" hidden>
-      <div>
+      <div class="plate" data-room="nature">
         <h3>연결한 기기</h3>
         <ul class="devices" id="devices"></ul>
       </div>
-      <div>
+      <div class="stamp__side">
         <button class="btn btn--primary" id="link-more" type="button">연결 번호 새로 만들기</button>
-        <div id="link-code" tabindex="-1" hidden>
+        <div class="plate" id="link-code" data-room="word" tabindex="-1" hidden>
           <p class="link__number" id="link-number"></p>
           <p>새로 쓸 곳에서 이 사이트를 열고, 같은 자리에 번호를 넣어요. 10분 동안 한 번만 쓸 수 있어요.</p>
           <div class="link__go">
@@ -722,7 +764,7 @@
         </div>
       </div>
     </div>
-    <div class="link__ask" id="link-ask" hidden>
+    <div class="link__ask plate" id="link-ask" data-room="trace" hidden>
       <h3 id="ask-title"></h3>
       <p id="ask-sub"></p>
       <ul class="kids" id="ask-kids"></ul>
@@ -919,7 +961,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참&nbsp;잘했어요.</p>
     <a class="btn" href="#study">학습관으로 가기</a>
-    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식 스티커 그림: Gemini로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
+    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
 <script src="js/more.js"></script>

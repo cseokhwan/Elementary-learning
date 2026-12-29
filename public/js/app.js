@@ -539,7 +539,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'newYear'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -1989,7 +1989,7 @@
       });
       i.dataset.name = name;
       const text = li.querySelector('span').textContent;
-      l.append(i, make('span', '', text));
+      l.append(i, todoPic(name, text), make('span', '', text));
       out.append(l, upper(name, text));
       return [name, out];
     }), ...plan.own.map((x) => {
@@ -2001,7 +2001,7 @@
         save({ ...plan, own: plan.own.filter((o) => o.id !== x.id) });
         $('#plan-text').focus();
       });
-      out.append(make('span', '', x.text), upper(x.id, x.text), b);
+      out.append(todoPic(x.id, x.text), make('span', '', x.text), upper(x.id, x.text), b);
       return [x.id, out];
     })];
     $('#plan').replaceChildren(...['am', 'pm'].flatMap((w) => [make('li', 'plan__when', w === 'am' ? '아침' : '저녁'), ...order.filter((n) => whenOf(n) === w).map((n) => rows.find((r) => r[0] === n)[1])]));
@@ -2056,6 +2056,7 @@
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade.includes(grade));
     const n = mine.filter((b) => b.checked).length;
+    $('#ready-bar').replaceChildren(...mine.map((_, i) => make('i', i < n ? 'is-in' : '', '')));
     $('#ready-msg').textContent = n === mine.length ? (grade > 1 ? '모두 해냈어요. 정말 멋져요!' : '모두 해냈어요. 학교 갈 준비 끝!') : n ? `${n}가지를 해냈어요.` : '';
   };
   boxes.forEach((b) => {
@@ -2090,14 +2091,30 @@
     newSum();
     showDaily();
     showDone();
+    askYear();
   };
-  $('#grade').addEventListener('change', (e) => {
-    grade = Number(e.target.value);
+  const toGrade = (g) => {
+    grade = g;
     store.set('grade', grade);
     store.set('gradeAt', Date.now());
     changed();
     if (!newDay()) setGrade();
-  });
+  };
+  // 3월과 4월에는 지난 학년 그대로인 아이에게 새 학년으로 바꿀지 한 번 묻습니다. 3월 전에 푼 기록이 있는 아이만 묻습니다
+  const askYear = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const spring = new Date(year, 2, 1);
+    const old = Object.keys(store.get('log', {}) || {}).some((k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) < spring; });
+    const show = [2, 3].includes(now.getMonth()) && grade < 3 && old && store.get('gradeAt', 0) < spring.getTime() && store.get('newYear', 0) !== year;
+    $('#up').hidden = !show;
+    if (!show) return;
+    $('#up-title').textContent = `이제 ${grade + 1}학년인가요?`;
+    $('#up-yes').textContent = `${grade + 1}학년으로 바꾸기`;
+  };
+  $('#up-yes').addEventListener('click', () => { toGrade(grade + 1); $('#study-title').focus(); });
+  $('#up-no').addEventListener('click', () => { store.set('newYear', new Date().getFullYear()); askYear(); $('#study-title').focus(); });
+  $('#grade').addEventListener('change', (e) => toGrade(Number(e.target.value)));
   setGrade();
 
   // 저장된 기록을 화면에 다시 올립니다. keep이면 풀고 있던 문제를 그대로 둡니다
@@ -2932,7 +2949,7 @@
     $('#report-prev').disabled = weekBack >= 9;
     const active = counts.filter(Boolean).length;
     $('#report').classList.toggle('is-empty', !total);
-    $('#report-sum').textContent = total ? `${active}일 동안 ${total}문제를 풀었어요.` : weekBack ? '이 주에는 푼 기록이 없어요.' : '이번 주에 문제를 풀면 여기에 모여요.';
+    $('#report-sum').textContent = total ? `${active}일 동안 ${total}문제를 풀었어요` : weekBack ? '이 주에는 푼 기록이 없어요' : '이번 주에 문제를 풀면 여기에 모여요';
     const tell = (i) => { const all = of(days[i]); $('#report-day').textContent = `${sayFull(days[i])}: ${all.length ? all.map(([k, [n]]) => `${NAME_OF[k]} ${n}`).join(', ') : '푼 문제가 없어요.'}`; $('#report-bars').querySelectorAll('.bar').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); };
     $('#report-bars').replaceChildren(...days.map((s, i) => {
       const b = make('button', 'bar', '');
@@ -2957,8 +2974,9 @@
     $('.marks').hidden = !marks.length;
     $('#report-marks').replaceChildren(...marks.map(({ k, n, ok, rate }) => {
       const tr = make('tr', '', '');
-      const name = make('th', '', NAME_OF[k]);
+      const name = make('th', '', '');
       name.scope = 'row';
+      name.append(artOf(k === 'dictation' ? 'dictation' : k), make('span', '', NAME_OF[k]));
       const cell = make('td', '', '');
       const meter = make('span', 'meter', '');
       meter.style.setProperty('--n', rate);
@@ -3157,7 +3175,7 @@
     under = img;
     lines = [];
     dirty = false;
-    $('#diary-title').textContent = `${sayFull(d)} 그림일기`;
+    $('#diary-title').textContent = sayFull(d);
     $('#diary-text').value = leaf.text;
     $('#diary-msg').textContent = '';
     const kept = store.get('think', null);
