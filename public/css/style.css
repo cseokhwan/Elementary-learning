@@ -297,6 +297,7 @@ body[data-room] { background: var(--room); }
   .play .say:empty { margin-top: calc(-1 * var(--space-sm)); }
   .play .btn:not(.pick) { min-height: 52px; }
   .play .pick { min-height: 56px; }
+  .play .tiles:has(> :nth-child(6)) { --text-tile: 1.75rem; gap: var(--space-2xs); }
   .play .choices:not(.choices--line) .pick { min-height: 76px; }
   .play .numbers .btn { min-height: 56px; }
   .choices--rows { gap: var(--space-xs); }
@@ -320,6 +321,9 @@ body[data-room] { background: var(--room); }
   .play__bunny { width: 60px; }
   .quiz__big { font-size: 3.5rem; }
   .berries img { width: 40px; height: 40px; }
+}
+@media (max-width: 23.99rem) {
+  .play .choices--line:not(.choices--rows) .pick, .play #more-choices:not(.choices--rows) .pick { padding-inline: 2px; font-size: 1.125rem; }
 }
 @media (min-width: 40.01rem) and (max-height: 30rem) {
   .play { display: grid; gap: var(--space-xs) var(--space-lg); }
