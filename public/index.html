@@ -437,24 +437,40 @@
 
   <section class="container book js-only" id="book">
     <div class="book__head">
-      <h2 id="book-title">스티커북</h2>
+      <h2 id="book-title">내 스티커북</h2>
       <p class="lead" id="book-msg" role="status"></p>
-      <div class="book__turn" id="book-turn">
-        <button class="btn" type="button" id="book-prev">앞 권</button>
-        <button class="btn" type="button" id="book-next">뒤 권</button>
-      </div>
-      <div class="tray" id="tray">
-        <h3>받은 스티커를 눌러서 붙여요</h3>
-        <ul id="tray-list"></ul>
-      </div>
       <p class="gift" id="gift-msg"></p>
+      <div class="now-vol" id="book-now">
+        <div class="vol" id="now-vol" aria-hidden="true"></div>
+        <div class="now-vol__text">
+          <h3 id="now-vol-name"></h3>
+          <p id="now-vol-count"></p>
+          <p id="now-vol-wait"></p>
+          <a class="btn btn--primary" href="#album" id="now-vol-go"></a>
+        </div>
+      </div>
       <p class="turn turn--two"><a href="#stamp">도장</a><a href="#habit">습관</a></p>
     </div>
-    <ol class="page" id="page"></ol>
-    <div class="garage">
-      <h3 id="garage-title">완성한 작품</h3>
-      <ul id="garage"></ul>
+    <div class="shelves">
+      <div id="shelves"></div>
+      <div class="garage">
+        <h3 id="garage-title">완성한 작품</h3>
+        <ul class="planks" id="garage"></ul>
+      </div>
     </div>
+  </section>
+
+  <section class="container album js-only" id="album">
+    <div class="play__top">
+      <div class="play__row"><a class="play__back" href="#book">책장으로</a><h2 id="album-title"></h2><span class="play__no"><span id="album-no" aria-hidden="true"></span><span class="visually-hidden" id="album-count"></span></span></div>
+      <div class="play__bar album__bar" id="album-bar" aria-hidden="true"></div>
+    </div>
+    <div class="tray" id="tray">
+      <h3 id="album-msg" role="status"></h3>
+      <ul id="tray-list"></ul>
+      <button class="btn btn--primary" type="button" id="album-next">다음 권 보기</button>
+    </div>
+    <ol class="page" id="page"></ol>
   </section>
 
   <section class="container step js-only" id="step">
@@ -896,7 +912,7 @@
   <h2 id="cheer-title"></h2>
   <div class="cheer__art" id="cheer-art"></div>
   <p id="cheer-text2"></p>
-  <div class="cheer__do"><a class="btn btn--primary" id="cheer-go" href="#book">스티커 붙이러 가기</a><button class="btn" type="button" id="cheer-ok">좋아요</button></div>
+  <div class="cheer__do"><a class="btn btn--primary" id="cheer-go" href="#album">스티커 붙이러 가기</a><button class="btn" type="button" id="cheer-ok">좋아요</button></div>
 </dialog>
 
 <footer class="band band--ink">

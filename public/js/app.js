@@ -1115,6 +1115,8 @@
     ['마을 나들이', 'town', '한옥 / 풍차 / 이글루 / 세모 천막 / 등대 / 다리 / 벤치 / 모래밭 / 물레방아 / 분수 / 온실 / 박물관 / 기차역 / 시계탑 / 공항 / 작은 항구 / 서커스 천막 / 관람차 / 놀이터 / 놀이터 그네'],
     ['붕붕 탈것', 'vroom', '돛단배 / 노 젓는 배 / 유람선 / 잠수함 / 헬리콥터 / 열기구 / 구급차 / 로켓 / 포클레인 / 청소차 / 자전거 / 레미콘 / 트럭 / 스쿠터 / 증기 기관차 / 꼬마 자동차 / 노란 버스 / 택시 / 사다리 소방차 / 경찰차'],
   ].map(([name, file, words]) => ({ name, file, words: words.split(' / ') }));
+  // 표지: 화면 색과 표지에 붙는 스티커 번호. BOOKS와 차례가 같습니다
+  const COVERS = [['word', 14], ['life', 7], ['look', 18], ['english', 3], ['science', 11], ['math', 0], ['nature', 1], ['dictation', 0], ['read', 17], ['social', 14]];
   const sticker = (i) => { const b = BOOKS[Math.floor(i / PAGE) % BOOKS.length]; return { src: `images/s/${b.file}-${i % PAGE}.webp`, name: b.words[i % PAGE] }; };
   const stickerPic = (i) => { const s = sticker(i); const e = new Image(); e.loading = 'lazy'; e.src = s.src; e.alt = s.name; e.width = 88; e.height = 88; return e; };
   const done1 = () => habits.filter((b) => b.checked).length;
@@ -1195,55 +1197,121 @@
     box.querySelectorAll('.star').forEach((e) => e.setAttribute('aria-hidden', 'true'));
   };
   let page = null;
+  // 지금 채우는 권: 붙일 스티커가 있는 첫 권, 없으면 다음 스티커가 들어갈 권
+  const nowBook = () => Math.floor((waitingStickers()[0] ?? stickers()) / PAGE);
+  const filledIn = (at) => { const got = stickers(); return [...stuck()].filter((i) => i < got && Math.floor(i / PAGE) === at).length; };
+  const drawVol = (box, at, open) => {
+    const [room, pic] = COVERS[at % BOOKS.length];
+    const n = filledIn(at);
+    const cover = stickerPic(at * PAGE + pic);
+    cover.alt = '';
+    box.dataset.room = room;
+    box.classList.toggle('is-shut', !open);
+    const bar = make('span', 'vol__bar', '');
+    const fill = make('i', '', '');
+    fill.style.width = `${(n / PAGE) * 100}%`;
+    bar.append(fill);
+    box.replaceChildren(make('span', 'vol__no', `${at + 1}권`), cover, make('strong', '', BOOKS[at % BOOKS.length].name));
+    if (open) box.append(bar);
+    if (n === PAGE) { const seal = make('span', 'vol__seal', '참'); seal.setAttribute('aria-hidden', 'true'); box.append(seal); }
+    return box;
+  };
+  // 선반이 끝까지 이어지도록 빈자리를 채웁니다. 휴대폰은 네 칸, 넓은 화면은 다섯 칸입니다
+  const spare = (n) => Array.from({ length: 4 }, (_, i) => {
+    const li = make('li', `planks__gap${i < (4 - (n % 4)) % 4 ? ' for-four' : ''}${i < (5 - (n % 5)) % 5 ? ' for-five' : ''}`, '');
+    li.setAttribute('aria-hidden', 'true');
+    return li;
+  }).filter((li) => li.classList.length > 1);
   const drawBook = () => {
     const got = stickers();
     const on = stuck();
     const wait = waitingStickers();
-    const now = Math.floor((wait[0] ?? Math.max(got - 1, 0)) / PAGE);
-    const last = Math.floor(Math.max(got - 1, 0) / PAGE);
-    page = Math.min(page ?? now, last);
-    const book = BOOKS[page % BOOKS.length];
+    const now = nowBook();
+    const last = Math.floor(got / PAGE);
     const gift = readGift();
-    $('#book-title').textContent = `스티커북 ${page + 1}권, ${book.name}`;
-    const here = Array.from({ length: PAGE }, (_, i) => page * PAGE + i);
-    const filled = here.filter((i) => i < got && on.has(i)).length;
-    $('#book-msg').textContent = filled === PAGE ? '한 권을 다 채웠어요!' : `${PAGE}칸 가운데 ${filled}칸을 채웠어요. 다음 스티커까지 별 ${PER - (starsAll() % PER)}개.`;
-    $('#book-turn').hidden = last === 0;
-    $('#book-prev').disabled = page === 0;
-    $('#book-next').disabled = page >= last;
-    $('#page').replaceChildren(...here.map((i) => {
+    const left = PER - (starsAll() % PER);
+
+    /* 책장 */
+    $('#book-msg').textContent = `스티커 ${got - wait.length}장을 붙였어요. 다음까지 별 ${left}개`;
+    drawVol($('#now-vol'), now, true);
+    $('#now-vol-name').textContent = `${now + 1}권 ${BOOKS[now % BOOKS.length].name}`;
+    $('#now-vol-count').textContent = `${PAGE}칸 가운데 ${filledIn(now)}칸`;
+    const here = wait.filter((i) => Math.floor(i / PAGE) === now).length;
+    $('#now-vol-wait').textContent = here ? `붙일 스티커가 ${here}장 있어요` : '';
+    $('#now-vol-go').textContent = here ? '스티커 붙이기' : '책 펼치기';
+    const sets = Math.floor(last / BOOKS.length) + 1;
+    $('#shelves').replaceChildren(...Array.from({ length: sets }, (_, set) => {
+      const box = make('div', 'shelves__one', '');
+      if (sets > 1) box.append(make('h3', '', `책장 ${set + 1}`));
+      const row = make('ol', 'planks', '');
+      row.append(...BOOKS.map((b, k) => {
+        const at = set * BOOKS.length + k;
+        const open = at <= last;
+        const li = make('li', '', '');
+        const e = drawVol(make(open ? 'a' : 'div', 'vol', ''), at, open);
+        if (open) {
+          e.href = '#album';
+          e.dataset.at = at;
+          e.setAttribute('aria-label', `${at + 1}권 ${b.name}, ${PAGE}칸 가운데 ${filledIn(at)}칸`);
+        } else e.append(make('span', 'visually-hidden', ', 아직 못 열어요'));
+        li.append(e);
+        return li;
+      }), ...spare(BOOKS.length));
+      box.append(row);
+      return box;
+    }));
+
+    /* 펼친 책 */
+    const at = Math.min(page ?? now, last);
+    const [room] = COVERS[at % BOOKS.length];
+    $('#album').dataset.room = room;
+    if (location.hash === '#album') document.body.dataset.room = room;
+    const filled = filledIn(at);
+    const tray = wait.filter((i) => Math.floor(i / PAGE) === at);
+    $('#album-title').textContent = BOOKS[at % BOOKS.length].name;
+    $('#album-no').textContent = `${filled}/${PAGE}`;
+    $('#album-count').textContent = `${PAGE}칸 가운데 ${filled}칸`;
+    $('#album-bar').replaceChildren(...Array.from({ length: PAGE }, (_, i) => make('i', i < filled ? 'is-in' : '', '')));
+    $('#album-msg').textContent = filled === PAGE ? '한 권을 다 채웠어요!' : tray.length ? '받은 스티커를 눌러서 붙여요' : `다음 스티커까지 별 ${left}개 남았어요`;
+    $('#album-next').hidden = filled < PAGE || at >= last;
+    $('#page').replaceChildren(...Array.from({ length: PAGE }, (_, k) => at * PAGE + k).map((i) => {
       const has = i < got && on.has(i);
       const li = make('li', has ? 'is-on' : i < got ? 'is-wait' : '', '');
       li.dataset.i = i;
-      if (has) li.append(stickerPic(i)); else { const pic = stickerPic(i); pic.alt = `${i % PAGE + 1}번 빈칸`; pic.className = 'page__soon'; li.append(pic); }
+      const pic = stickerPic(i);
+      if (!has) { pic.alt = `${i % PAGE + 1}번 빈칸`; pic.className = 'page__soon'; }
+      li.append(pic);
       if (gift.on && (i + 1) % gift.every === 0) li.append(make('span', 'page__gift', '선물'));
       return li;
     }));
-    const tray = wait.filter((i) => Math.floor(i / PAGE) === page);
-    $('#tray').hidden = !tray.length;
+    const slid = $('#tray-list').scrollLeft;
+    $('#tray-list').hidden = !tray.length;
     $('#tray-list').replaceChildren(...tray.map((i) => {
       const li = make('li', '', '');
       const b = make('button', 'tray__one', '');
+      b.type = 'button';
       b.append(stickerPic(i));
       b.setAttribute('aria-label', `${sticker(i).name} 스티커 붙이기`);
       b.addEventListener('click', () => stick(i, b));
       li.append(b);
       return li;
     }));
+    $('#tray-list').scrollLeft = slid;
     $('#gift-msg').hidden = !gift.on;
     $('#gift-msg').textContent = `${gift.text || '약속한 선물'}까지 스티커 ${gift.every - (got % gift.every)}장 남았어요.`;
     $('#garage-title').textContent = fullDays.size ? `완성한 작품 ${fullDays.size}개` : '완성한 작품';
     const days = [...fullDays].sort((a, b) => numOf(b) - numOf(a)).slice(0, 12);
     $('#garage').replaceChildren(...(days.length ? days.map((d) => {
       const li = make('li', '', '');
-      li.append(robot(d), make('strong', '', BOTS[botOf(d)]), make('span', '', `${d.split('-')[1]}월 ${d.split('-')[2]}일`));
+      li.append(robot(d), make('strong', 'garage__name', BOTS[botOf(d)]), make('span', '', `${Number(d.split('-')[1])}월 ${Number(d.split('-')[2])}일`));
       return li;
-    }) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 작품이 들어와요.')]));
+    }).concat(spare(days.length)) : [make('li', 'garage__none', '하루 할 일을 모두 해내면 첫 작품이 들어와요.')]));
   };
   const stick = (i, b) => {
     if (b.disabled) return;
     $('#tray-list').querySelectorAll('button').forEach((x) => { x.disabled = true; });
     const cell = $(`#page [data-i="${i}"]`);
+    page = Math.floor(i / PAGE);
     const land = () => {
       const on = stuck();
       on.add(i);
@@ -1259,15 +1327,25 @@
     };
     if (calm.matches || !b.animate) { land(); return; }
     cell.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    // 스티커 줄은 옆으로 넘기는 상자라, 날아가는 그림은 화면 위에 따로 띄웁니다
     const from = b.getBoundingClientRect();
     const to = cell.getBoundingClientRect();
-    b.style.zIndex = 2;
-    const a = b.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + to.height / 2 - from.top - from.height / 2}px) rotate(360deg) scale(${to.width / from.width})` }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    a.onfinish = land;
-    a.oncancel = land;
+    const fly = b.firstChild.cloneNode();
+    fly.className = 'fly';
+    fly.alt = '';
+    Object.assign(fly.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    document.body.append(fly);
+    b.style.visibility = 'hidden';
+    const a = fly.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + to.height / 2 - from.top - from.height / 2}px) rotate(360deg) scale(${(to.width * 0.84) / from.width})` }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    let done = false;
+    const end = () => { if (done) return; done = true; fly.remove(); land(); };
+    a.onfinish = end;
+    a.oncancel = end;
   };
-  $('#book-prev').addEventListener('click', () => { page -= 1; drawBook(); });
-  $('#book-next').addEventListener('click', () => { page += 1; drawBook(); });
+  $('#shelves').addEventListener('click', (e) => { const a = e.target.closest('a[data-at]'); if (a) { page = Number(a.dataset.at); drawBook(); } });
+  $('#now-vol-go').addEventListener('click', () => { page = null; drawBook(); });
+  $('#album-next').addEventListener('click', () => { page = Number($('#page li').dataset.i) / PAGE + 1; drawBook(); scrollTo({ top: 0 }); });
+  $('#cheer-go').addEventListener('click', () => { page = null; drawBook(); });
 
   // act: 방금 아이가 무엇을 해냈을 때만 축하합니다. 다른 기기에서 받은 별은 조용히 더합니다
   // 도장 화면 아래: 가장 나중에 받은 스티커 네 장과 다음 스티커 자리
@@ -1314,6 +1392,7 @@
     [$('#habit-stars'), $('#stamp-stars')].forEach(starRow);
     $('#diary-tell').textContent = bonus.done.includes('diary') ? '오늘 일기를 썼어요' : '별 2개';
     const wait = waitingStickers().length;
+    $('#book-open').href = wait ? '#album' : '#book';
     $('#book-open').textContent = wait ? `스티커 ${wait}장 붙이기` : '스티커북 열기';
     if (wait) $('#habit-stars .stars__text').textContent = `별 ${starsAll()}개, 붙일 스티커 ${wait}장`;
     drawBook();
@@ -1683,7 +1762,7 @@
   $('#cheer-text').addEventListener('change', (e) => { store.set('cheer', e.target.value.trim()); store.set('cheerAt', Date.now()); changed(); });
   $('#sound-on').addEventListener('change', (e) => store.set('mute', !e.target.checked));
   shutGate();
-  addEventListener('hashchange', () => { shutGate(); page = null; drawBook(); });
+  addEventListener('hashchange', () => { shutGate(); if (location.hash !== '#album') page = null; drawBook(); });
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('#ready input')];
@@ -3167,7 +3246,7 @@
     bunny.classList.add('play__bunny');
     x.append(bunny, ...[1, 2, 3].map((n) => { const e = new Image(); e.src = 'images/f/star.webp'; e.alt = ''; e.width = 256; e.height = 256; e.className = `play__star play__star--${n}`; return e; }));
   });
-  const TAB = { word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
+  const TAB = { word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', album: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -3181,7 +3260,7 @@
     document.documentElement.dataset.tab = shown.id;
     if (shown.id === 'more') shown.dataset.room = ART[subject.id];
     // 문제 화면에서는 과목 색이 화면 전체에 깔립니다
-    if (shown.classList.contains('play')) document.body.dataset.room = shown.dataset.room; else delete document.body.dataset.room;
+    if (shown.matches('.play, .album')) document.body.dataset.room = shown.dataset.room; else delete document.body.dataset.room;
     $('#site-name').hidden = shown.id === 'study';
     if (shown.id === 'cal') { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); }
     if (shown.id === 'pre') drawPre();
