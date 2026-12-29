@@ -488,7 +488,11 @@
     const own = rows.filter(([id]) => id !== 'again');
     const ends = own.filter(([, , , n, of]) => n >= of).length;
     const to = rows.find(([, , , n, of]) => n < of);
-    $('#study-face').src = `images/f/${faceOf(me().pic)}.webp`;
+    // 토끼를 고른 아이에게는 손 흔드는 토끼가, 다른 그림을 고른 아이에게는 고른 그림이 인사합니다
+    const face = faceOf(me().pic);
+    $('#study-bunny').hidden = face !== 'rabbit';
+    $('#study-face').hidden = face === 'rabbit';
+    $('#study-face').src = `images/f/${face}.webp`;
     $('#study-title').textContent = !to ? '오늘 공부를 다 했어요!' : rows.some(([, , , n]) => n) ? `이제 ${to[1]} 할 차례예요` : `오늘은 ${to[1]}부터 해요`;
     $('#study-lead').textContent = ends === own.length ? '오늘 과목을 모두 끝냈어요! 내일 새 문제가 나와요.' : `${COUNT[own.length]} 과목 가운데 ${ends ? `${COUNT[ends]} 과목을 끝냈어요.` : '아직 끝낸 과목이 없어요.'}`;
     // 지금 할 과목 하나를 크게
@@ -3530,7 +3534,7 @@
   });
   // 그림까지 모두 받아 두면 인터넷이 끊겨도 문제를 풀 수 있습니다
   const offline = 'serviceWorker' in navigator && 'caches' in window;
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site'].map((n) => `images/j/${n}.webp`), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...Object.keys(PICS).map((p) => `images/${p}.jpg`), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...GRADES.flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks()].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   const keep = async (loud) => {
     try {
       await navigator.serviceWorker.ready;
