@@ -1354,10 +1354,10 @@
   };
   // 시간을 재는 동안에만 보이는 움직이는 그림. 조각마다 [이름, 너비, 높이]이고, 뒤에 적은 것이 위에 놓입니다
   const ACTS = {
-    teeth: [['tooth', 265, 280], ['brush', 300, 76]],
-    hands: [...Array(4).fill(['bubble', 110, 110]), ['soap', 280, 166]],
-    move: [['ball', 220, 221]],
-    tidy: [['box', 300, 170], ['cube', 120, 106], ['green', 110, 111], ['wand', 110, 209]],
+    teeth: [['tooth', 400, 421], ['brush', 480, 117]],
+    hands: [...Array(4).fill(['bubble', 160, 160]), ['soap', 420, 303]],
+    move: [['ball', 340, 340]],
+    tidy: [['box', 480, 380], ['cube', 180, 177], ['green', 110, 111], ['wand', 110, 209]],
   };
   const acting = (kind) => {
     if (!ACTS[kind]) return null;
