@@ -1150,7 +1150,7 @@ select.field { width: auto; }
 .now .print__do .btn { width: auto; flex: 1 1 9rem; margin: 0; border-radius: var(--radius-room); }
 #print-msg:empty { display: none; }
 .sheet { margin-inline: auto; }
-.sheet__one { display: grid; gap: var(--space-xs); }
+.sheet__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 #print-msg { margin-top: var(--space-sm); }
 .sheet { max-width: 50rem; padding: var(--space-lg); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-edge); color: var(--color-ink); font-size: 1rem; }
 .sheet:empty { display: none; }
@@ -1170,7 +1170,8 @@ select.field { width: auto; }
 .sheet__story { margin-bottom: var(--space-2xs); line-height: 1.6; }
 .sheet__line { font-weight: 700; font-size: 1.25rem; line-height: 1.6; }
 .sheet__gap { display: inline-block; width: 2.6em; height: 1em; margin: 0 var(--space-2xs); border-bottom: 1.5px solid var(--color-ink); vertical-align: -0.15em; }
-.sheet__gap--long { width: 14em; }
+.sheet li > div { min-width: 0; }
+.sheet__gap--long { width: 14em; max-width: calc(100% - 2 * var(--space-2xs)); }
 .sheet__ask, .sheet__note { color: var(--color-ink-2); font-size: 1rem; line-height: 1.5; }
 .sheet__pick { display: flex; flex-wrap: wrap; gap: 0 1em; line-height: 1.7; }
 .sheet__one li { align-items: flex-start; }
@@ -1187,6 +1188,11 @@ select.field { width: auto; }
   .sheet { padding: var(--space-sm); }
   .sheet__two { grid-template-columns: minmax(0, 1fr); }
   .meter { width: 64px; }
+}
+/* 폭이 아주 좁은 휴대폰에서는 그림을 줄여 글자 자리를 남깁니다 */
+@media screen and (max-width: 21rem) {
+  .sheet li { overflow-wrap: anywhere; }
+  .sheet li.has-look img { width: 92px; height: 80px; }
 }
 @media print {
   @page { size: A4; margin: 14mm; }
@@ -1446,4 +1452,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "a6dc1487ba"; }
+:root { --build: "d058105da2"; }

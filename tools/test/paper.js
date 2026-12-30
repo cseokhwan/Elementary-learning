@@ -5,6 +5,7 @@ const subs=await p.locator('#print-pick [data-subject]').count();ok('subjects g'
 for(const l of await p.locator('#print-pick [data-subject] input').all())await l.check();
 const r=await p.evaluate(()=>({parts:[...document.querySelectorAll('.sheet__part')].map(s=>[s.querySelector('h3').textContent,s.querySelectorAll('li').length]),ans:document.querySelectorAll('.sheet__answers ol').length,story:document.querySelectorAll('.sheet__story').length,over:document.documentElement.scrollWidth-innerWidth}));
 ok('parts g'+g,r.parts.length===4+subs&&r.parts[2][0]==='이야기로 된 수학'&&r.parts[2][1]===2&&r.parts.filter(x=>x[1]===3).length===subs&&r.ans===r.parts.length,JSON.stringify(r));ok('one story',r.story===1,r.story);ok('fits',r.over<=0,r.over);
+for(const w of [320,360]){await p.setViewportSize({width:w,height:800});const o=await p.evaluate(()=>{const s=document.querySelector('.sheet');return s.scrollWidth-s.clientWidth});ok('narrow '+w,o<=0,o)}await p.setViewportSize({width:390,height:844});
 // 오늘 화면에 나오는 문제와 같은지
 await p.goto('http://localhost:8123/?a#study');await p.waitForTimeout(200);const s=await p.evaluate(()=>document.querySelector('#sheet').textContent);
 await p.goto('http://localhost:8123/?b#print');await p.waitForTimeout(200);await p.selectOption('#grade',String(g%6+1));await p.waitForTimeout(100);ok('grade change',await p.locator('#print-pick [data-subject]').count()===(g%6+1>2?5:4));await p.selectOption('#grade',String(g));for(const l of await p.locator('#print-pick [data-subject] input').all())await l.check();
