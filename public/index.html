@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="2625e954c9">
+<meta name="build" content="80745391fc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -1067,9 +1067,9 @@
 
   <section class="container sites" id="sites">
     <h2>학습 사이트 모음</h2>
-    <p class="lead">어른과 함께 골라 열어요. 모두 무료로 쓸 수 있어요.</p>
+    <p class="lead">어른과 함께 골라 열어요. 사이트는 모두 무료이고, 앱은 결제가 있는 것도 있어요.</p>
     <div class="sites__pick js-only">
-      <fieldset class="seg"><legend class="visually-hidden">무엇을 찾나요</legend><input type="radio" name="site" id="site-0" value="" checked><label for="site-0">모두</label><input type="radio" name="site" id="site-1" value="print"><label for="site-1">학습지</label><input type="radio" name="site" id="site-2" value="study"><label for="site-2">공부</label><input type="radio" name="site" id="site-3" value="book"><label for="site-3">책</label></fieldset>
+      <fieldset class="seg"><legend class="visually-hidden">무엇을 찾나요</legend><input type="radio" name="site" id="site-0" value="" checked><label for="site-0">모두</label><input type="radio" name="site" id="site-1" value="print"><label for="site-1">학습지</label><input type="radio" name="site" id="site-2" value="study"><label for="site-2">공부</label><input type="radio" name="site" id="site-3" value="book"><label for="site-3">책</label><input type="radio" name="site" id="site-4" value="app"><label for="site-4">앱</label></fieldset>
       <label class="sites__mine"><input type="checkbox" id="site-mine" checked> <span id="site-mine-text">우리 학년에 맞는 곳만</span></label>
     </div>
     <div class="site" data-site="print">
@@ -1104,7 +1104,18 @@
       <li data-for="0123456" style="--room: var(--color-room-english)"><img src="images/h/read.webp" width="288" height="288" loading="lazy" alt=""><div><h4><strong>동네 도서관 전자책</strong></h4><p>어린이 전자책과 오디오북 빌리기</p></div><dl><dt>대상</dt><dd>누구나</dd><dt>비용</dt><dd>무료</dd><dt>쓰는 법</dt><dd>우리 동네 도서관에 가입하고, 도서관이 알려 주는 앱으로 빌려요</dd></dl></li>
     </ul>
     </div>
-    <p class="sites__note">주소와 내용은 2026년 12월에 확인했어요. 사이트 사정에 따라 바뀔 수 있어요.</p>
+    <div class="site" data-site="app">
+    <h3>비행기에서도 하는 앱</h3>
+    <p class="site__lead">와이파이 없이 쓸 수 있어요. 떠나기 전날 집에서 내려받고, 한 번씩 열어 봐요. 우리 사이트도 설정에서 ‘인터넷 없이도 쓰기’를 눌러 두면 비행기에서 할 수 있어요.</p>
+    <ul class="places">
+      <li class="place--app" data-for="01" style="--room: var(--color-room-look)"><img src="images/h/cube.webp" width="288" height="288" loading="lazy" alt=""><div><h4><strong>유아용 아기 게임</strong></h4><p>숫자, 색깔, 모양, 퍼즐 놀이</p></div><div class="place__get"><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.rvappstudios.baby.toddler.kids.games.learning.activity" target="_blank" rel="noopener" aria-label="유아용 아기 게임 구글 플레이에서 받기">구글 플레이</a><a href="https://apps.apple.com/app/id1613310657" target="_blank" rel="noopener" aria-label="유아용 아기 게임 앱 스토어에서 받기">앱 스토어</a></div><dl><dt>대상</dt><dd>만 3세부터 5세</dd><dt>비용</dt><dd>무료</dd><dt>알아 둘 점</dt><dd>어린 동생에게 알맞아요. 1학년에게는 쉬워요</dd></dl></li>
+      <li class="place--app" data-for="012" style="--room: var(--color-room-english)"><img src="images/j/english.webp" width="288" height="288" loading="lazy" alt=""><div><h4><strong>Duolingo ABC</strong></h4><p>영어 글자와 소리, 낱말 읽기</p></div><div class="place__get"><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.duolingo.literacy" target="_blank" rel="noopener" aria-label="Duolingo ABC 구글 플레이에서 받기">구글 플레이</a><a href="https://apps.apple.com/app/id1440502568" target="_blank" rel="noopener" aria-label="Duolingo ABC 앱 스토어에서 받기">앱 스토어</a></div><dl><dt>대상</dt><dd>유아부터 초등 2학년</dd><dt>비용</dt><dd>무료, 광고 없음</dd><dt>알아 둘 점</dt><dd>집에서 내려받고 한 번 열어 둬요. 영어로 배우는 앱이에요</dd></dl></li>
+      <li class="place--app" data-for="3456" style="--room: var(--color-room-science)"><img src="images/w/robot.webp" width="384" height="384" loading="lazy" alt=""><div><h4><strong>OctoStudio</strong></h4><p>블록을 이어 움직이는 그림을 만드는 코딩</p></div><div class="place__get"><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=edu.mit.octostudio" target="_blank" rel="noopener" aria-label="OctoStudio 구글 플레이에서 받기">구글 플레이</a><a href="https://apps.apple.com/app/id6461573316" target="_blank" rel="noopener" aria-label="OctoStudio 앱 스토어에서 받기">앱 스토어</a></div><dl><dt>대상</dt><dd>만 9세부터 11세에 알맞음</dd><dt>비용</dt><dd>무료, 광고 없음</dd><dt>알아 둘 점</dt><dd>MIT에서 만들었어요. 저학년은 어른과 함께해요</dd></dl></li>
+      <li class="place--app" data-for="1234" style="--room: var(--color-room-math)"><img src="images/j/math.webp" width="288" height="288" loading="lazy" alt=""><div><h4><strong>Matobur</strong></h4><p>더하기와 빼기, 구구단, 나누기</p></div><div class="place__get"><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.edictdigital.matobur" target="_blank" rel="noopener" aria-label="Matobur 구글 플레이에서 받기">구글 플레이</a><a href="https://apps.apple.com/app/id6761266681" target="_blank" rel="noopener" aria-label="Matobur 앱 스토어에서 받기">앱 스토어</a></div><dl><dt>대상</dt><dd>만 5세부터 10세</dd><dt>비용</dt><dd>일부 무료, 전부 쓰려면 결제</dd><dt>알아 둘 점</dt><dd>결제할 때만 인터넷이 필요해요</dd></dl></li>
+      <li class="place--app" data-for="01" style="--room: var(--color-room-life)"><img src="images/k/palette.webp" width="384" height="384" loading="lazy" alt=""><div><h4><strong>Todli</strong></h4><p>색칠하고 따라 그리기</p></div><div class="place__get"><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.binibambini.acad.drawing" target="_blank" rel="noopener" aria-label="Todli 구글 플레이에서 받기">구글 플레이</a><a href="https://apps.apple.com/app/id908698556" target="_blank" rel="noopener" aria-label="Todli 앱 스토어에서 받기">앱 스토어</a></div><dl><dt>대상</dt><dd>만 2세부터 5세</dd><dt>비용</dt><dd>일부 무료, 전부 쓰려면 결제</dd><dt>알아 둘 점</dt><dd>안드로이드에서는 광고가 나올 수 있어요</dd></dl></li>
+    </ul>
+    </div>
+    <p class="sites__note">주소와 내용은 2026년 12월에 확인했어요. 앱은 스토어의 소개 글을 보고 적었어요. 사정에 따라 바뀔 수 있어요.</p>
   </section>
 </main>
 
