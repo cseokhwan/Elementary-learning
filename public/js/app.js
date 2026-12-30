@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b180a605fb');
+(window.BUILD ??= []).push('67de31b288');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -3324,7 +3324,7 @@
     ...BOOKS.flatMap((b) => [`다음은 ${b.name} 스티커북이에요.`, ...b.words.map((w) => `${w} 스티커예요.`)]), ...Array.from({ length: 10 }, (_, i) => `${i + 1}권을 다 채웠어요!`),
   ];
   // 다른 과목에서 읽는 말
-  const subjectTalks = (grades = GRADES) => ['그림을 영어로 하면 무엇일까요?', ...grades.flatMap((g) => SUBJECTS[g].filter((x) => !isEnglish(x.id)).flatMap((x) => x.rows.flatMap((r) => [...(g > 3 ? [r[0], r[4]] : r.slice(0, 5)), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
+  const subjectTalks = (grades = GRADES) => ['그림을 영어로 하면 무엇일까요?', '낱말을 차례대로 눌러 문장을 만들어요.', ...grades.flatMap((g) => SUBJECTS[g].filter((x) => !isEnglish(x.id)).flatMap((x) => x.rows.flatMap((r) => [...(g > 3 ? [r[0], r[4]] : r.slice(0, 5)), ...(r[6] ?? [])]))), ...TRACE.list.map(traceSay)];
   // 아이폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 저절로 틀 수 있습니다 (축하, 시간 끝)
   // 받아쓰기 소리와 같이 틀면 그 소리가 끊길 때가 있어 다음에 누를 때로 미룹니다
   document.addEventListener('click', () => { if (reader.src || !soundOn() || !player.paused) return; reader.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; reader.play().catch(() => {}); });
@@ -4644,7 +4644,9 @@
   const offline = 'serviceWorker' in navigator && 'caches' in window;
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  // 문제에 붙은 그림 가운데 파일로 된 것
+  const rowPics = (grades) => grades.flatMap((g) => SUBJECTS[g].flatMap((x) => x.rows.map((r) => r[5]))).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다
