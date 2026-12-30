@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('d058105da2');
+(window.BUILD ??= []).push('c5ed189cfa');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -558,7 +558,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'newYear', 'level', 'levelAt'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'newYear', 'level', 'levelAt'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -881,6 +881,7 @@
     const fill = (3 - (rows.length % 3)) % 3;
     $('#study-list').replaceChildren(...[...rows, ...more.slice(0, fill)].map((r) => roomCard(...r)));
     ['diary', 'print'].forEach((id, i) => { $(`#study-${id}`).hidden = i < fill; });
+    $('#study-pen-about').textContent = bonus.done.includes('pen') ? '오늘 끝냈어요' : 'AI 글에서 틀린 곳을 찾고 내 생각을 써요';
   };
   /* 한 과목을 끝내면 창을 띄워 알려 주고, 남은 과목으로 이어 줍니다 */
   const STAMPED = '도장과 별 3개를 받았어요.';
@@ -2332,7 +2333,7 @@
     habits.forEach((b) => { b.checked = s.day === day && Array.isArray(s.done) && s.done.includes(b.name); });
     habitAt = (s.day === day && s.at) || {};
     const x = store.get('bonus', {}) || {};
-    const names = [...BONUS[new Date().getDay()].map(([n]) => n), 'diary'];
+    const names = [...BONUS[new Date().getDay()].map(([n]) => n), 'diary', 'pen'];
     bonus = x.day === day ? { day, done: (x.done || []).filter((n) => names.includes(n)), at: x.at || {} } : { day, done: [], at: {} };
     document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); });
     showHabits();
@@ -3309,6 +3310,8 @@
   const NUMBERS = new Set([...Array.from({ length: 100 }, (_, n) => n), 100, 200, 300, 400, 500, 600, 700, 800, 900].flatMap(inWords));
   // 4학년부터 쓰는 큰 수, 분수, 소수의 조각: 천, 만, ‘오분의’, ‘일과’, ‘삼점’
   const BIG = new Set([...Array.from({ length: 9 }, (_, i) => [(i + 1) * 1000, (i + 1) * 10000]).flat().flatMap(inWords), ...Array.from({ length: 98 }, (_, i) => `${upTo99(i + 2)}분의`), ...Array.from({ length: 60 }, (_, i) => `${upTo99(i + 1)}${wa(i + 1)}`), ...Array.from({ length: 100 }, (_, i) => `${upTo99(i)}점`)]);
+  // 생각 쓰기: 두 학년이 한 묶음을 함께 씁니다. 틀린 문장의 자리는 날마다 섞습니다
+  const PENS = Object.fromEntries(GRADES.map((g) => [g, window.PEN['aabbcc'[g - 1]].trim().split('\n').map((l, n) => { const x = l.split('|'); const lines = x.slice(0, 3); const bad = lines[x[3] - 1]; return { lines: lines.map((_, i) => lines[(i + n) % 3]), bad, fix: x[4], ask: x[5], other: x[6] }; })]));
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = (grades = GRADES) => [
     ...NUMBERS, ...(grades.some((g) => g > 3) ? BIG : []), ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
@@ -3318,6 +3321,7 @@
     ...[1, 2].filter((g) => grades.includes(g)).flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
     ...grades.filter((g) => g > 2).flatMap((g) => TOPICS[g]).flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
     ...grades.flatMap((g) => TALES[g].flat().map((q) => q.tale)),
+    ...new Set(grades.flatMap((g) => PENS[g].flatMap((q) => [...q.lines, q.fix, q.ask]))),
     ...(grades.includes(1) ? WORDS : []).flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
     ...[...(grades.includes(2) ? LINES : []), ...grades.filter((g) => g > 2).flatMap((g) => TERMS[g])].map((q) => gapped(q.pre, q.post)),
     ...new Set(builtIn.flatMap((li) => [...bigTalk(li.querySelector('span'))].map((x) => `${x}.`))), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
@@ -4185,7 +4189,97 @@
     bunny.classList.add('play__bunny');
     x.append(bunny, ...[1, 2, 3].map((n) => { const e = new Image(); e.src = 'images/f/star.webp'; e.alt = ''; e.width = 256; e.height = 256; e.className = `play__star play__star--${n}`; return e; }));
   });
-  const TAB = { word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', album: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
+  /* 생각 쓰기: 틀린 문장 찾기, 내 말로 쓰기, 스스로 살펴보기. 쓴 글은 이 기기에만 둡니다 */
+  const PEN_MARKS = [['물음에 맞는 답을 썼어요', '문장으로 끝맺었어요'], ['물음에 맞는 답을 썼어요', '까닭이나 예를 썼어요', '소리 내어 읽으니 자연스러워요'], ['물음에 맞는 답을 썼어요', '까닭이나 예가 답과 잘 이어져요', '베끼지 않고 내 말로 썼어요']];
+  const PEN_HOW = ['한두 문장으로 써요. 쓰기 어려우면 말로 하고 어른이 적어 줘요.', '두 문장 넘게 써요. 까닭이나 예를 함께 써요.', '세 문장쯤 써요. 까닭이나 예를 들어 읽는 사람이 알기 쉽게 써요.'];
+  let essay = null;
+  let penAsk = null;
+  const penBand = () => Math.ceil(grade / 2) - 1;
+  const penOld = () => { const v = store.get('pens', []); return Array.isArray(v) ? v.filter((x) => x && typeof x.text === 'string' && typeof x.ask === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.day)) : []; };
+  const keepPen = () => store.set('pen', essay);
+  const shelvePen = () => store.set('pens', [...penOld().filter((x) => !(x.day === essay.day && x.ask === essay.ask)), { day: essay.day, ask: essay.ask, text: essay.text.trim() }].slice(-60));
+  const drawPen = () => {
+    const at = essay.step;
+    $('#pen-turn').textContent = `3단계 중 ${at + 1}단계`;
+    $('#pen-bar').replaceChildren(...[0, 1, 2].map((i) => make('i', i < at || essay.done ? 'is-in' : i === at ? 'is-now' : '', '')));
+    ['find', 'write', 'grade'].forEach((x, i) => { $(`#pen-${x}`).hidden = i !== at; });
+    $('#pen-lines').replaceChildren(...penAsk.lines.map((t) => {
+      const b = make('button', 'pen__line', '');
+      b.append(make('span', '', t));
+      const hit = essay.found && t === penAsk.bad;
+      if (hit) b.classList.add('is-bad');
+      b.disabled = essay.found || essay.miss.includes(t);
+      if (essay.miss.includes(t)) b.append(make('span', 'pen__ok', '맞는 문장'));
+      if (hit) b.append(make('span', 'pen__fix', penAsk.fix));
+      return b;
+    }));
+    $('#pen-say').textContent = essay.found ? '잘 찾았어요! 초록색 칸처럼 고치면 맞아요.' : essay.miss.length ? '그 문장은 맞아요. 다른 문장을 살펴봐요.' : '';
+    $('#pen-next').hidden = !essay.found;
+    $('#pen-ask').textContent = penAsk.ask;
+    $('#pen-how').textContent = PEN_HOW[penBand()];
+    if ($('#pen-text').value !== essay.text) $('#pen-text').value = essay.text;
+    $('#pen-msg').textContent = '';
+    $('#pen-mine').textContent = essay.text;
+    $('#pen-other').textContent = penAsk.other;
+    $('#pen-marks').replaceChildren($('#pen-marks legend'), ...PEN_MARKS[penBand()].map((t, i) => { const l = make('label', '', ''); const c = make('input', '', ''); c.type = 'checkbox'; c.value = i; c.checked = essay.marks.includes(i); l.append(c, make('span', '', t)); return l; }));
+    $('#pen-end').textContent = essay.done ? `오늘의 생각 쓰기 끝! 별 2개를 받았어요. 오늘의 약속: ${window.PEN.tips[dayNo() % window.PEN.tips.length]}` : '';
+    $('#pen-done').hidden = essay.done;
+    $('#pen-home').hidden = !essay.done;
+    const old = penOld();
+    $('#pen-old').hidden = !old.length;
+    $('#pen-list').replaceChildren(...[...old].reverse().map((x) => { const li = make('li', '', ''); li.append(make('p', 'pen__day', sayFull(x.day)), make('strong', '', x.ask), make('p', '', x.text)); return li; }));
+  };
+  const openPen = () => {
+    newDay();
+    const all = PENS[grade];
+    penAsk = all[dayNo() % all.length];
+    const x = store.get('pen', null);
+    const same = x && x.day === iso(new Date()) && x.ask === penAsk.ask;
+    essay = { day: iso(new Date()), ask: penAsk.ask, step: same && [0, 1, 2].includes(x.step) ? x.step : 0, found: same && x.found === true, miss: same && Array.isArray(x.miss) ? x.miss.filter((t) => penAsk.lines.includes(t)) : [], text: same && typeof x.text === 'string' ? x.text : '', marks: same && Array.isArray(x.marks) ? x.marks : [], done: same && x.done === true };
+    if (!essay.found) essay.step = 0;
+    if (essay.step === 2 && !essay.text.trim()) essay.step = 1;
+    drawPen();
+  };
+  const stepPen = (n, focus) => { hush(); essay.step = n; keepPen(); drawPen(); $(focus).focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); };
+  $('#pen-lines').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const t = penAsk.lines[[...$('#pen-lines').children].indexOf(b)];
+    if (t === penAsk.bad) essay.found = true; else essay.miss.push(t);
+    keepPen();
+    drawPen();
+    if (essay.found) { talk([penAsk.fix]); $('#pen-next').focus({ preventScroll: true }); } else $('#pen-lines button:enabled')?.focus({ preventScroll: true });
+  });
+  $('#pen-hear').addEventListener('click', () => talk([...penAsk.lines]));
+  $('#pen-ask-hear').addEventListener('click', () => talk([penAsk.ask]));
+  $('#pen-next').addEventListener('click', () => stepPen(1, '#pen-ask'));
+  $('#pen-text').addEventListener('input', () => { essay.text = $('#pen-text').value; $('#pen-msg').textContent = ''; keepPen(); });
+  $('#pen-check').addEventListener('click', () => {
+    if (essay.text.trim().length < 5) { $('#pen-msg').textContent = '한 문장이라도 써 봐요.'; $('#pen-text').focus(); return; }
+    if (essay.done) shelvePen();
+    stepPen(2, '#pen-grade-title');
+  });
+  $('#pen-marks').addEventListener('change', () => { essay.marks = [...$('#pen-marks').querySelectorAll('input:checked')].map((c) => Number(c.value)); keepPen(); });
+  $('#pen-again').addEventListener('click', () => stepPen(1, '#pen-ask'));
+  $('#pen-done').addEventListener('click', () => {
+    newDay();
+    essay.done = true;
+    if (!keepPen()) { essay.done = false; $('#pen-end').textContent = '이 브라우저에는 저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; return; }
+    shelvePen();
+    const first = !bonus.done.includes('pen');
+    if (first) {
+      bonus.done = [...bonus.done, 'pen'];
+      bonus.at.pen = Date.now();
+      store.set('bonus', bonus);
+      chime([659, 880, 1175], 0.07);
+      showRewards(true);
+      changed();
+    }
+    drawPen();
+    $('#pen-home').focus({ preventScroll: true });
+  });
+
+  const TAB = { pen: 'study', word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', album: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -4199,13 +4293,14 @@
     document.documentElement.dataset.tab = shown.id;
     if (shown.id === 'more') shown.dataset.room = ART[subject.id];
     // 문제 화면에서는 과목 색이 화면 전체에 깔립니다
-    if (shown.matches('.play, .album')) document.body.dataset.room = shown.dataset.room; else delete document.body.dataset.room;
+    if (shown.matches('.play, .album, .pen')) document.body.dataset.room = shown.dataset.room; else delete document.body.dataset.room;
     $('#site-name').hidden = shown.id === 'study';
     if (shown.id === 'cal') { calDay = iso(new Date()); calAt = calDay.slice(0, 7); closeForm(); drawCal(); }
     if (shown.id === 'pre') drawPre();
     if (shown.id === 'again') openAgain();
     if (shown.id === 'dictation') openDict();
     if (shown.id === 'trace') openTrace();
+    if (shown.id === 'pen') openPen();
     if (shown.id === 'report') { weekBack = 0; drawReport(); }
     if (shown.id === 'print') drawSheet();
     if (shown.id === 'sites') drawSites();
@@ -4653,7 +4748,7 @@
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
   // 문제에 붙은 그림 가운데 파일로 된 것
   const rowPics = (grades) => grades.flatMap((g) => SUBJECTS[g].flatMap((x) => x.rows.map((r) => r[5]))).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다

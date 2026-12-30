@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="d058105da2">
+<meta name="build" content="c5ed189cfa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -136,12 +136,53 @@
       </div>
       <ul class="rooms" id="study-list"><li><a class="room" href="#word" data-room="word"><img loading="lazy" src="images/j/word.webp" width="384" height="384" alt=""><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span></a></li><li><a class="room" href="#math" data-room="math"><img loading="lazy" src="images/j/math.webp" width="384" height="384" alt=""><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span></a></li><li class="js-only"><a class="room" href="#look-a" data-room="look"><img loading="lazy" src="images/j/look.webp" width="384" height="384" alt=""><span class="room__text"><strong>시계와 모양</strong><span>시계, 돈, 모양, 규칙</span></span></a></li><li class="js-only"><a class="room" href="#read-a" data-room="read"><img loading="lazy" src="images/j/read.webp" width="384" height="384" alt=""><span class="room__text"><strong>글 읽기</strong><span>세 줄 글</span></span></a></li><li class="js-only"><a class="room" href="#life-a" data-room="life"><img loading="lazy" src="images/j/life.webp" width="384" height="384" alt=""><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span></a></li><li class="js-only"><a class="room" href="#nature-a" data-room="nature"><img loading="lazy" src="images/j/nature.webp" width="384" height="384" alt=""><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span></a></li><li class="js-only"><a class="room" href="#trace" data-room="trace"><img loading="lazy" src="images/j/trace.webp" width="384" height="384" alt=""><span class="room__text"><strong>글자 쓰기</strong><span>손가락으로 따라 쓰기</span></span></a></li><li class="js-only"><a class="room" href="#dictation" data-room="dictation"><img loading="lazy" src="images/j/dictation.webp" width="384" height="384" alt=""><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span></a></li></ul>
     </div>
+    <a class="plate plate--report plate--pen js-only" id="study-pen" href="#pen" data-room="dictation">
+      <img src="images/w/robot.webp" width="384" height="384" loading="lazy" alt="">
+      <span><strong>생각 쓰기</strong><span id="study-pen-about">AI 글에서 틀린 곳을 찾고 내 생각을 써요</span></span>
+    </a>
     <div class="study__foot js-only">
       <p>국어와 수학을 끝내면 도장을 받아요. 다른 과목은 별을 하나씩 받아요.</p>
       <p class="turn turn--two"><a href="#diary" id="study-diary" data-big="일기 쓰기">그림일기 쓰기</a><a href="#print" id="study-print">종이 학습지 뽑기</a></p>
     </div>
   </section>
   <h1 class="visually-hidden" id="site-name" hidden>초등학생 학습도움</h1>
+
+  <section class="container pen js-only" id="pen" data-room="dictation">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back" href="#study">학습관으로</a>
+        <h2>생각 쓰기</h2>
+        <span class="play__no" id="pen-turn"></span>
+      </div>
+      <div class="play__bar" id="pen-bar" aria-hidden="true"></div>
+    </div>
+    <div class="pen__sheet" id="pen-find">
+      <div class="pen__head"><img src="images/w/robot.webp" width="384" height="384" alt=""><div><h3 id="pen-find-title" tabindex="-1">틀린 문장을 찾아 눌러요</h3><p>AI가 쓴 것처럼 만든 연습 글이에요. 한 문장이 틀렸어요.</p></div></div>
+      <div class="pen__lines" id="pen-lines" role="group" aria-labelledby="pen-find-title"></div>
+      <p class="pen__say" id="pen-say" role="status"></p>
+      <div class="pen__do"><button class="btn" type="button" id="pen-hear">글 듣기</button><button class="btn btn--primary" type="button" id="pen-next" hidden>내 생각 쓰러 가기</button></div>
+    </div>
+    <div class="pen__sheet" id="pen-write" hidden>
+      <h3 id="pen-ask" tabindex="-1"></h3>
+      <p id="pen-how"></p>
+      <label class="lab" for="pen-text">내 생각</label>
+      <textarea class="field" id="pen-text" rows="5" maxlength="500" aria-describedby="pen-how"></textarea>
+      <p class="pen__say" id="pen-msg" role="status"></p>
+      <div class="pen__do"><button class="btn" type="button" id="pen-ask-hear">물음 듣기</button><button class="btn btn--primary" type="button" id="pen-check">다 썼어요</button></div>
+    </div>
+    <div class="pen__sheet" id="pen-grade" hidden>
+      <h3 id="pen-grade-title" tabindex="-1">내 글을 스스로 살펴봐요</h3>
+      <div class="pen__two">
+        <div class="pen__mine"><h4>내가 쓴 글</h4><p id="pen-mine"></p></div>
+        <div class="pen__other"><h4>이렇게 쓸 수도 있어요</h4><p id="pen-other"></p></div>
+      </div>
+      <fieldset class="pen__marks" id="pen-marks"><legend>맞는 것에 표시해요</legend></fieldset>
+      <p>답은 한 가지가 아니에요. 어른과 함께 읽고 이야기해 봐요.</p>
+      <p class="pen__say" id="pen-end" role="status"></p>
+      <div class="pen__do"><button class="btn" type="button" id="pen-again">고쳐 쓰기</button><button class="btn btn--primary" type="button" id="pen-done">다 살펴봤어요</button><a class="btn btn--primary" id="pen-home" href="#study" hidden>학습관으로</a></div>
+    </div>
+    <details class="pen__old" id="pen-old" hidden><summary>내가 쓴 글 모아 보기</summary><ul id="pen-list"></ul><p>글은 이 기기에만 있어요. 최근 글 60개까지 남아요.</p></details>
+  </section>
 
   <section class="container play" id="word" data-room="word">
     <div class="play__top">
@@ -1108,6 +1149,7 @@
 <script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>
 <script fetchpriority="high" src="js/cal.js"></script>
+<script fetchpriority="high" src="js/pen.js"></script>
 <script fetchpriority="high" src="js/app.js"></script>
 </body>
 </html>
