@@ -959,6 +959,9 @@ select.field { width: auto; }
 .cal__more .btn { justify-self: start; background: var(--color-card); }
 .cal__pre { background: var(--color-room-life); }
 .cal__out { background: var(--color-room-nature); }
+.cal__mid { background: var(--color-room-life); }
+.cal__mid .check { align-items: start; padding: var(--space-xs) 0; }
+.cal__mid small { display: block; line-height: 1.5; color: var(--color-ink-2); }
 .cal__more p { margin: 0 0 var(--space-sm); }
 .cal__more [role="status"] { margin: var(--space-xs) 0 0; }
 .cal > .link__note { grid-column: 1 / -1; margin: 0; }
@@ -1378,4 +1381,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "d75a9a5e77"; }
+:root { --build: "fc0fa52166"; }

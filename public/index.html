@@ -19,8 +19,9 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="d75a9a5e77">
+<meta name="build" content="fc0fa52166">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/app-ios.png">
 <link rel="preload" href="fonts/NanumSquareRound-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +37,7 @@
 <a class="skip" href="#main">놀이로 바로 가기</a>
 
 <header class="nav">
-  <a class="nav__mark" href="#study" aria-label="초등학생 학습도움 처음으로"><img src="images/app-192.png" width="192" height="192" alt=""><b><span>초등학생 </span>학습도움</b></a>
+  <a class="nav__mark" href="#study" aria-label="초등학생 학습도움 처음으로"><img src="images/app-96.webp" width="96" height="96" alt=""><b><span>초등학생 </span>학습도움</b></a>
   <button class="who-open js-only" id="who-open" type="button" aria-haspopup="dialog">이름 넣기</button>
   <label class="grade js-only"><span class="visually-hidden">학년 고르기</span><select id="grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label>
   <nav aria-label="화면 고르기">
@@ -334,7 +335,7 @@
         <div class="now__pic stamp__pic">
           <p class="seal" id="seal" hidden>참<br>잘했어요</p>
           <span class="seal seal--soon" id="seal-gap" aria-hidden="true">참<br>잘했어요</span>
-          <img src="images/j/stamp.webp" width="384" height="384" alt="">
+          <img src="images/j/stamp.webp" width="384" height="384" loading="lazy" alt="">
         </div>
         <div class="now__text">
           <h2>오늘의 도장</h2>
@@ -355,7 +356,7 @@
           <ul class="sticker-row" id="sticker-row"></ul>
           <a class="btn" href="#book" id="book-open">스티커북 열기</a>
         </div>
-        <a class="plate plate--report" href="#report"><img src="images/j/read.webp" width="384" height="384" alt=""><span><strong>부모님 주간 리포트</strong><span>이번 주에 푼 문제와 다시 풀 문제를 모아 봐요</span></span></a>
+        <a class="plate plate--report" href="#report"><img src="images/j/read.webp" width="384" height="384" loading="lazy" alt=""><span><strong>부모님 주간 리포트</strong><span>이번 주에 푼 문제와 다시 풀 문제를 모아 봐요</span></span></a>
       </div>
     </div>
   </section>
@@ -417,14 +418,14 @@
           </div>
           <p class="habit__how js-only">그림을 누르면 크게 나와요. 다 했으면 네모를 눌러요.</p>
           <ul class="todo todo--cards" id="habit-list">
-        <li data-when="am"><label><input type="checkbox" name="bed"><span>일어나서 이불을 정리해요</span><small>눈 뜨면 가장 먼저</small></label></li>
-        <li data-when="am"><label><input type="checkbox" name="meal"><span>아침밥을 꼭꼭 씹어 먹어요</span><small>반찬도 골고루</small></label></li>
+        <li data-when="am"><label><input type="checkbox" name="bed"><span data-big="일어나서 이불을 정리해요">일어나서 이불을 정리해요</span><small data-big="알람이 울리면 바로">눈 뜨면 가장 먼저</small></label></li>
+        <li data-when="am"><label><input type="checkbox" name="meal"><span data-big="아침밥을 거르지 않고 먹어요">아침밥을 꼭꼭 씹어 먹어요</span><small data-big="채소도 함께">반찬도 골고루</small></label></li>
         <li data-when="am"><label><input type="checkbox" name="teeth"><span>이를 깨끗이 닦아요</span><small>아침과 자기 전에</small></label></li>
-        <li data-when="pm"><label><input type="checkbox" name="hands"><span>집에 오면 손을 씻어요</span><small>비누로 30초 동안</small></label></li>
-        <li data-when="pm"><label><input type="checkbox" name="move"><span>몸을 움직여 놀아요</span><small>줄넘기나 달리기</small></label></li>
-        <li data-when="pm"><label><input type="checkbox" name="tidy"><span>쓴 물건을 제자리에 둬요</span><small>장난감과 책 정리하기</small></label></li>
-        <li data-when="pm"><label><input type="checkbox" name="screen"><span>휴대폰은 약속한 만큼만 봐요</span><small>시간이 되면 스스로 끄기</small></label></li>
-        <li data-when="pm"><label><input type="checkbox" name="sleep"><span>정한 시간에 잠자리에 들어요</span><small>내일을 위해 푹 자기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="hands"><span data-big="집에 오면 손부터 씻어요">집에 오면 손을 씻어요</span><small data-big="비누로 30초 동안">비누로 30초 동안</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="move"><span data-big="30분 넘게 운동해요">몸을 움직여 놀아요</span><small data-big="달리기, 줄넘기, 자전거">줄넘기나 달리기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="tidy"><span data-big="책상과 방을 정리해요">쓴 물건을 제자리에 둬요</span><small data-big="내일 쓸 것도 미리 챙기기">장난감과 책 정리하기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="screen"><span data-big="휴대폰 쓰는 시간을 스스로 지켜요">휴대폰은 약속한 만큼만 봐요</span><small data-big="쓴 시간을 확인해 보기">시간이 되면 스스로 끄기</small></label></li>
+        <li data-when="pm"><label><input type="checkbox" name="sleep"><span data-big="정한 시간에 잠자리에 들어요">정한 시간에 잠자리에 들어요</span><small data-big="휴대폰은 방 밖에 두기">내일을 위해 푹 자기</small></label></li>
       </ul>
         </div>
         <div class="plate plate--book bonus js-only">
@@ -466,12 +467,19 @@
         <li><label><input type="checkbox" name="ready-toilet"><img class="todo__pic" src="images/h/soap.webp" width="384" height="384" loading="lazy" alt=""><span>화장실에 혼자 다녀와요</span><small>물 내리고 손 씻기</small></label></li>
         <li class="is-wide"><label><input type="checkbox" name="ready-hello"><img class="todo__pic" src="images/i/talk.webp" width="384" height="384" loading="lazy" alt=""><span>선생님께 큰 소리로 인사해요</span><small>눈을 보고 “안녕하세요!”</small></label></li>
       </ul>
-      <ul class="todo todo--cards" data-grade="23456" hidden>
+      <ul class="todo todo--cards" data-grade="23" hidden>
         <li><label><input type="checkbox" name="two-homework"><img class="todo__pic" src="images/j/print.webp" width="384" height="384" loading="lazy" alt=""><span>숙제를 스스로 해요</span><small>놀기 전에 먼저 하기</small></label></li>
         <li><label><input type="checkbox" name="two-bag"><img class="todo__pic" src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><span>준비물을 전날 챙겨요</span><small>알림장을 보고 하나씩</small></label></li>
         <li><label><input type="checkbox" name="two-clock"><img class="todo__pic" src="images/j/look.webp" width="384" height="384" loading="lazy" alt=""><span>시계를 보고 몇 시 몇 분인지 말해요</span><small>긴바늘과 짧은바늘 살피기</small></label></li>
         <li><label><input type="checkbox" name="two-book"><img class="todo__pic" src="images/h/read.webp" width="384" height="384" loading="lazy" alt=""><span>책을 소리 내어 읽어요</span><small>하루에 한 권</small></label></li>
         <li class="is-wide"><label><input type="checkbox" name="two-friend"><img class="todo__pic" src="images/i/story.webp" width="384" height="384" loading="lazy" alt=""><span>친구 말을 끝까지 들어요</span><small>다 듣고 내 생각 말하기</small></label></li>
+      </ul>
+      <ul class="todo todo--cards" data-grade="456" hidden>
+        <li><label><input type="checkbox" name="big-plan"><img class="todo__pic" src="images/j/print.webp" width="384" height="384" loading="lazy" alt=""><span>오늘 할 공부를 스스로 정해요</span><small>적어 두고 끝낸 것은 지우기</small></label></li>
+        <li><label><input type="checkbox" name="big-date"><img class="todo__pic" src="images/j/cal.webp" width="384" height="384" loading="lazy" alt=""><span>숙제와 수행 평가 날짜를 챙겨요</span><small>달력에 적어 두기</small></label></li>
+        <li><label><input type="checkbox" name="big-bag"><img class="todo__pic" src="images/h/bag.webp" width="384" height="384" loading="lazy" alt=""><span>내일 준비물을 저녁에 챙겨요</span><small>시간표를 보고 하나씩</small></label></li>
+        <li><label><input type="checkbox" name="big-book"><img class="todo__pic" src="images/h/read.webp" width="384" height="384" loading="lazy" alt=""><span>관심 있는 책을 골라 읽어요</span><small>하루에 20분</small></label></li>
+        <li class="is-wide"><label><input type="checkbox" name="big-ask"><img class="todo__pic" src="images/i/story.webp" width="384" height="384" loading="lazy" alt=""><span>모르는 것은 찾아보고 물어봐요</span><small>다시 풀어서 내 것으로 만들기</small></label></li>
       </ul>
       </div>
     </div>
@@ -693,12 +701,12 @@
       </div>
       <div class="cal__names" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="cal__days" id="cal-days"></div>
-      <p class="cal__key"><span class="mine">우리 집 일정</span><span class="prep">예비초 준비</span><span class="rest">공휴일</span></p>
+      <p class="cal__key"><span class="mine">우리 집 일정</span><span class="prep" id="cal-key-pre">예비초 준비</span><span class="rest">공휴일</span></p>
       <p class="link__note" id="cal-none" hidden></p>
     </div>
     <div class="cal__side">
       <div class="cal__day">
-      <div class="now__pic"><img src="images/j/cal.webp" width="448" height="448" alt=""></div>
+      <div class="now__pic"><img src="images/j/cal.webp" width="448" height="448" loading="lazy" alt=""></div>
       <div class="now__text">
       <h3 id="cal-day"></h3>
       <ul class="plans" id="cal-list"></ul>
@@ -723,11 +731,25 @@
       </div>
     </div>
     <div class="cal__more">
-      <div class="plate cal__pre">
+      <div class="plate cal__pre" id="cal-pre-card">
         <img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt="">
         <h3>초등학교 입학을 앞두었나요</h3>
         <p id="cal-pre"></p>
         <a class="btn" href="#pre">예비초 준비 보기</a>
+      </div>
+      <div class="plate cal__mid" id="cal-mid" data-grade="6" hidden>
+        <img src="images/h/bag.webp" width="384" height="384" loading="lazy" alt="">
+        <h3>중학교에 갈 준비를 해요</h3>
+        <p id="cal-mid-count" role="status"></p>
+        <details class="steps__more"><summary>할 일 보기</summary>
+        <ul>
+          <li><label class="check"><input type="checkbox" name="mid-place"><span>배정 안내를 확인해요<small>날짜는 학교와 교육지원청이 알려 줘요. 받으면 달력에 적어요</small></span></label></li>
+          <li><label class="check"><input type="checkbox" name="mid-shot"><span>예방접종 기록을 확인해요<small>Tdap 6차(또는 Td), 일본뇌염, 여학생은 HPV 1차도 봐요. 맞았는데 기록이 없으면 맞은 병원에 등록을 부탁해요</small></span></label></li>
+          <li><label class="check"><input type="checkbox" name="mid-paper"><span>배정된 학교의 안내문을 읽어요<small>교복과 체육복, 등록 서류, 모이는 날이 적혀 있어요</small></span></label></li>
+          <li><label class="check"><input type="checkbox" name="mid-road"><span>학교 가는 길을 미리 가 봐요<small>걸리는 시간을 재어 일어날 시간을 정해요</small></span></label></li>
+          <li><label class="check"><input type="checkbox" name="mid-math"><span>분수와 비율을 다시 풀어요<small>중학교 수학에서 바로 쓰여요</small></span></label></li>
+          <li><label class="check"><input type="checkbox" name="mid-day"><span>하루 계획을 스스로 세워요<small>과목마다 선생님이 달라 챙길 것이 많아져요</small></span></label></li>
+        </ul></details>
       </div>
       <div class="plate cal__out">
         <img src="images/i/alarm.webp" width="288" height="288" loading="lazy" alt="">
@@ -817,7 +839,7 @@
     <p class="lead">어른과 함께 기기를 연결하고 앱처럼 설치해요.</p>
     <div class="sets">
       <div class="plate set set--move js-only" id="inapp" hidden>
-        <img src="images/i/share.webp" width="288" height="288" alt="">
+        <img src="images/i/share.webp" width="288" height="288" loading="lazy" alt="">
         <div>
           <h3 id="inapp-title">지금은 카카오톡 안에서 열렸어요</h3>
           <p>여기서 모은 기록은 크롬이나 사파리로 저절로 옮겨지지 않아요.</p>
@@ -825,7 +847,7 @@
         <div class="set__do"><button class="btn btn--primary" id="inapp-move" type="button">기록 옮기기</button></div>
       </div>
       <div class="plate set set--link js-only">
-        <img src="images/i/link.webp" width="288" height="288" alt="">
+        <img src="images/i/link.webp" width="288" height="288" loading="lazy" alt="">
         <div>
           <h3>기기 연결</h3>
           <p>휴대폰과 태블릿, 다른 브라우저에서 도장, 별, 스티커를 함께 모아요.</p>
@@ -833,7 +855,7 @@
         <div class="set__do"><a class="btn btn--primary" href="#link">기기 연결하기</a></div>
       </div>
       <div class="plate set set--app">
-        <img src="images/i/install.webp" width="288" height="288" alt="">
+        <img src="images/i/install.webp" width="288" height="288" loading="lazy" alt="">
         <div>
           <h3>이 기기에 설치하기</h3>
           <p id="install-how">브라우저 메뉴에서 ‘홈 화면에 추가’⁠를 골라요.</p>
@@ -855,13 +877,13 @@
         <div class="set__do"><a class="btn" href="#diary">일기장 저장하러 가기</a></div>
       </div>
       <div class="plate set set--share">
-        <img src="images/i/share.webp" width="288" height="288" alt="">
+        <img src="images/i/share.webp" width="288" height="288" loading="lazy" alt="">
         <div>
           <h3>다른 기기에서 열기</h3>
           <p>카메라로 큐알 코드를 비추거나 주소를 넣어요.</p>
         </div>
         <div class="set__qr">
-          <img src="images/qr.svg" width="148" height="148" alt="이 사이트를 여는 큐알 코드">
+          <img src="images/qr.svg" width="148" height="148" loading="lazy" alt="이 사이트를 여는 큐알 코드">
           <div>
             <p class="install__url" id="install-url"><span class="whole">https://</span><wbr><span class="whole">el-school.</span><wbr><span class="whole">kljuisky3.workers.dev</span></p>
             <button class="btn js-only" id="install-share" type="button">주소 보내기</button>
@@ -869,7 +891,7 @@
         </div>
       </div>
       <div class="plate set set--book">
-        <img src="images/i/manual.webp" width="288" height="288" alt="">
+        <img src="images/i/manual.webp" width="288" height="288" loading="lazy" alt="">
         <div>
           <h3>설명서 (PDF)</h3>
           <p>설치하는 방법과 화면마다 하는 일을 그림으로 봐요.</p>
@@ -983,7 +1005,7 @@
     <p class="lead">어른과 함께 골라 열어요. 모두 무료로 쓸 수 있어요.</p>
     <div class="sites__pick js-only">
       <fieldset class="seg"><legend class="visually-hidden">무엇을 찾나요</legend><input type="radio" name="site" id="site-0" value="" checked><label for="site-0">모두</label><input type="radio" name="site" id="site-1" value="print"><label for="site-1">학습지</label><input type="radio" name="site" id="site-2" value="study"><label for="site-2">공부</label><input type="radio" name="site" id="site-3" value="book"><label for="site-3">책</label></fieldset>
-      <label class="sites__mine"><input type="checkbox" id="site-mine"> <span id="site-mine-text">우리 학년에 맞는 곳만</span></label>
+      <label class="sites__mine"><input type="checkbox" id="site-mine" checked> <span id="site-mine-text">우리 학년에 맞는 곳만</span></label>
     </div>
     <div class="site" data-site="print">
     <h3>뽑아서 푸는 학습지</h3>
@@ -1044,16 +1066,16 @@
     <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
-<script src="js/more.js"></script>
-<script src="js/look.js"></script>
-<script src="js/plus.js"></script>
-<script src="js/read.js"></script>
-<script src="js/g4.js"></script>
-<script src="js/g5.js"></script>
-<script src="js/g6.js"></script>
-<script src="js/high.js"></script>
-<script src="js/trace.js"></script>
-<script src="js/cal.js"></script>
-<script src="js/app.js"></script>
+<script fetchpriority="high" src="js/more.js"></script>
+<script fetchpriority="high" src="js/look.js"></script>
+<script fetchpriority="high" src="js/plus.js"></script>
+<script fetchpriority="high" src="js/read.js"></script>
+<script fetchpriority="high" src="js/g4.js"></script>
+<script fetchpriority="high" src="js/g5.js"></script>
+<script fetchpriority="high" src="js/g6.js"></script>
+<script fetchpriority="high" src="js/high.js"></script>
+<script fetchpriority="high" src="js/trace.js"></script>
+<script fetchpriority="high" src="js/cal.js"></script>
+<script fetchpriority="high" src="js/app.js"></script>
 </body>
 </html>

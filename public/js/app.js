@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('d75a9a5e77');
+(window.BUILD ??= []).push('fc0fa52166');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -886,7 +886,7 @@
     $('#end').showModal();
     $('#end-go').focus({ preventScroll: true });
   };
-  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', 'look-d': '각도, 도형, 그래프', 'look-e': '약수, 넓이, 평균', 'look-f': '비율, 부피, 원', 'read-d': '이야기와 정보 글', 'read-e': '이야기와 정보 글', 'read-f': '이야기와 정보 글', 'english-d': '낱말과 짧은 문장', 'english-e': '생활 표현과 낱말', 'english-f': '생활 표현과 낱말', 'social-d': '지역, 지도, 경제', 'social-e': '우리 국토와 역사', 'social-f': '민주주의, 경제, 세계', 'science-d': '식물, 물, 땅', 'science-e': '빛, 별, 생물', 'science-f': '기체, 전기, 계절', english: '인사말과 낱말 듣기', social: '지도, 고장, 옛날과 오늘날', science: '자석, 동물, 지구와 달' };
+  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', 'look-d': '각도, 도형, 그래프', 'look-e': '약수, 넓이, 평균', 'look-f': '비율, 부피, 원', 'read-d': '이야기와 정보 글', 'read-e': '이야기와 정보 글', 'read-f': '이야기와 정보 글', 'english-d': '낱말과 짧은 문장', 'english-e': '생활 표현과 낱말', 'english-f': '생활 표현과 낱말', 'social-d': '지역, 지도, 경제', 'social-e': '우리 국토와 역사', 'social-f': '민주주의, 경제, 세계', 'science-d': '자석, 물, 밤하늘', 'science-e': '빛, 날씨, 우리 몸', 'science-f': '산과 염기, 전기, 계절', english: '인사말과 낱말 듣기', social: '고장, 옛날과 오늘날, 가족', science: '동물, 식물, 소리' };
 
   /* 낱말 (1학년), 맞춤법 문장 (2학년), 국어 문장 (3학년부터) */
   const slot = $('.quiz__photo');
@@ -1504,6 +1504,9 @@
     store.set('planAt', when);
   };
   const builtIn = [...document.querySelectorAll('#habit-list li')];
+  const smallTalk = new Map(builtIn.map((li) => [li.querySelector('span'), li.querySelector('span').textContent]));
+  // 할 일 하나를 부르는 말: 어린 학년의 말과 4학년부터 쓰는 말
+  const bigTalk = (e) => new Set([smallTalk.get(e), e.dataset.big ?? smallTalk.get(e)]);
   const BUILT = builtIn.map((li) => li.querySelector('input').name);
   const planned = (id) => { const p = readPlan(id); return [...BUILT.filter((n) => !p.hide.includes(n)), ...p.own.map((x) => x.id)]; };
   // 어른이 바꾼 순서. 새로 생긴 할 일은 맨 뒤에 붙습니다
@@ -1533,13 +1536,13 @@
   builtIn.forEach((li) => li.querySelector('label').prepend(todoPic(li.querySelector('input').name)));
   const isFull = (on, id) => planned(id).every((n) => on.includes(n));
   const BONUS = [
-    [['outside', '밖에서 신나게 놀아요'], ['newplace', '안 가 본 곳에 가 봐요']],
+    [['outside', '밖에서 신나게 놀아요', '밖에 나가 몸을 움직여요'], ['newplace', '안 가 본 곳에 가 봐요']],
     [['help', '집안일을 하나 도와요']],
     [['book', '책 한 권을 끝까지 읽어요']],
     [['thanks', '고맙다고 세 번 말해요']],
-    [['draw', '오늘 일을 그림으로 그려요']],
-    [['pack', '다음 주 준비물을 챙겨요']],
-    [['outside', '밖에서 신나게 놀아요'], ['cook', '가족과 요리를 해 봐요']],
+    [['draw', '오늘 일을 그림으로 그려요', '오늘 있었던 일을 글로 써요']],
+    [['pack', '다음 주 준비물을 챙겨요', '다음 주 계획을 세워요']],
+    [['outside', '밖에서 신나게 놀아요', '밖에 나가 몸을 움직여요'], ['cook', '가족과 요리를 해 봐요']],
   ];
   let day = '';
   let habitAt = {};
@@ -2078,6 +2081,12 @@
     showRewards(act);
     if (!act && stepOn()) drawStep();
   };
+  let bonusGrade;
+  const drawBonus = () => {
+    bonusGrade = grade > 3;
+    $('#bonus-list').replaceChildren(...BONUS[new Date().getDay()].map(([name, text, big]) => row(name, bonusGrade && big ? big : text, '별 2개', '', true)));
+    document.querySelectorAll('#bonus-list input').forEach((b) => { b.checked = bonus.done.includes(b.name); });
+  };
   const drawHabits = () => {
     const plan = readPlan();
     document.querySelectorAll('#habit-list .is-own').forEach((li) => li.remove());
@@ -2085,7 +2094,7 @@
     const all = [...builtIn, ...own];
     $('#habit-list').append(...inOrder(plan).map((n) => all.find((li) => li.querySelector('input').name === n)));
     habits = [...document.querySelectorAll('#habit-list input')].filter((b) => !plan.hide.includes(b.name));
-    $('#bonus-list').replaceChildren(...BONUS[new Date().getDay()].map(([name, text]) => row(name, text, '별 2개', '', true)));
+    drawBonus();
   };
   const loadHabits = () => {
     if (day === today()) return;
@@ -2240,11 +2249,15 @@
 
   /* 준비 */
   const boxes = [...document.querySelectorAll('#ready input')];
+  const mids = [...document.querySelectorAll('#cal-mid input')];
   let done = {};
   let readyAt = {};
   const markReady = (name, on) => { done[name] = on; readyAt[name] = Date.now(); store.set('ready', done); store.set('readyAt', readyAt); changed(); };
-  const loadReady = () => { done = store.get('ready', {}) || {}; readyAt = store.get('readyAt', {}) || {}; boxes.forEach((b) => { b.checked = done[b.name] === true; }); };
+  const loadReady = () => { done = store.get('ready', {}) || {}; readyAt = store.get('readyAt', {}) || {}; [...boxes, ...mids].forEach((b) => { b.checked = done[b.name] === true; }); };
   loadReady();
+  // 6학년 달력에 나오는 중학교 준비
+  const drawMid = () => { const n = mids.filter((b) => b.checked).length; $('#cal-mid-count').textContent = n === mids.length ? '모두 했어요. 준비가 끝났어요!' : n ? `${mids.length}가지 중 ${n}가지를 했어요.` : '배정 안내부터 예방접종까지, 하나씩 표시해요.'; };
+  mids.forEach((b) => b.addEventListener('change', () => { markReady(b.name, b.checked); drawMid(); }));
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade.includes(grade));
     const n = mine.filter((b) => b.checked).length;
@@ -2269,8 +2282,14 @@
   // 화면을 켜 둔 채 자정이 지나도 새 날로 바뀝니다
   setInterval(() => { if (!document.hidden) newDay(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { newDay(); sync(); } else if (waiting) sync(); });
+  // 습관의 말은 4학년부터 나이에 맞는 말로 바뀝니다
+  const bigs = [...document.querySelectorAll('#habit-list [data-big]')].map((e) => [e, e.textContent]);
   const setGrade = () => {
     $('#grade').value = grade;
+    bigs.forEach(([e, small]) => { e.textContent = grade > 3 ? e.dataset.big : small; });
+    if (bonusGrade !== grade > 3) drawBonus();
+    drawMid();
+    if ($('#cal').classList.contains('is-on')) showPreCard();
     swaps.forEach(([e, one]) => { e.textContent = grade > 1 ? e.dataset.more.replace('N', grade) : one; });
     document.querySelectorAll('[data-grade]').forEach((e) => { e.hidden = !e.dataset.grade.includes(grade); });
     remake = false;
@@ -2481,6 +2500,12 @@
   const preYear = (id = kid) => { const v = store.get('pre', null, id); return { year: Number.isInteger(v?.year) ? v.year : nextYear(), on: v?.on === true }; };
   const prepDone = (id, name) => (id === kid ? done : store.get('ready', {}, id) || {})[name] === true;
 
+  // 예비초 안내는 1학년이거나, 켜 두었거나, 표시한 것이 있는 집에만 보여 줍니다
+  const showPreCard = () => {
+    const any = kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === 1 || preYear(k.id).on) || grade === 1 || PREP.some((x) => done[x.id] === true);
+    $('#cal-pre-card').hidden = !any;
+    $('#cal-key-pre').hidden = !any;
+  };
   let calDay = iso(new Date());
   let calAt = calDay.slice(0, 7);
   let fixing = '';
@@ -2563,6 +2588,8 @@
     const { year, on } = preYear();
     const mine = prepOf(year).filter((x) => !x.only);
     const n = mine.filter((x) => done[x.id] === true).length;
+    showPreCard();
+    drawMid();
     $('#cal-pre').textContent = on || n ? `${year}년 입학 준비 ${mine.length}가지 중 ${n}가지를 했어요.` : '취학통지서부터 입학식까지, 할 일을 때에 맞춰 알려 줘요.';
   };
   const goMonth = (n) => {
@@ -3049,7 +3076,7 @@
     ...grades.filter((g) => g > 2).flatMap((g) => TOPICS[g]).flatMap(([it, , , ask, means]) => [it, `오늘의 낱말은 ${it}.`, ask, `${means[0]}.`]),
     ...(grades.includes(1) ? WORDS : []).flatMap((q) => [q.hint, ...q.word, ...q.wrong]),
     ...[...(grades.includes(2) ? LINES : []), ...grades.filter((g) => g > 2).flatMap((g) => TERMS[g])].map((q) => gapped(q.pre, q.post)),
-    ...builtIn.map((li) => `${li.querySelector('span').textContent}.`), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
+    ...new Set(builtIn.flatMap((li) => [...bigTalk(li.querySelector('span'))].map((x) => `${x}.`))), '시간이 다 됐어요!', ...BOTS.map((n) => `${n} 완성!`), ...PRAISE,
     '잘 썼어요!', '새 스티커를 받았어요!', '선물 받는 날!', '약속한 선물', '어른에게 이 화면을 보여 줘요.',
     ...BOOKS.flatMap((b) => [`다음은 ${b.name} 스티커북이에요.`, ...b.words.map((w) => `${w} 스티커예요.`)]), ...Array.from({ length: 10 }, (_, i) => `${i + 1}권을 다 채웠어요!`),
   ];
@@ -3846,6 +3873,7 @@
 
   /* 학습 사이트 모음: 종류와 학년으로 골라 봅니다 */
   const drawSites = () => {
+    $('#site-mine').checked = store.get('siteAll', false) !== true;
     const kind = $('input[name="site"]:checked').value;
     const mine = $('#site-mine').checked;
     $('#site-mine-text').textContent = `${grade}학년에 맞는 곳만`;
@@ -3855,7 +3883,7 @@
       x.hidden = (kind && kind !== x.dataset.site) || rows.every((li) => li.hidden);
     });
   };
-  $('#sites').addEventListener('change', drawSites);
+  $('#sites').addEventListener('change', (e) => { if (e.target.id === 'site-mine') store.set('siteAll', !e.target.checked); drawSites(); });
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
@@ -4336,7 +4364,7 @@
   const offline = 'serviceWorker' in navigator && 'caches' in window;
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'high'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'high'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다
