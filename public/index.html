@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="42d989356d">
+<meta name="build" content="9e94110fba">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -55,6 +55,20 @@
     <a class="btn btn--primary" id="end-go" href="#study"></a>
     <button class="btn" id="end-more" type="button">더 풀기</button>
     <a class="btn" href="#study">학습관으로</a>
+  </div>
+</dialog>
+<dialog class="who see" id="see" aria-labelledby="see-title">
+  <div class="who__head">
+    <h2 id="see-title">눈으로 보기</h2>
+    <button class="btn" id="see-close" type="button">닫기</button>
+  </div>
+  <p class="see__ask" id="see-ask"></p>
+  <svg class="see__pic" id="see-pic" viewBox="0 0 360 280" aria-hidden="true"></svg>
+  <p class="see__say" id="see-say" role="status"></p>
+  <div class="see__move">
+    <button class="btn" id="see-back" type="button">이전</button>
+    <input type="range" id="see-at" min="0" value="0" aria-label="밀어서 그림 바꾸기" autofocus>
+    <button class="btn btn--primary" id="see-on" type="button">다음</button>
   </div>
 </dialog>
 <dialog class="who" id="who" aria-labelledby="who-title">
@@ -183,6 +197,7 @@
       <p class="say" id="math-msg" role="status">답을 눌러요. 손가락으로 세어도 좋아요.</p>
       <div class="play__do js-only">
         <button class="btn play__say" type="button" id="math-say">문제 듣기</button>
+        <button class="btn play__see" type="button" id="math-see" hidden>눈으로 보기</button>
         <button class="btn" type="button" id="math-off" aria-label="듣기 끄기" hidden>끄기</button>
         <button class="btn play__next" type="button" id="math-next">다음 문제</button>
         <a class="btn btn--primary play__go" id="math-go" href="#stamp" hidden>도장 보러 가기</a>
@@ -211,6 +226,7 @@
       <p class="say" id="more-msg" role="status"></p>
       <div class="play__do">
         <button class="btn play__say" type="button" id="more-say">문제 듣기</button>
+        <button class="btn play__see" type="button" id="more-see" hidden>눈으로 보기</button>
         <button class="btn" type="button" id="more-off" aria-label="듣기 끄기" hidden>끄기</button>
         <button class="btn play__next" type="button" id="more-next">다음 문제</button>
         <a class="btn btn--primary play__go" id="more-go" href="#study" hidden></a>
@@ -266,6 +282,7 @@
         <p class="say" id="again-msg" role="status"></p>
         <div class="play__do">
           <button class="btn play__say" type="button" id="again-say">문제 듣기</button>
+          <button class="btn play__see" type="button" id="again-see" hidden>눈으로 보기</button>
         <button class="btn" type="button" id="again-off" aria-label="듣기 끄기" hidden>끄기</button>
           <button class="btn play__next" type="button" id="again-next" hidden>다음 문제</button>
         </div>
@@ -1087,6 +1104,7 @@
 <script fetchpriority="high" src="js/half6.js"></script>
 <script fetchpriority="high" src="js/high.js"></script>
 <script fetchpriority="high" src="js/pic.js"></script>
+<script fetchpriority="high" src="js/see.js"></script>
 <script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>
 <script fetchpriority="high" src="js/cal.js"></script>

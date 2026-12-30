@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('42d989356d');
+(window.BUILD ??= []).push('9e94110fba');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -787,7 +787,7 @@
       const pic = row[0][0] === '@' ? row[0].slice(1) : '';
       const english = isEnglish(id);
       if (row[6]) return { g, id, pic: '', story: row[6], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
-      if (row[5] && !english) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
+      if (row[5] && !english) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), spec: row[5], drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       return { g, id, pic: pic && wordPic(pic), drawing: !!pic, ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
     }
     if (type === 'p') {
@@ -1237,7 +1237,39 @@
     $('#math-berries').hidden = !berries;
     $('#math-berries').replaceChildren(...(!berries ? [] : op === '-' ? [bunch(a, b)] : [bunch(a), make('span', 'sum__op', '+'), bunch(b)]));
     playNo('math', daily[grade].sums, DAILY_SUMS);
+    // 이야기 문제는 식을 먼저 세워 보도록, 한 번 틀린 뒤에 보여 줍니다
+    showSee('math', sum.tale ? null : seeSum(sum, grade), () => drawn(`${a} ${sign} ${b}`));
   };
+  const seeTale = () => { if (sum.tale) showSee('math', seeSum(sum, grade), () => worded(sum.tale)); };
+  /* 눈으로 보기: 막대를 밀면 그림이 바뀌며 셈과 도형의 까닭을 보여 줍니다. 그림은 see.js에서 그립니다 */
+  let seen = null;
+  const drawSee = () => {
+    const k = Number($('#see-at').value);
+    const [pic, say] = seen.draw(k);
+    $('#see-pic').innerHTML = pic;
+    $('#see-say').textContent = say;
+    $('#see-back').disabled = !k;
+    $('#see-on').disabled = k >= seen.n;
+  };
+  const seeSum = (q, g) => window.SEE?.sum(q, g) ?? null;
+  // 단추에 보여 줄 그림을 이어 둡니다. 그림이 없는 문제에서는 단추가 숨습니다
+  const showSee = (at, make, title) => {
+    const b = $(`#${at}-see`);
+    b.hidden = !make;
+    b.onclick = make && (() => {
+      seen = make;
+      $('#see-ask').replaceChildren(...title());
+      $('#see-at').max = seen.n;
+      $('#see-at').value = 0;
+      drawSee();
+      $('#see').showModal();
+    });
+  };
+  const seeMove = (by) => { $('#see-at').value = Number($('#see-at').value) + by * Math.max(1, Math.round(seen.n / 10)); drawSee(); };
+  $('#see-at').addEventListener('input', drawSee);
+  $('#see-back').addEventListener('click', () => seeMove(-1));
+  $('#see-on').addEventListener('click', () => seeMove(1));
+  $('#see-close').addEventListener('click', () => $('#see').close());
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   /* 지금 몇 학기인지. 어른이 고르면 그대로 따르고, 아니면 날짜를 봅니다(9월부터 2월까지 2학기).
      12월부터 2월 사이에 처음 온 1학년은 곧 입학할 아이로 보고 1학기 셈을 냅니다 */
@@ -1483,6 +1515,7 @@
       if (newDay()) return;
       if (n !== answer()) {
         wrongOn('math', sumKey());
+        seeTale();
         markMiss(b);
         playMsg('math', `괜찮아요. 천천히 다시 ${$('#math-berries').hidden ? '풀어' : '세어'} 볼까요?`, 'miss');
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
@@ -1493,7 +1526,7 @@
     });
     return b;
   };
-  const sumPad = () => padOf(sum, { right: () => solved(answer()), miss: (m) => { wrongOn('math', sumKey()); playMsg('math', m, 'miss'); }, say: (m) => playMsg('math', m) });
+  const sumPad = () => padOf(sum, { right: () => solved(answer()), miss: (m) => { wrongOn('math', sumKey()); seeTale(); playMsg('math', m, 'miss'); }, say: (m) => playMsg('math', m) });
   READ.math = () => talk(sum.tale ? [sum.tale] : [...inWords(sum.a), OPS[sum.op][1], ...inWords(sum.b), '얼마일까요?']);
   $('#math-next').addEventListener('click', () => { if (newDay()) return; newSum(); autoRead('math'); });
   document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', () => { picked = true; newSum(); autoRead('math'); }));
@@ -1540,6 +1573,7 @@
     $('#more').dataset.way = way;
     $('#more').classList.toggle('has-line', way === 'order' && !!look);
     $('#more-title').textContent = subject.name;
+    showSee('more', /^look/.test(subject.id) ? window.SEE?.ask(ask, spec) : null, () => worded(ask));
     $('#more-pic').replaceChildren();
     $('#more-pic').hidden = way === 'order' ? !look : way === 'hear' || (!pic && !look);
     $('#more-art').hidden = !!(pic || look || story || english);
@@ -2996,6 +3030,7 @@
     $('#again-pic').replaceChildren();
     if (q.pic) { const i = new Image(); i.alt = q.alt ?? '문제 그림'; watch(i); i.src = q.pic; $('#again-pic').append(i); }
     drawStory('#again-story', q.story);
+    showSee('again', q.sum ? seeSum(q.sum, q.g) : /^look/.test(q.id) ? window.SEE?.ask(q.ask, q.spec) : null, () => (q.line ? drawn(q.line[0].replace(/ = $/, '')) : worded(q.ask)));
     $('#again-ask').replaceChildren(...worded(q.ask));
     $('#again-line').hidden = !q.line;
     const gap = make('span', 'blank', '');
@@ -4606,7 +4641,7 @@
   const offline = 'serviceWorker' in navigator && 'caches' in window;
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다
