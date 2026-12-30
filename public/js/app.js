@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c3c0520327');
+(window.BUILD ??= []).push('52873d7335');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1571,15 +1571,19 @@
     const english = isEnglish(subject.id);
     const pic = ask[0] === '@' ? ask.slice(1) : '';
     const way = englishWay();
+    // 보기 셋이 모두 그림으로 있으면 셋을 나란히 보여 줍니다. 차례는 보기와 상관없습니다
+    const trio = !english && !story ? LOOK.trio(moreRow()) : null;
     $('#more').dataset.way = way;
     $('#more').classList.toggle('has-line', way === 'order' && !!look);
     $('#more-title').textContent = subject.name;
     showSee('more', /^look/.test(subject.id) ? window.SEE?.ask(ask, spec) : null, () => worded(ask));
     $('#more-pic').replaceChildren();
-    $('#more-pic').hidden = way === 'order' ? !look : way === 'hear' || (!pic && !look);
-    $('#more-art').hidden = !!(pic || look || story || english);
+    $('#more-pic').hidden = way === 'order' ? !look : way === 'hear' || (!pic && !look && !trio);
+    if (trio) $('#more-pic').append(...trio.map((x) => { const i = new Image(); i.alt = ''; i.src = LOOK.src(x); return i; }));
+    $('#more-pic').classList.toggle('is-trio', !!trio);
+    $('#more-art').hidden = !!(pic || look || story || english || trio);
     $('#more-art').replaceChildren(artOf(subject.id));
-    $('#more').classList.toggle('has-bunny', !pic && !look && !story);
+    $('#more').classList.toggle('has-bunny', !pic && !look && !story && !trio);
     if (look) { const i = new Image(); i.alt = LOOK.alt(look); i.src = LOOK.src(look); $('#more-pic').append(i); }
     if (pic && way === 'read') { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
     $('#more-word').hidden = !english || (!!pic && way === 'read');
@@ -1664,6 +1668,9 @@
     if ($('#more').dataset.way === 'hear') { $('#more-word').textContent = inEnglish(row); $('#more-word').lang = 'en'; $('#more-word').classList.remove('more__word--hear'); }
     const seen = row[0][0] === '@' ? wordPic(row[0].slice(1)) : row[5] && LOOK.src(row[5]);
     if (english && seen && $('#more-pic').hidden) { const i = new Image(); i.alt = ''; i.src = seen; $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more').classList.add('has-line'); }
+    // 그린 그림(지도나 시계)은 그대로 두고, 사진 같은 그림은 정답 그림으로 바꿔 줍니다
+    const yes = !english && !row[6] && !/^(?![a-z]\/)/.test(row[5] ?? 'k/') && LOOK.named(row[1]);
+    if (yes) { const i = new Image(); i.alt = row[1]; i.src = LOOK.src(yes); $('#more-pic').classList.remove('is-trio'); $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more-art').hidden = true; $('#more').classList.remove('has-bunny'); }
     moreRight();
   };
   const moreRight = () => {
@@ -4752,7 +4759,7 @@
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
   // 문제에 붙은 그림 가운데 파일로 된 것
-  const rowPics = (grades) => grades.flatMap((g) => SUBJECTS[g].flatMap((x) => x.rows.map((r) => r[5]))).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
+  const rowPics = (grades) => grades.flatMap((g) => SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
   const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };

@@ -216,6 +216,7 @@ body[data-room] { background: var(--room); }
 .play__quiz { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; }
 .play__pic, .play .quiz__photo { position: absolute; inset: var(--space-xs) 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: none; }
 .play__pic img, .play .quiz__photo > img { position: static; width: 100%; height: 100%; max-width: 340px; max-height: 340px; object-fit: contain; filter: none; }
+.play__pic.is-trio { grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
 .play__pic img[src^="data:"] { max-width: 440px; }
 .play__bunny { position: absolute; left: 0; bottom: calc(-1 * var(--space-xs)); width: 112px; }
 .play:not(.has-bunny) .play__bunny { display: none; }
@@ -1505,4 +1506,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "c3c0520327"; }
+:root { --build: "52873d7335"; }

@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c3c0520327');
+(window.BUILD ??= []).push('52873d7335');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 아래에서 그리는 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -194,7 +194,7 @@
 횡단보도는 무슨 불=k/signal
 초록불이 깜박일=k/signal
 학교에서 다치면=k/firstaid
-설날 아침에 먹는=k/tteokguk
+설날 아침에 먹는=k/bow
 설날에 어른께 드리는 절=k/bow
 추석 밤에 뜨는 달=k/songpyeon
 우리나라 국기의=k/flag
@@ -222,7 +222,6 @@
 도토리를 좋아하는=s/nature-16
 나비의 어릴 때=w/butterfly
 소의 아기=s/animal-14
-개의 아기=s/animal-0
 닭의 아기=w/chick
 거미는 무엇으로=w/spider
 꿀벌이 사는 집=s/bug-0
@@ -932,6 +931,285 @@ before dinner=h/bag
 invent=w/robot
 dangerous=s/sea-12`,
   };
+  // 1·2학년 자연과 생활: 과목 그림만 되풀이되지 않게 문제마다 하나씩 붙입니다
+  const MORE_PICS = {
+    'nature-a': `봄에 볼 수 있는 꽃=w/butterfly
+땅에 심으면 싹이=k/sprout
+맛을 보는 곳=w/candy
+냄새를 맡는 곳=s/nature-12
+소리를 듣는 곳=w/trumpet
+물이 꽁꽁 얼면=s/nature-5
+물에 뜨는 것=h/bath
+겨울에도 잎이 푸른=k/wintertree
+봄에 분홍색 꽃=w/butterfly
+여름에 피는 노랗고=s/nature-0
+가을에 길가에=k/leaves
+가을에 노랗게 물드는=k/leaves
+가장 더운 계절=w/watermelon
+밤송이 안에=w/squirrel
+소나무에 열리는=w/squirrel
+말의 아기를=s/toy-18
+몸에 검은 줄무늬=k/lens
+밤에 주로 움직이는 새=s/nature-1
+다리가 없는 동물=k/lens
+땅속에서 캐는=k/roots
+바람이 불면 움직이는=s/toy-4
+눈으로 하는 일=k/lens
+차가운지 뜨거운지=k/thermometer
+음식을 잘게 씹는=w/cookie
+한 손의 손가락=h/hands
+숨을 쉴 때=w/balloon
+달리기를 하면 몸에서=w/sneaker
+손목과 팔이=k/skeleton
+물에 넣으면 가라앉는=k/beaker`,
+    'nature-b': `다음 중 곤충은=k/lens
+민들레 씨앗은=k/seeds
+도깨비바늘=w/socks
+우리가 먹는 감자=k/market
+우리가 먹는 상추=w/burger
+우리가 먹는 쌀=h/meal
+봄에 하늘이 뿌옇게=k/mask
+겨울잠을 자는 동물은=k/wintertree
+우리 몸에서 생각=h/read
+음식을 먹으면 어디로=h/meal
+공기가 들어 있어 물에=s/nature-9
+캥거루는 새끼=world 134 -25
+몸 색깔을 바꾸는=k/palette
+낙타 등의 혹=s/nature-14
+북극에 사는=k/icicle
+가장 빨리 달리는=w/sneaker
+세상에서 가장 큰=s/nature-18
+물 위를 걸어=s/nature-9
+밤에 불빛을=k/bulb
+봉숭아 씨앗=k/seeds
+코코넛 열매=s/town-7
+우리가 먹는 무는=k/kimchi
+우리가 먹는 브로콜리=k/market
+두부는 무엇으로=h/meal
+이른 봄에 노란=k/wintertree
+땅 가까이에 뿌옇게=w/car
+하늘에서 얼음덩어리=w/umbrella
+다람쥐가 가을에=w/squirrel
+코로 들이마신=w/balloon
+피를 온몸으로=h/move
+어른보다 어린이에게=h/ball
+처음에 나는 이를=h/tooth
+하루 동안 해가=s/nature-0
+남극에 사는=k/icicle
+낙타가 사막=s/nature-14
+오리가 물에서=w/duck
+딱따구리가=s/nature-16
+지렁이가 땅에=k/sprout
+사는 데 물이=k/rain
+살아 있는 것은 무엇=k/lens
+산꼭대기에서=k/terrace`,
+    'life-a': `아침에 선생님을=k/classdesk
+친구의 발을=w/shoes
+친구가 연필을=i/korean
+급식을 받을=h/meal
+모르는 사람이 같이=h/bag
+엄마의 엄마를=k/thatch
+아빠의 누나를=k/phone
+엄마의 여동생=h/own
+추석에 빚어=s/nature-1
+우리나라 꽃은=k/flag
+다 마신 종이=w/milk
+친구가 말할 때는=i/talk
+학교에서 집에=h/own
+친구가 상을=h/bonus
+친구가 울고=w/tissue
+아빠의 아빠를=s/town-0
+엄마의 남자=w/letter
+아빠의 남동생=h/own
+고모나 이모의=w/cake
+태극기 한가운데=k/palette
+어린이날은=w/balloon
+어버이날에=w/letter
+엘리베이터 문이=k/city
+길을 잃었을=i/map
+손은 무엇으로=h/bath
+복도에서는=k/classdesk
+도서관에서는=h/read
+다 쓴 건전지=k/bins
+종이를 아껴=h/diary
+이웃 어른을=h/own
+아파트에서 밤에=k/city
+약속 시간에=i/alarm`,
+    'life-b': `우리나라의 수도=k/flag
+일본의 전통=world 138 36
+에펠탑이=world 2 47
+다시 쓸 수 있는=k/bins
+초록색 바탕에=h/green
+지진으로 교실=k/classdesk
+단옷날에=k/thatch
+정월 대보름=s/nature-1
+동짓날에=k/wintertree
+친구와 생각이 다를=i/talk
+친구의 비밀번호=w/key
+인터넷에서 모르는=h/screen
+아플 때 처방전=k/firstaid
+집을 어떻게 지을지=h/own
+나무로 가구를=h/bed
+눈이 잘 안 보일 때=k/lens
+그림과 조각을=k/palette
+전통 무술=k/flag
+전통 악기=s/town-0
+배추를 소금에=k/market
+밥에 나물과=h/meal
+줄을 양쪽에서=s/toy-10
+일본에서 온 음식=world 138 36
+다른 나라 친구를=s/nature-18
+눈이 불편한 사람을 위해=k/crosswalk
+바퀴 의자를=k/cityhall
+안내견을 만나면=s/animal-0
+태풍이 올 때=k/rain
+미세 먼지가=k/factory
+콘센트에=k/bulb
+식품에 적힌=w/milk
+인터넷에서 친구 사진=w/camera
+휴대폰 게임=h/screen
+모둠에서=k/classdesk
+친구가 나를 자꾸=i/talk
+동네 사람들이=s/town-6`,
+  };
+  // 3~6학년 사회와 과학: 물음에 나온 말로 고릅니다. 위에 있을수록 먼저이고, 답을 보여 주는 그림은 건너뜁니다
+  const BY_WORD = `인도의|인도에서|인도 사람|남아프리카|미국의|파키스탄|안데스|남반구|아프리카|유럽=s/nature-18
+곤충|벌레=k/lens
+소화기(를|는|에| )|불이 났|불을 끄|화재=s/ride-5
+지진|흔들리면=k/classdesk
+화산|마그마|용암=s/nature-17
+화석=k/fossil
+지층|퇴적|암석|화강암|현무암=k/layers
+갯벌|밀물|썰물=s/sea-3
+독도|동해=s/sea-0
+바닷가|바닷물|해안|바다=s/nature-9
+별자리|북극성|밤하늘|행성|태양계|우주=s/nature-19
+보름달|초승달|달의|달은|달이|달에=s/nature-1
+태양|햇빛|낮의 길이|해가=s/nature-0
+지구=s/nature-18
+구름|(^| )비가|강수|산성비|태풍|홍수|큰비|이슬(?!람)|안개|수증기|응결=k/rain
+기온|온도|온도계|뜨거운|차가운 물=k/thermometer
+얼음|얼면|고드름=k/icicle
+끓|주전자|증발=k/kettle
+눈이 많이|겨울=k/wintertree
+가을|단풍=k/leaves
+봄=s/nature-10
+여름=w/watermelon
+현미경|짚신벌레|해캄|세균|바이러스=k/microscope
+곰팡이|버섯|균류=w/mushroom
+뿌리(?!는)|줄기|잎의|잎에서|광합성=k/roots
+씨앗|싹이|씨가=k/sprout
+꽃|꽃가루|벌이=w/butterfly
+식물|나무=w/tree
+뼈|근육|관절=k/skeleton
+심장|혈액|맥박|운동을 하면|운동할=h/move
+(^| )이가 |(^| )이로 |충치|양치=h/tooth
+음식물|소화|작은창자|큰창자=h/meal
+숨을|숨 |(^| )폐(는|에|로)|호흡|산소|이산화 탄소|공기|기체=w/balloon
+감염병|기침|손을 씻=k/mask
+다쳤|상처|약을|병원|아플=k/firstaid
+자석|나침반=mag
+전구|전기|전지|전류|회로=k/bulb
+거울|반사=k/mirror
+돋보기|렌즈|볼록=k/lens
+빛=k/bulb
+소리|진동|악기=k/xylophone
+수평|저울|무게=k/balance
+속력|빠르기|더 빠른|시속|달리기=s/ride-11
+연소|양초|촛불|타기 시작|향불=k/candle
+용액|용해|녹(는|여|은|으면|아|지|이는|일)|염전|소금|리트머스|산성|염기성|지시약|묽은|물질=k/beaker
+모래|거름|혼합물=k/beaker
+실험|과학자|과학=j/science
+동물=s/animal-3
+헌법|재판|법원|법을 어|판결=k/court
+국회|법을 만드=k/assembly
+대통령|정부|행정|시청|구청|주민 센터|공공=k/cityhall
+선거|투표|민주|다수결=k/vote
+인권|차별|권리|편견=i/link
+장애|휠체어=k/wheelchair
+은행|저축|돈|소득|가격|물가=k/money
+시장|물건을 사|소비|생산|소비자|농산물=k/market
+공장|공업|산업|기업|중화학=k/factory
+수출|수입|무역|배로=k/ship
+신문|뉴스|방송|광고=k/news
+인터넷|스마트폰|온라인|정보=h/screen
+고인돌|청동기|단군|고조선=k/bronze
+신석기|구석기|빗살무늬|토기|주먹도끼=k/pottery
+이순신|임진왜란|거북선=k/turtle
+세종|한글|훈민정음=k/scroll
+조선 시대|고려|신라|백제|고구려|삼국|경주|거란|귀주|몽골을|척화비|고종|청나라=k/palace
+3·1|독립|광복|일제|임시 정부|유관순|안중근|의병=k/flag
+태극기|대한민국|6·25|남북|남과 북|일본이|안중근|독립군|통일|휴전=k/flag
+조선|궁궐|왕|한양|수원 화성=k/palace
+양반|서당|과거 시험|실학=k/desk
+기와|한옥|초가|온돌|옛날 집|옛날 사람|옛날에=k/thatch
+국가유산|유물|유적|박물관|답사=s/town-11
+(^| )논|농사|농촌|(^| )벼|(^| )쌀|평야|계단식=k/terrace
+촌락|고장|마을=k/terrace
+도시|인구|아파트|신도시=k/city
+지도|축척|등고선|방위|위치|기호=i/map
+교통|기차|철도=s/ride-10
+버스|자동차=s/ride-3
+비행기|공항=s/ride-16
+배를|항구|어촌=s/ride-14
+편지|통신|연락|전화=k/phone
+설날|세배=k/bow
+추석|명절=s/nature-1
+음식|먹는|김치=h/meal
+옷|입는|한복=w/scarf
+쓰레기|재활용|분리배출|플라스틱|일회용=k/bins
+환경|온실가스|생태계|미세 먼지|지구 온난화=k/sprout
+에너지|태양광|석유|석탄=k/solar
+다른 나라|국제|세계|유엔|한 나라|박해=s/nature-18
+우리나라|우리 민족|국민|우리 지형=k/flag
+나라=s/nature-18
+사막|건조=s/nature-14
+열대|적도=s/snack-6
+가족|할머니|할아버지|집=h/own
+회의|토의|의견|대화|갈등=i/talk
+학교|교실|학급=k/classdesk
+(^| )글(과|을|씨|자)|(^| )책(을|이|은)=h/read
+사진=w/camera
+도구|발명|기계|로봇=w/robot
+바람(?!직)|기압=s/toy-4
+날씨|기후|폭염|습도=s/nature-4
+단열|(^| )열(이|을)|난로|에어컨|냄비=k/thermometer
+선인장=s/nature-14
+강아지=s/animal-0
+두더지=s/bug-18
+북극곰=k/icicle
+병아리=s/animal-4
+개구리=s/animal-8
+시소=s/toy-9
+자전거=s/ride-0
+구급차|아픈 사람|눈병|독감|수두|식중독|환자|약을=k/firstaid
+전쟁|침입|조약|동학=k/palace
+연표|역사|백 년|십 년|시대|차례대로=k/scroll
+단오|한식|결혼|문화|풍습|판소리=s/town-0
+놀이터|놀이|그네=s/town-18
+축제=s/town-17
+장소=i/map
+(^| )산(이|을) |(^| )산지|비탈|숲=k/terrace
+의무|자유권|저작권|약속|세금=k/court
+상품|경제|선택|빈부|가계=k/money
+지역|주민|공원|골목=k/cityhall
+종이|나무|장화=h/diary
+(^| )몸|혈관|피가|자극|콩팥|땀=k/skeleton
+자원=k/solar
+컴퓨터|드론|미래|운전자|화면=w/robot
+(^| )공을|축구=h/ball
+(^| )물(이|을|에|은|의)=k/beaker`.split('\n').map((l) => { const i = l.lastIndexOf('='); return [new RegExp(l.slice(0, i)), l.slice(i + 1)]; });
+  // 이름이 곧 그림인 것. 보기 셋이 모두 여기 있으면 셋을 나란히 보여 주고, 맞히면 정답 그림을 보여 줍니다
+  const NAMED = Object.fromEntries(`해=s/nature-0 달=s/nature-1 별=s/nature-2 무지개=s/nature-3 구름=s/nature-4 눈사람=s/nature-5 번개=s/nature-7 파도=s/nature-9 벚꽃=s/nature-10 벚나무=s/nature-10 해바라기=s/nature-11 튤립=s/nature-12 선인장=s/nature-14 버섯=s/nature-15 화산=s/nature-17 지구=s/nature-18 토성=s/nature-19
+강아지=s/animal-0 개=s/animal-0 고양이=s/animal-1 토끼=s/animal-2 곰=s/animal-3 병아리=s/animal-4 코끼리=s/animal-5 사자=s/animal-6 판다=s/animal-7 개구리=s/animal-8 펭귄=s/animal-9 기린=s/animal-10 돼지=s/animal-11 원숭이=s/animal-12 여우=s/animal-13 소=s/animal-14 호랑이=s/animal-15 코알라=s/animal-16 햄스터=s/animal-17 고슴도치=s/animal-18 하마=w/hippo 다람쥐=w/squirrel 오리=w/duck
+벌=s/bug-0 꿀벌=s/bug-0 무당벌레=s/bug-1 잠자리=s/bug-2 개미=s/bug-3 사슴벌레=s/bug-4 장수풍뎅이=s/bug-5 매미=s/bug-6 메뚜기=s/bug-7 반딧불이=s/bug-8 애벌레=s/bug-9 달팽이=s/bug-10 올챙이=s/bug-11 참새=s/bug-12 도마뱀=s/bug-13 부엉이=s/bug-14 앵무새=s/bug-15 사마귀=s/bug-16 제비=s/bug-17 두더지=s/bug-18 박쥐=s/bug-19 나비=w/butterfly 호랑나비=w/butterfly 거미=w/spider
+게=s/sea-3 새우=s/sea-4 문어=s/sea-5 오징어=s/sea-6 거북=s/sea-7 거북이=s/sea-7 고래=s/sea-9 돌고래=s/sea-10 상어=s/sea-12 악어=s/sea-13 대왕고래=s/sea-9
+딸기=s/snack-0 수박=s/snack-1 바나나=s/snack-2 포도=s/snack-3 피자=s/snack-17 햄버거=s/snack-18 사과=w/apple 당근=w/carrot 토마토=w/tomato 오이=w/cucumber 가지=w/eggplant 레몬=w/lemon 우유=w/milk
+송편=k/songpyeon 떡국=k/tteokguk 김치=k/kimchi 카네이션=k/carnation 태극기=k/flag 거북선=k/turtle 솔방울=k/pinecone 화석=k/fossil 현미경=k/microscope 온도계=k/thermometer 돋보기=k/lens 거울=k/mirror 투표=k/vote 은행=k/bank 국회=k/assembly 법원=k/court 시장=k/market 공장=k/factory
+뼈=k/skeleton 비누=h/soap 피아노=w/piano 기차=s/ride-10 버스=s/ride-3 자전거=s/ride-0 비행기=s/ride-16 택시=s/ride-4 소방차=s/ride-5 구급차=s/ride-6 경찰차=s/ride-7 트럭=s/ride-9 헬리콥터=s/ride-15 로켓=s/ride-18 풍차=s/town-1 이글루=s/town-2 등대=s/town-4 한옥=s/town-0 박물관=s/town-11 시소=s/toy-9 그네=s/toy-8 팽이=s/toy-2 연=s/toy-4`.split(/\s+/).map((x) => x.split('=')));
+  LOOK.named = (word) => NAMED[word] ?? '';
+  LOOK.trio = (row) => { const t = row[5] ? [] : row.slice(1, 4).map((w) => NAMED[w]); return t.length === 3 && t.every(Boolean) && new Set(t).size === 3 ? t.sort() : null; };
+  Object.entries(MORE_PICS).forEach(([id, v]) => { PICS[id] = [PICS[id], v].filter(Boolean).join('\n'); });
   const lost = [];
   Object.entries(PICS).forEach(([id, list]) => {
     const rows = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
@@ -943,4 +1221,9 @@ dangerous=s/sea-12`,
     });
   });
   LOOK.lost = lost;
+  Object.values(MORE.subjects).flat().filter((x) => /^(social|science)/.test(x[0])).forEach((x) => x[2].forEach((r) => {
+    if (r[5] || LOOK.trio(r)) return;
+    r[5] = BY_WORD.find(([re, p]) => re.test(r[0]) && p !== NAMED[r[1]])?.[1];
+    if (!r[5]) delete r[5];
+  }));
 })();
