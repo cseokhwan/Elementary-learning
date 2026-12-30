@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('a468b306ff');
+(window.BUILD ??= []).push('4df6ed6eee');
 /* 6학년 사회와 과학. 쓰는 법은 half3.js와 같습니다 */
 Object.assign(window.HALF ??= {}, {
   // 1 평화 통일, 민주화와 산업화, 2 민주주의와 시민 참여, 3 지구, 대륙 그리고 국가들, 5 세계의 자연환경, 6 시장경제와 국가 간 거래, 7 지구촌 사람들
