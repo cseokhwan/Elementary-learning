@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('9e94110fba');
+(window.BUILD ??= []).push('b180a605fb');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -2604,16 +2604,19 @@
     const many = kids.length > 1 || me().at > 0 || !!calledBy(kid);
     $('#who-open').replaceChildren(...(many ? [photo(me().pic)] : []), make('span', '', many ? nameOf(me()) : '이름 넣기'));
     $('#who-open').setAttribute('aria-label', many ? `${nameOf(me())}, 지금 공부하는 아이 바꾸기` : '이름 넣기, 아이 이름과 그림');
-    $('#kids').replaceChildren(...kids.map((x) => {
+    const list = kids.map((x) => {
       const b = make('button', 'btn kid', '');
       const n = store.get('stamps', [], x.id).length || 0;
       b.append(photo(x.pic), make('strong', '', nameOf(x)), make('span', '', `${gradeOf(store.get('grade', 1, x.id))}학년, 도장\u00a0${n}개`));
       b.setAttribute('aria-pressed', String(x.id === kid));
-      b.addEventListener('click', () => { switchTo(x.id); box.close(); });
+      // 기록을 불러오기 전에 창부터 닫습니다
+      b.addEventListener('click', () => { box.close(); if (x.id !== kid) switchTo(x.id); });
       const li = make('li', '', '');
       li.append(b);
       return li;
-    }));
+    });
+    // 다른 기기의 기록을 받아도 목록이 그대로면 다시 그리지 않습니다. 누르는 사이에 단추가 바뀌면 누른 것이 사라집니다
+    if (list.map((x) => x.outerHTML).join('') !== $('#kids').innerHTML) $('#kids').replaceChildren(...list);
     $('#kid-add').hidden = kids.length >= MAX_KIDS;
     $('#kid-pic').textContent = '이름과 그림 바꾸기';
     $('#kid-drop').textContent = '이 아이 기록 지우기';
@@ -2701,7 +2704,7 @@
   });
   drawKids();
   // 아이가 둘 이상이면 하루에 한 번, 처음 열 때 누구인지 물어봅니다
-  if (kids.length > 1 && store.get('asked', '') !== today()) { store.set('asked', today()); showWho(); }
+  if (kids.length > 1 && store.get('whoDay', '') !== today()) { store.set('whoDay', today()); showWho(); }
 
   /* 달력: 아이마다 적은 일정과 공휴일, 켜 두면 예비초 준비. 일정의 글은 이 기기에만 둡니다 */
   const { holidays: HOLIDAYS, prep: PREP } = window.CAL;
