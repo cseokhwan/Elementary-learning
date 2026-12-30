@@ -173,6 +173,8 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .study__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-lg); margin-top: var(--space-md); }
 .more__word[hidden], .more__pic[hidden] { display: none; }
 .story span { display: block; }
+/* from grade 4 the passage reads as one paragraph, not a line per sentence */
+.story--flow span { display: inline; }
 .trace__box svg { display: block; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; border-radius: inherit; }
 .trace__road, .trace__ink { fill: none; stroke: var(--color-card); stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
 .trace__ink { stroke: var(--color-accent); stroke-width: 24; }
@@ -270,6 +272,8 @@ body[data-room] { background: var(--room); }
 .frac__bar > :first-child { padding: 0 0.12em 0.1em; }
 .frac__bar > :last-child { min-width: 100%; padding: 0.14em 0.12em 0; border-top: 0.09em solid currentColor; text-align: center; }
 .sum .tile:has(.frac) { padding-block: 0.12em; }
+.play .choices .frac__bar { font-size: 0.95em; }
+.play .choices .pick:has(.frac) { padding-block: 0; }
 .berries { display: flex; align-items: center; justify-content: center; gap: var(--space-md); width: 100%; }
 .berries__bunch { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); max-width: 320px; }
 .berries img { width: 64px; height: 64px; }
@@ -279,6 +283,10 @@ body[data-room] { background: var(--room); }
 .play .numbers .btn { padding: 0; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
 .more__word { position: relative; z-index: 1; max-width: 100%; min-height: 104px; padding: var(--space-md) var(--space-2xl); border: 0; border-radius: var(--radius-room); background: var(--color-card); color: var(--color-ink); font: 700 clamp(1.75rem, 3vw, 2.75rem)/1.25 var(--font-display); overflow-wrap: anywhere; }
 .story { width: 100%; max-width: 34rem; padding: var(--space-lg); border-radius: var(--radius-room); background: var(--color-card); font-size: 1.375rem; line-height: 1.75; }
+.tale { width: 100%; max-width: 30rem; margin: 0; padding: var(--space-lg); border-radius: var(--radius-room); background: var(--color-card); font: 700 1.625rem/1.6 var(--font-display); word-break: keep-all; }
+.tale[hidden], .play .sum[hidden] { display: none; }
+.play__scene:has(.tale:not([hidden])) { display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); }
+.play__scene:has(.tale:not([hidden])) .sum { --text-tile: 2rem; }
 .trace__box { width: min(100%, 26rem, 56svh); }
 .again__line { font: 700 clamp(1.5rem, 2.6vw, 2.125rem)/1.5 var(--font-display); font-variant-numeric: tabular-nums; }
 @media (max-width: 60rem) {
@@ -313,6 +321,7 @@ body[data-room] { background: var(--room); }
   .berries__bunch { gap: var(--space-2xs); max-width: 220px; }
   .berries img { width: 48px; height: 48px; }
   .story { padding: var(--space-sm) var(--space-md); font-size: 1.1875rem; line-height: 1.65; }
+  .tale { padding: var(--space-md); font-size: 1.3125rem; }
   .trace__box { width: min(100%, 20rem, 42svh); }
   .more__word { min-height: 80px; }
   .quiz__big { font-size: 5rem; }
@@ -624,6 +633,15 @@ body[data-room] { background: var(--room); }
 .starts button { width: 100%; min-height: 48px; padding: var(--space-xs) 0; border: 0; border-bottom: 1px solid var(--color-edge); background: none; color: var(--color-accent-2); font: 700 1.125rem/1.4 var(--font-body); text-align: left; cursor: pointer; }
 .starts .is-used { color: var(--color-ink-2); font-weight: 400; cursor: default; }
 .leaf .leaf__mind { margin-top: var(--space-2xs); font-size: 1rem; color: var(--color-ink-2); }
+/* older grades write from a prompt; the drawing board opens only when wanted */
+.muse { margin-bottom: var(--space-md); padding: var(--space-md); border-radius: var(--radius-room); background: var(--color-room-math); }
+.muse p { margin: 0; }
+.muse .muse__at { font-size: var(--text-sm); color: var(--color-ink-2); }
+.muse .diary__tip { margin: var(--space-2xs) 0 var(--space-sm); }
+.muse .btn { background: var(--color-card); }
+.diary--words .diary__two { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+.diary--words .diary__draw { order: 2; }
+.diary--words .diary__write .btn + .btn { margin-top: var(--space-xs); }
 .diary__old { margin-top: var(--space-xl); }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-md); margin: var(--space-sm) 0; padding: 0; list-style: none; }
 .shelf button { display: grid; gap: var(--space-2xs); width: 100%; padding: 0; border: 0; background: none; color: var(--color-ink); font: 400 1rem/1.4 var(--font-body); text-align: left; cursor: pointer; }
@@ -1106,6 +1124,7 @@ select.field { width: auto; }
 .sheet__story { margin-bottom: var(--space-2xs); line-height: 1.6; }
 .sheet__line { font-weight: 700; font-size: 1.25rem; line-height: 1.6; }
 .sheet__gap { display: inline-block; width: 2.6em; height: 1em; margin: 0 var(--space-2xs); border-bottom: 1.5px solid var(--color-ink); vertical-align: -0.15em; }
+.sheet__gap--long { width: 14em; }
 .sheet__ask, .sheet__note { color: var(--color-ink-2); font-size: 1rem; line-height: 1.5; }
 .sheet__pick { display: flex; flex-wrap: wrap; gap: 0 1em; line-height: 1.7; }
 .sheet__one li { align-items: flex-start; }
@@ -1381,4 +1400,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "fc0fa52166"; }
+:root { --build: "9b3f51216f"; }

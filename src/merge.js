@@ -22,7 +22,7 @@ const stars = (v) => Object.fromEntries(Object.entries(obj(v)).filter(([d]) => D
 const whole = (v) => (Array.isArray(v) ? [...new Set(v.filter((n) => Number.isInteger(n) && n >= 0 && n < 10000))].slice(0, MAX_LIST) : []);
 
 // 틀린 문제: 문제 번호마다 [몇 번째 단계, 다시 나오는 날, 고친 때]
-const ASKED = /^(w:[1-6]:\d{1,4}|m:[a-z][a-z-]{0,19}:\d{1,4}|s:[1-6]:(?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?[-+×÷](?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?)$/;
+const ASKED = /^(w:[1-6]:\d{1,4}|m:[a-z][a-z-]{0,19}:\d{1,4}|p:[1-6]:[12]-\d{1,2}|s:[1-6]:(?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?[-+×÷](?:\d{1,2}_)?\d{1,3}(?:[./]\d{1,2})?)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const dateOf = (v) => (typeof v === 'string' && DATE.test(v) ? v : '');
 const latest = (all, n, at) => Object.fromEntries(Object.entries(all).sort((a, b) => at(b[1]) - at(a[1])).slice(0, n));

@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="fc0fa52166">
+<meta name="build" content="9b3f51216f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -124,7 +124,7 @@
     </div>
     <div class="study__foot js-only">
       <p>국어와 수학을 끝내면 도장을 받아요. 다른 과목은 별을 하나씩 받아요.</p>
-      <p class="turn turn--two"><a href="#diary" id="study-diary">그림일기 쓰기</a><a href="#print" id="study-print">종이 학습지 뽑기</a></p>
+      <p class="turn turn--two"><a href="#diary" id="study-diary" data-big="일기 쓰기">그림일기 쓰기</a><a href="#print" id="study-print">종이 학습지 뽑기</a></p>
     </div>
   </section>
   <h1 class="visually-hidden" id="site-name" hidden>초등학생 학습도움</h1>
@@ -176,7 +176,7 @@
         <input type="radio" name="op" id="op-div" value="÷" hidden><label for="op-div" hidden>나누기</label>
       </fieldset>
     </div>
-    <div class="play__scene" id="math-scene"><div class="berries" id="math-berries" aria-hidden="true"></div></div>
+    <div class="play__scene" id="math-scene"><div class="berries" id="math-berries" aria-hidden="true"></div><p class="tale" id="math-tale" hidden></p></div>
     <div class="play__sheet" id="math-sheet">
       <p class="sum" id="sum" aria-label="3 더하기 2는?"><span class="tile">3</span><span class="sum__op">+</span><span class="tile">2</span><span class="sum__op">=</span><span class="tile tile--gap">?</span></p>
       <div class="numbers" id="numbers" role="group" aria-label="답 고르기"></div>
@@ -431,7 +431,7 @@
         <div class="plate plate--book bonus js-only">
           <h3>보너스 미션</h3>
           <ul class="todo" id="bonus-list"></ul>
-          <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""><strong>그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
+          <a class="bonus__diary" href="#diary" id="diary-open"><img class="todo__pic" src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""><strong data-big="일기를 써요">그림일기를 써요</strong><small id="diary-tell">별 2개</small></a>
         </div>
         <div class="plate plate--week js-only">
           <h3 id="streak-title">이번 주</h3>
@@ -547,7 +547,7 @@
 
   <section class="container diary js-only" id="diary">
     <div class="play__top">
-      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2>그림일기</h2></div>
+      <div class="play__row"><a class="play__back" href="#habit">습관으로</a><h2 data-big="일기">그림일기</h2></div>
     </div>
     <div class="now now--row" data-room="dictation">
       <div class="now__pic"><img src="images/h/diary.webp" width="384" height="384" loading="lazy" alt=""></div>
@@ -609,6 +609,12 @@
         </div>
       </div>
       <div class="diary__write">
+        <div class="muse" id="topic" hidden>
+          <p class="muse__at">오늘의 글감</p>
+          <h3 id="topic-ask"></h3>
+          <p class="diary__tip" id="topic-tip"></p>
+          <button class="btn" type="button" id="topic-new">다른 글감 보기</button>
+        </div>
         <div class="starts" id="starts" hidden>
           <h3>내 생각을 글로 이어요</h3>
           <p class="diary__tip">문장을 누르면 아래 글 칸에 들어가요. ‘…’은 이어서 써요.</p>
@@ -616,7 +622,8 @@
         </div>
         <label class="lab" for="diary-text" id="diary-ask"></label>
         <textarea class="field" id="diary-text" rows="5" maxlength="300" autocomplete="off"></textarea>
-        <p class="diary__tip">글자판에 있는 마이크를 누르고 말하면 글로 적혀요. 그림만 그려도 돼요.</p>
+        <p class="diary__tip" data-big="글자판에 있는 마이크를 누르고 말하면 글로 적혀요. 세 문장부터 시작해 보세요.">글자판에 있는 마이크를 누르고 말하면 글로 적혀요. 그림만 그려도 돼요.</p>
+        <button class="btn" type="button" id="easel" hidden>그림도 그릴래요</button>
         <button class="btn btn--primary" type="button" id="diary-done">다 썼어요</button>
         <p role="status" id="diary-msg"></p>
       </div>
@@ -625,7 +632,7 @@
       <h3 id="diary-old-title">내 일기장</h3>
       <ul class="shelf" id="shelf"></ul>
       <button class="btn" type="button" id="shelf-more" hidden>더 보기</button>
-      <p class="link__note">그림일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 파일로 저장해 두면 새 기기에서 다시 불러올 수 있어요.</p>
+      <p class="link__note">일기는 이 기기에만 저장하고 다른 기기로 보내지 않아요. 파일로 저장해 두면 새 기기에서 다시 불러올 수 있어요.</p>
       <div class="set__do">
         <button class="btn" type="button" id="shelf-out" hidden>일기장 파일로 저장하기</button>
         <button class="btn" type="button" id="shelf-in">저장한 일기장 불러오기</button>
@@ -1074,6 +1081,7 @@
 <script fetchpriority="high" src="js/g5.js"></script>
 <script fetchpriority="high" src="js/g6.js"></script>
 <script fetchpriority="high" src="js/high.js"></script>
+<script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>
 <script fetchpriority="high" src="js/cal.js"></script>
 <script fetchpriority="high" src="js/app.js"></script>

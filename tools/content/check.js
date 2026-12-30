@@ -64,3 +64,22 @@ for (const g of [4, 5, 6]) {
   if (process.argv.includes('--show')) rows.forEach((r, i) => console.log(`${g}-${i} ${r.join(' | ')}`));
 }
 console.log('도형', looks, '전체 bad', bad);
+
+// 이야기로 된 셈: 학기마다 30개, 셈에 나온 수가 이야기에도 있는지. 도형 이름이나 ‘일주일’처럼 말로 나오는 수는 WORDS에 둡니다
+require('../../public/js/tale.js');
+const WORDS = /정사각형|정오각형|정육각형|일주일|241명, 올 때 241명/;
+const shown = (t) => { const [w, x] = t.includes('_') ? t.split('_') : ['', t]; const [n, d] = x.split('/'); return `${w ? `${w}[과와] ` : ''}${d ? `${d}분의 ${n}` : n.replace('.', '\\.')}`; };
+const told = new Set();
+for (const g of [1, 2, 3, 4, 5, 6]) window.TALE[g].forEach((t, i) => {
+  const rows = t.trim().split('\n');
+  if (rows.length !== 30) say('이야기 30개가 아님', g, i + 1, rows.length);
+  rows.forEach((r) => {
+    const [q, text] = r.split('|');
+    const m = /^([\d_/.]+)([-+×÷])([\d_/.]+)$/.exec(q);
+    if (!m || !text || told.has(text) || !/\?|예요\.$/.test(text)) return say('이야기', g, r);
+    told.add(text);
+    for (const x of [m[1], m[3]]) if (!new RegExp(`(?<![\\d.])${shown(x)}(?!\\d|\\.\\d)`).test(text) && !WORDS.test(text)) say('이야기의 수', g, r);
+  });
+});
+console.log('이야기', told.size, 'bad', bad);
+process.exitCode = bad ? 1 : 0;

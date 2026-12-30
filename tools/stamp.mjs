@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../public/', import.meta.url);
-const JS = ['more', 'look', 'plus', 'read', 'g4', 'g5', 'g6', 'high', 'trace', 'cal', 'app'].map((n) => `js/${n}.js`);
+const JS = ['more', 'look', 'plus', 'read', 'g4', 'g5', 'g6', 'high', 'tale', 'trace', 'cal', 'app'].map((n) => `js/${n}.js`);
 const CSS = ['css/style.css'];
 const PAGE = 'index.html';
 const spots = [
