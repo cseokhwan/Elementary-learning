@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('980bac7b71');
+(window.BUILD ??= []).push('efff4a9952');
 /* 4학년부터 6학년까지. g4.js, g5.js, g6.js의 글을 다른 학년과 같은 꼴로 바꾸고, 수학의 ‘도형과 규칙’을 만듭니다.
    app.js보다 먼저 읽힙니다. 한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 세 갈래를 하루에 하나씩 냅니다 */
 (() => {
@@ -247,4 +247,19 @@
     MORE.subjects[g] = [[`look-${x}`, '도형과 규칙', look], [`read-${x}`, '글 읽기', read], [`english-${x}`, '영어', lines(all.english)], [`social-${x}`, '사회', lines(all.social)], [`science-${x}`, '과학', lines(all.science)]];
   });
   delete window.HIGH;
+
+  /* 사회와 과학은 학기마다 배우는 단원이 달라 half3.js~half6.js의 새 문제를 뒤에 잇고, 학기마다 낼 차례를 따로 적습니다.
+     앞의 90문제는 번호가 그대로라 전에 틀린 문제도 이어서 풉니다. 단원 1~4는 1학기, 5~8은 2학기입니다 */
+  MORE.turns = {};
+  Object.values(MORE.subjects).flat().forEach(([id, , rows]) => {
+    const { old, ...news } = window.HALF[id] ?? {};
+    if (!old) return;
+    const units = {};
+    [...old.replace(/ /g, '')].forEach((u, i) => (units[u] ??= []).push(i));
+    Object.entries(news).forEach(([u, t]) => lines(t).forEach((r) => (units[u] ??= []).push(rows.push(r) - 1)));
+    // 단원이 하루에 하나씩 섞이도록 고르게 폅니다
+    MORE.turns[id] = [(u) => u < 5, (u) => u > 4].map((on) => Object.entries(units).filter(([u]) => on(Number(u)))
+      .flatMap(([u, all]) => all.map((i, k) => [(k + 0.5) / all.length + u / 1000, i])).sort((a, b) => a[0] - b[0]).map(([, i]) => i));
+  });
+  delete window.HALF;
 })();

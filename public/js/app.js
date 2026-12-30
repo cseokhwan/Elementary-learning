@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('980bac7b71');
+(window.BUILD ??= []).push('efff4a9952');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -702,13 +702,15 @@
   /* 오늘 것을 다 풀고 더 풀 때: 오늘 나온 것, 곧 나올 것, ‘다시 풀기’에 나올 것을 빼고 푼 지 가장 오래된 문제를 냅니다.
      asked는 과목마다 문제를 마지막으로 푼 날입니다 */
   const askedOn = (id, i) => { const all = dict('asked'); all[id] = { ...all[id], [i]: dayNo() }; store.set('asked', all); };
-  const extraOf = (id, n, per, prefix, now = -1) => {
+  const extraOf = (id, n, per, prefix, now = -1, turn = null) => {
+    // turn이 있으면 i는 차례이고 문제 번호는 turn[i]입니다
+    const no = (i) => (turn ? turn[i] : i);
     const start = firstIn(id, n, per);
     const seen = dict('asked')[id] ?? {};
     const miss = dict('missed');
     const soon = per * (1 + Math.min(7, Math.floor(n / per / 3)));
     const far = (i) => (i - start + n) % n;
-    const score = (i) => [seen[i] === dayNo() ? 1 : 0, far(i) < soon || miss[`${prefix}${i}`]?.[0] < GAPS.length ? 1 : 0, seen[i] ?? 0, -Math.min(far(i), n - far(i)), i];
+    const score = (i) => [seen[no(i)] === dayNo() ? 1 : 0, far(i) < soon || miss[`${prefix}${no(i)}`]?.[0] < GAPS.length ? 1 : 0, seen[no(i)] ?? 0, -Math.min(far(i), n - far(i)), i];
     return [...Array(n).keys()].filter((i) => far(i) >= per && i !== now).map(score)
       .sort((a, b) => { const k = a.findIndex((x, j) => x !== b[j]); return a[k] - b[k]; })[0][4];
   };
@@ -785,7 +787,7 @@
       const pic = row[0][0] === '@' ? row[0].slice(1) : '';
       const english = isEnglish(id);
       if (row[6]) return { g, id, pic: '', story: row[6], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
-      if (row[5]) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
+      if (row[5] && !english) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       return { g, id, pic: pic && wordPic(pic), drawing: !!pic, ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
     }
     if (type === 'p') {
@@ -793,7 +795,7 @@
       const q = TALES[id]?.[t - 1]?.[i];
       if (!q) return null;
       const n = work(q);
-      return { g: Number(id), id: 'math', pic: '', ask: q.tale, line: null, right: String(n), wrong: near(q, Number(id)).slice(0, 2).map(String), tell: `${aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`)}.` };
+      return { g: Number(id), id: 'math', pic: '', ask: q.tale, line: null, right: String(n), wrong: near(q, Number(id)).slice(0, 2).map(String), sum: q, tell: `${aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`)}.` };
     }
     const m = SUM.exec(rest ?? '');
     if (type !== 's' || !m) return null;
@@ -801,15 +803,19 @@
     const g = Number(id);
     const n = work(q);
     if (n < 0 || !q.b || (q.op === '÷' && g < 3 && q.a % q.b)) return null;
-    return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), tell: aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`) };
+    return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), sum: q, tell: aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`) };
   };
+  // 과목마다 문제가 나오는 차례. 사회와 과학은 학기마다 다릅니다
+  const turnOf = (x) => window.MORE.turns[x.id]?.[term() - 1] ?? [...x.rows.keys()];
+  const todayOf = (x) => { const t = turnOf(x); const at = firstIn(x.id, t.length, DAILY_MORE); return Array.from({ length: DAILY_MORE }, (_, i) => t[(at + i) % t.length]); };
   // 오늘의 문제에 이미 들어 있으면 ‘다시 풀기’에는 다음 날 냅니다
   const isToday = (k) => {
     const [type, id, i] = k.split(':');
     if (type === 's') return false;
     if (type === 'p') return k === taleNow().key;
-    const [n, per] = type === 'w' ? [bank(Number(id)).length, DAILY_WORDS] : [SUBJECTS[grade].find((x) => x.id === id)?.rows.length ?? 1, DAILY_MORE];
-    return (Number(i) - firstIn(type === 'w' ? `word${id}` : id, n, per) + n) % n < per;
+    if (type === 'm') { const x = SUBJECTS[grade].find((s) => s.id === id); return !!x && todayOf(x).includes(Number(i)); }
+    const n = bank(Number(id)).length;
+    return (Number(i) - firstIn(`word${id}`, n, DAILY_WORDS) + n) % n < DAILY_WORDS;
   };
   const dueKeys = () => { const now = iso(new Date()); return Object.entries(dict('missed')).filter(([k, m]) => Array.isArray(m) && m[0] < GAPS.length && m[1] && m[1] <= now && itemOf(k)?.g === grade && !isToday(k)).sort((a, b) => a[1][1].localeCompare(b[1][1])).map(([k]) => k); };
   const againToday = () => dict('log')[today()]?.again?.[0] ?? 0;
@@ -824,7 +830,7 @@
       ...(again + left ? [['again', '다시 풀기', left ? `틀렸던 문제 ${left}개` : '오늘은 다 풀었어요', again, again + left]] : []),
       ['word', '국어', grade > 2 ? `오늘의 낱말 ‘${syl}’, ${about}` : `오늘의 글자 ‘${syl}’, ${about}`, daily[grade].words.length, DAILY_WORDS],
       ['math', '수학', SUM_ABOUT[grade][term() - 1], daily[grade].sums, DAILY_SUMS],
-      ...SUBJECTS[grade].map((x) => [x.id, x.name, ABOUT[x.id], daily.more[x.id].length, DAILY_MORE]),
+      ...SUBJECTS[grade].map((x) => [x.id, x.name, aboutOf(x.id), daily.more[x.id].length, DAILY_MORE]),
       ...(grade === 1 ? [['trace', '글자 쓰기', '손가락으로 따라 쓰기', daily.more.trace.length, DAILY_MORE]] : []),
       ['dictation', '받아쓰기', grade > 1 ? '듣고 문장 쓰기' : '듣고 낱말 쓰기', daily.more.dictation.length, DAILY_DICT],
     ];
@@ -900,7 +906,9 @@
     $('#end').showModal();
     $('#end-go').focus({ preventScroll: true });
   };
-  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', 'look-d': '각도, 도형, 그래프', 'look-e': '약수, 넓이, 평균', 'look-f': '비율, 부피, 원', 'read-d': '이야기와 정보 글', 'read-e': '이야기와 정보 글', 'read-f': '이야기와 정보 글', 'english-d': '낱말과 짧은 문장', 'english-e': '생활 표현과 낱말', 'english-f': '생활 표현과 낱말', 'social-d': '지역, 지도, 경제', 'social-e': '우리 국토와 역사', 'social-f': '민주주의, 경제, 세계', 'science-d': '자석, 물, 밤하늘', 'science-e': '빛, 날씨, 우리 몸', 'science-f': '산과 염기, 전기, 계절', english: '인사말과 낱말 듣기', social: '고장, 옛날과 오늘날, 가족', science: '동물, 식물, 소리' };
+  const ABOUT = { 'read-a': '세 줄 글', 'read-b': '짧은 글', 'read-c': '짧은 글', 'look-a': '시계, 돈, 모양, 규칙', 'look-b': '시계, 돈, 도형, 길이', 'look-c': '시간, 돈, 분수, 무게', 'life-a': '인사, 안전, 명절', 'nature-a': '계절, 동물, 우리 몸', 'life-b': '일하는 사람, 나라, 안전', 'nature-b': '곤충, 씨앗, 날씨', 'look-d': '각도, 도형, 그래프', 'look-e': '약수, 넓이, 평균', 'look-f': '비율, 부피, 원', 'read-d': '이야기와 정보 글', 'read-e': '이야기와 정보 글', 'read-f': '이야기와 정보 글', 'english-d': '낱말과 짧은 문장', 'english-e': '생활 표현과 낱말', 'english-f': '생활 표현과 낱말', 'social-d': ['지도, 국가유산, 경제', '자치, 지역, 환경'], 'social-e': ['국토, 기후, 인권', '우리나라 역사'], 'social-f': ['민주주의, 통일, 대륙', '기후, 무역, 지구촌'], 'science-d': ['자석, 물, 화산', '밤하늘, 생태계, 기체'], 'science-e': ['지층, 빛, 우리 몸', '혼합물, 날씨, 열'], 'science-f': ['산과 염기, 속력, 식물', '계절, 연소, 전기'], english: '인사말과 낱말 듣기', social: ['우리 고장, 옛날 물건', '여러 문화, 교통, 명절'], science: ['힘, 동물, 식물', '물질, 바다, 소리'] };
+  // 두 가지로 적힌 것은 1학기와 2학기입니다
+  const aboutOf = (id) => (Array.isArray(ABOUT[id]) ? ABOUT[id][term() - 1] : ABOUT[id]);
 
   /* 낱말 (1학년), 맞춤법 문장 (2학년), 국어 문장 (3학년부터) */
   const slot = $('.quiz__photo');
@@ -1211,16 +1219,18 @@
     $('#sum').setAttribute('aria-label', `${aloud(a)} ${name} ${aloud(b)}`);
     // 딸기로 셀 수 있는 셈은 딸기를 함께 보여 줍니다
     const berries = !sum.tale && grade === 1 && a < 19 && b < 10;
-    $('#numbers').classList.toggle('numbers--four', !keypad());
+    $('#numbers').classList.toggle('numbers--four', !keypad() && grade < 4);
+    $('#numbers').classList.toggle('numbers--pad', grade > 3);
+    $('#numbers').setAttribute('aria-label', grade > 3 ? '답 쓰기' : '답 고르기');
     $('#math-berries').classList.toggle('berries--many', a + (op === '+' ? b : 0) > 9);
     $('#sum').classList.toggle('sum--long', a > 99 || (grade > 3 && !FRAC.test(`${a} ${b}`)));
     $('#sum').classList.toggle('sum--huge', grade > 3 && String(a).length + String(b).length > 4 && !FRAC.test(`${a} ${b}`));
-    $('#numbers').replaceChildren(...options().map(numberKey));
+    $('#numbers').replaceChildren(...(grade > 3 ? [sumPad()] : options().map(numberKey)));
     // 이야기로 된 셈은 식을 스스로 세우도록, 맞힌 뒤에 식을 보여 줍니다
     $('#sum').hidden = !!sum.tale;
     $('#math-tale').hidden = !sum.tale;
     $('#math-tale').replaceChildren(...worded(sum.tale ?? ''));
-    playMsg('math', String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : grade > 4 && FRAC.test(`${a} ${b}`) ? '답은 더 약분할 수 없는 분수로 골라요.' : sum.tale ? '이야기를 읽고 알맞은 식을 세워요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
+    playMsg('math', grade > 3 ? PAD_HELP[typesSum(sum)] : String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : sum.tale ? '이야기를 읽고 알맞은 식을 세워요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
     // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
     if (!berries) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
     const bunch = (n, gone = 0) => { const g = make('span', 'berries__bunch', ''); g.append(...Array.from({ length: n }, (_, i) => { const e = new Image(); e.src = 'images/s/snack-0.webp'; e.alt = ''; e.width = 256; e.height = 256; if (i >= n - gone) e.className = 'is-gone'; return e; })); return g; };
@@ -1379,7 +1389,91 @@
     sum = freshSum(op);
     drawSum();
   };
+  /* 4학년부터는 보기에서 고르지 않고 숫자판으로 답을 씁니다. 분수는 자연수, 분자, 분모 칸이 따로이고, 자연수끼리의 나눗셈은 몫과 나머지를 씁니다.
+     on.right는 맞았을 때, on.miss는 틀렸을 때, on.say는 칸을 덜 채웠거나 크기는 같은데 꼴이 다를 때 부릅니다 */
+  const typesSum = (q) => (FRAC.test(`${q.a} ${q.b}`) ? 'frac' : typeof q.a === 'number' && typeof q.b === 'number' && q.op === '÷' ? 'left' : 'num');
+  const padOf = (q, on) => {
+    const kind = typesSum(q);
+    const right = String(work(q));
+    const spots = { num: [['답', 6]], left: [['몫', 4], ['나머지', 3]], frac: [['자연수', 3], ['분자', 3], ['분모', 3]] }[kind];
+    const typed = spots.map(() => '');
+    let at = kind === 'frac' ? 1 : 0;
+    let missed = 0;
+    let over = false;
+    const wrap = make('div', 'pad', '');
+    const line = make('div', `pad__line pad__line--${kind}`, '');
+    const boxes = spots.map(([name], i) => { const b = make('button', 'pad__box', ''); b.type = 'button'; b.addEventListener('click', () => { at = i; show(); }); b.dataset.name = name; return b; });
+    const show = () => boxes.forEach((b, i) => { b.textContent = typed[i]; b.classList.toggle('is-on', i === at && !over); b.setAttribute('aria-label', `${b.dataset.name} 칸, ${typed[i] || '비어 있음'}`); b.setAttribute('aria-pressed', i === at); });
+    const type = (c) => {
+      if (over) return;
+      const v = typed[at];
+      if (c === '.') { if (v && !v.includes('.')) typed[at] += c; } else if (v.length < spots[at][1] + (v.includes('.') ? 1 : 0)) typed[at] = v === '0' ? c : v + c;
+      show();
+    };
+    const wipe = () => { if (over) return; if (!typed[at] && at) at -= 1; else typed[at] = typed[at].slice(0, -1); show(); };
+    const step = () => { at = (at + 1) % spots.length; show(); };
+    // 쓴 답을 문제의 답과 같은 꼴의 글로 바꿉니다. 덜 쓰면 어느 칸이 비었는지 말합니다
+    const read = () => {
+      const [a, b, c] = typed.map((v) => v.replace(/\.$/, ''));
+      if (kind === 'num') return a ? { v: String(Number(a)) } : { say: '답을 써 주세요.' };
+      if (kind === 'left') return a ? { v: Number(b) ? `${Number(a)}⋯${Number(b)}` : String(Number(a)) } : { say: '몫을 써 주세요.' };
+      if (!b && !c) return Number(a) ? { v: String(Number(a)) } : { say: '분자와 분모를 써 주세요.' };
+      if (!b || !Number(c)) return { say: `${b ? '분모' : '분자'}를 써 주세요.` };
+      return { v: `${Number(a) ? `${Number(a)}_` : ''}${Number(b)}/${Number(c)}` };
+    };
+    const check = () => {
+      if (over || newDay()) return;
+      const { v, say: tell } = read();
+      if (tell) { on.say(tell); return; }
+      if (v === right) { over = true; show(); boxes.forEach((b) => b.classList.add('is-right')); wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; }); on.right(); return; }
+      if (kind === 'frac') {
+        const [[n, d], [x, y]] = [v, right].map(ratio);
+        if (n * y === x * d) { on.say(Number(typed[1]) >= Number(typed[2]) && typed[2] ? '크기는 맞아요! 가분수를 대분수나 자연수로 바꿔 써 보세요.' : '크기는 맞아요! 더 약분해서 써 보세요.'); return; }
+      }
+      missed += 1;
+      typed.fill('');
+      at = kind === 'frac' ? 1 : 0;
+      show();
+      // 세 번 틀리면 답을 알려 주고 스스로 써 보게 합니다
+      on.miss(missed > 2 ? `답은 ${aloud(right)}${/[2459]$/.test(aloud(right)) ? '예요' : '이에요'}. 종이에 다시 풀어 보고 써 보세요.` : '괜찮아요. 천천히 다시 풀어 써 보세요.');
+    };
+    if (kind === 'frac') { const bar = make('span', 'pad__frac', ''); bar.append(boxes[1], boxes[2]); line.append(boxes[0], bar); } else line.append(...(kind === 'left' ? [boxes[0], make('span', 'pad__dots', '⋯'), boxes[1]] : boxes));
+    const keys = make('div', 'pad__keys', '');
+    const key = (label, go, cls = '') => { const b = make('button', `btn ${cls}`, label); b.type = 'button'; b.addEventListener('click', go); return b; };
+    const point = kind === 'num' && right.concat(q.a, q.b).includes('.');
+    keys.append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => key(String(n), () => type(String(n)))), key('지우기', wipe, 'pad__more'), ...(kind === 'num' ? (point ? [key('.', () => type('.'), 'pad__more')] : []) : [key('다음 칸', step, 'pad__more')]), key('확인', check, 'pad__ok'));
+    if (point) keys.querySelector('.pad__more + .pad__more').setAttribute('aria-label', '소수점');
+    keys.classList.toggle('pad__keys--two', kind === 'num' && !point);
+    wrap.append(line, keys);
+    // 컴퓨터에서는 글자판으로도 씁니다
+    wrap.press = (e) => {
+      if (/^[0-9]$/.test(e.key)) type(e.key); else if (e.key === '.' && point) type('.'); else if (e.key === 'Backspace') wipe(); else if (e.key === 'Enter' && !e.target.closest?.('button, a')) check(); else return;
+      e.preventDefault();
+    };
+    show();
+    return wrap;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
+    [...document.querySelectorAll('.pad')].find((x) => x.checkVisibility?.() ?? x.offsetParent)?.press(e);
+  });
+  const PAD_HELP = { frac: '자연수가 없으면 앞 칸은 비워요.', left: '나머지가 없으면 비워 두어요.', num: '종이에 풀고 답을 써요.' };
   const heard = (n) => (String(n).includes('⋯') ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
+  // 맞힌 뒤에 하는 일. 보기를 고른 때와 숫자판으로 쓴 때가 같습니다
+  const solved = (n) => {
+      rightOn('math', sumKey());
+      $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
+      $('#sum').hidden = false;
+      $('#sum .tile--gap').replaceWith(faced('span', 'tile tile--in', n));
+      $('#sum').setAttribute('aria-label', `${aloud(sum.a)} ${OPS[sum.op][1]} ${aloud(sum.b)}, 답은 ${aloud(n)}`);
+      const fresh = !sumsDone();
+      if (fresh) { daily[grade].sums += 1; saveDaily(); }
+      const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
+      playMsg('math', `맞았어요! 답은 ${aloud(n)}.${end}`, 'good');
+      $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
+      if (end) finish('math', `맞았어요! 답은 ${aloud(n)}.`, allDone() ? STAMPED : '');
+      chat('맞았어요! 답은', ...heard(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
+  };
   const numberKey = (n) => {
     const b = faced('button', 'btn', n);
     if (typeof n === 'string') b.setAttribute('aria-label', aloud(n));
@@ -1392,22 +1486,12 @@
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
         return;
       }
-      rightOn('math', sumKey());
-      $('#numbers').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
       b.classList.add('is-right');
-      $('#sum').hidden = false;
-      $('#sum .tile--gap').replaceWith(faced('span', 'tile tile--in', n));
-      $('#sum').setAttribute('aria-label', `${aloud(sum.a)} ${OPS[sum.op][1]} ${aloud(sum.b)}, 답은 ${aloud(n)}`);
-      const fresh = !sumsDone();
-      if (fresh) { daily[grade].sums += 1; saveDaily(); }
-      const end = fresh && sumsDone() ? ` 오늘의 수학 끝!${allDone() ? ' 도장을 받았어요.' : ''}` : '';
-      playMsg('math', `맞았어요! 답은 ${aloud(n)}.${end}`, 'good');
-      $(end ? '#math-go' : '#math-next').focus({ preventScroll: true });
-      if (end) finish('math', `맞았어요! 답은 ${aloud(n)}.`, allDone() ? STAMPED : '');
-      chat('맞았어요! 답은', ...heard(n), ...(end ? [...ENDED('수학'), allDone() && '도장을 받았어요.'] : []));
+      solved(n);
     });
     return b;
   };
+  const sumPad = () => padOf(sum, { right: () => solved(answer()), miss: (m) => { wrongOn('math', sumKey()); playMsg('math', m, 'miss'); }, say: (m) => playMsg('math', m) });
   READ.math = () => talk(sum.tale ? [sum.tale] : [...inWords(sum.a), OPS[sum.op][1], ...inWords(sum.b), '얼마일까요?']);
   $('#math-next').addEventListener('click', () => { if (newDay()) return; newSum(); autoRead('math'); });
   document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', () => { picked = true; newSum(); autoRead('math'); }));
@@ -1416,10 +1500,22 @@
   /* 과목: 하루에 3문제씩, 날마다 다음 묶음으로 넘어갑니다 */
   let subject = SUBJECTS[grade][0];
   let moreAt = 0;
-  const rowAt = () => (startMore() + moreAt) % subject.rows.length;
+  const rowAt = () => { const t = turnOf(subject); return t[(startMore() + moreAt) % t.length]; };
   const moreRow = () => subject.rows[rowAt()];
   const moreKey = () => `m:${subject.id}:${rowAt()}`;
-  const startMore = () => firstIn(subject.id, subject.rows.length, DAILY_MORE);
+  const startMore = () => firstIn(subject.id, turnOf(subject).length, DAILY_MORE);
+  /* 영어는 하루 세 문제가 저마다 다릅니다: 읽고 뜻 고르기, 듣고 고르기, 낱말 순서 맞추기.
+     소리를 낼 수 없는 기기에서는 듣기 대신 읽고 고릅니다. 순서는 설명에 적힌 예문의 첫 문장으로 냅니다 */
+  const firstLine = (row) => {
+    const [, en, ko] = /^([^가-힣]+?)\s+([가-힣0-9].*)$/.exec(row[4]) ?? [];
+    if (!en) return null;
+    const cut = (s) => s.match(/[^.!?]+[.!?]+/g)?.map((x) => x.trim()) ?? [];
+    const [e, k] = [cut(en), cut(ko)];
+    // 영어와 우리말의 문장 수가 같을 때만 첫 문장끼리 짝이 맞습니다
+    const line = e.length === k.length ? e.map((x, i) => [x, k[i]]).find(([x]) => x.split(' ').length > 2) : null;
+    return line && line[0].split(' ').length < 8 ? line : null;
+  };
+  const englishWay = () => (!isEnglish(subject.id) ? '' : moreAt % 3 === 1 && canSpeak ? 'hear' : moreAt % 3 === 2 && firstLine(moreRow()) ? 'order' : 'read');
   const moreLead = () => {
     const n = daily.more[subject.id].length;
     playBar('more', n, DAILY_MORE);
@@ -1432,24 +1528,33 @@
     $(box).replaceChildren(...(story ?? []).map((t) => make('span', '', `${t} `)));
   };
   const drawMore = () => {
-    const [ask, right, w1, w2, , look, story] = moreRow();
+    const [ask, right, w1, w2, , spec, story] = moreRow();
+    // 영어 그림은 뜻을 알려 주므로, 뜻을 물을 때는 맞힌 뒤에 보여 줍니다
+    const look = isEnglish(subject.id) && englishWay() !== 'order' ? '' : spec;
     drawStory('#more-story', story);
     const english = isEnglish(subject.id);
     const pic = ask[0] === '@' ? ask.slice(1) : '';
+    const way = englishWay();
+    $('#more').dataset.way = way;
+    $('#more').classList.toggle('has-line', way === 'order' && !!look);
     $('#more-title').textContent = subject.name;
     $('#more-pic').replaceChildren();
-    $('#more-pic').hidden = !pic && !look;
+    $('#more-pic').hidden = way === 'order' ? !look : !pic && !look;
     $('#more-art').hidden = !!(pic || look || story || english);
     $('#more-art').replaceChildren(artOf(subject.id));
     $('#more').classList.toggle('has-bunny', !pic && !look && !story);
     if (look) { const i = new Image(); i.alt = LOOK.alt(look); i.src = LOOK.src(look); $('#more-pic').append(i); }
-    if (pic) { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
-    $('#more-word').hidden = !english || !!pic;
-    $('#more-word').textContent = english && !pic ? ask : '';
+    if (pic && way !== 'order') { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
+    $('#more-word').hidden = !english || (!!pic && way !== 'order');
+    $('#more-word').textContent = way === 'hear' ? '듣기' : way === 'order' ? '' : english && !pic ? ask : '';
     $('#more-word').disabled = !canSpeak;
-    $('#more-word').lang = 'en';
+    $('#more-word').lang = way === 'hear' ? 'ko' : 'en';
+    $('#more-word').classList.toggle('more__word--hear', way === 'hear');
+    $('#more-word').classList.toggle('more__word--line', way === 'order');
     $('#more-say').hidden = english && !pic && !canSpeak;
-    $('#more-ask').replaceChildren(...worded(!english ? ask : pic ? '그림을 영어로 하면 무엇일까요?' : '무슨 뜻일까요?'));
+    $('#more-choices').setAttribute('aria-label', way === 'order' ? '낱말 고르기' : '답 고르기');
+    if (way === 'order') { drawOrder(); moreLead(); return; }
+    $('#more-ask').replaceChildren(...worded(!english ? ask : way === 'hear' ? (pic ? '잘 듣고, 들은 낱말을 골라요.' : '잘 듣고, 알맞은 뜻을 골라요.') : pic ? '그림을 영어로 하면 무엇일까요?' : '무슨 뜻일까요?'));
     playMsg('more', '');
     playNo('more', daily.more[subject.id].length, DAILY_MORE);
     const all = [right, w1, w2];
@@ -1465,6 +1570,44 @@
   };
   // 예문은 영어 문장과 우리말 뜻이 이어져 있어, 영어 부분만 영어 목소리로 읽습니다
   const inEnglish = (row) => (row[0][0] === '@' ? row[1] : row[0]);
+  // 낱말 순서 맞추기: 낱말을 차례대로 누르면 위에 문장이 이어집니다
+  const drawOrder = () => {
+    const [en, ko] = firstLine(moreRow());
+    const words = en.replace(/[.!?]$/, '').split(' ');
+    const end = en.at(-1);
+    let at = 0;
+    $('#more-word').textContent = '\u00a0';
+    $('#more-ask').replaceChildren(make('span', '', `‘${ko}’`), document.createElement('br'), '영어 문장이 되게 차례대로 눌러요.');
+    playMsg('more', '');
+    playNo('more', daily.more[subject.id].length, DAILY_MORE);
+    $('#more-choices').classList.remove('choices--rows');
+    let mixed = shuffle(words);
+    while (new Set(words).size > 1 && mixed.join() === words.join()) mixed = shuffle(words);
+    $('#more-choices').replaceChildren(...mixed.map((w) => {
+      const b = make('button', 'btn pick', w);
+      b.type = 'button';
+      b.value = w;
+      b.lang = 'en';
+      b.addEventListener('click', () => {
+        if (newDay()) return;
+        if (w !== words[at]) {
+          wrongOn(subject.id, moreKey());
+          b.classList.remove('is-shy');
+          void b.offsetWidth;
+          b.classList.add('is-shy');
+          playMsg('more', at ? '그 낱말은 아직이에요. 다음에 올 낱말을 찾아보세요.' : `첫 낱말은 ‘${words[0][0]}’로 시작해요.`, 'miss');
+          return;
+        }
+        at += 1;
+        b.disabled = true;
+        b.classList.add('is-used');
+        $('#more-word').textContent = words.slice(0, at).join(' ') + (at === words.length ? end : '');
+        playMsg('more', '');
+        if (at === words.length) { $('#more-choices').querySelectorAll('.btn').forEach((x) => { x.classList.remove('is-used'); x.classList.add('is-right'); }); moreRight(); } else $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true });
+      });
+      return b;
+    }));
+  };
   const pickMore = (b, c) => {
     if (newDay()) return;
     const row = moreRow();
@@ -1472,16 +1615,25 @@
     if (c !== row[1]) {
       wrongOn(subject.id, moreKey());
       markMiss(b);
+      if ($('#more').dataset.way === 'hear') { playMsg('more', '괜찮아요. 한 번 더 들어 보세요.', 'miss'); $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true }); READ.more(); return; }
       const again = grade > 2 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?';
       playMsg('more', `괜찮아요. ${again}`, 'miss');
       $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat(again);
       return;
     }
+    b.classList.add('is-right');
+    // 들은 말을 글로도 보여 줍니다
+    if ($('#more').dataset.way === 'hear') { $('#more-word').textContent = inEnglish(row); $('#more-word').lang = 'en'; $('#more-word').classList.remove('more__word--hear'); }
+    if (english && row[5]) { const i = new Image(); i.alt = ''; i.src = LOOK.src(row[5]); $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more').classList.add('has-line'); }
+    moreRight();
+  };
+  const moreRight = () => {
+    const row = moreRow();
+    const english = isEnglish(subject.id);
     rightOn(subject.id, moreKey());
     askedOn(subject.id, rowAt());
     $('#more-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
-    b.classList.add('is-right');
     const did = daily.more[subject.id];
     const fresh = moreAt < DAILY_MORE && !did.includes(moreAt);
     if (fresh) { did.push(moreAt); saveDaily(); }
@@ -1491,9 +1643,9 @@
     $(end ? '#more-go' : '#more-next').focus({ preventScroll: true });
     const over = end && [...ENDED(subject.name), '별 1개를 받았어요.'];
     if (end) finish(subject.id, `맞았어요. ${row[4]}`, '별 1개를 받았어요.');
-    if (english) { if (soundOn() || hears()) sayEnglish(inEnglish(row), over); } else chat('맞았어요!', row[4], ...(over || []));
+    if (english) { if (soundOn() || hears()) sayEnglish($('#more').dataset.way === 'order' ? firstLine(row)[0] : inEnglish(row), over); } else chat('맞았어요!', row[4], ...(over || []));
   };
-  const otherMore = (now) => { const n = subject.rows.length; return (extraOf(subject.id, n, DAILY_MORE, `m:${subject.id}:`, now) - startMore() + n) % n; };
+  const otherMore = (now) => { const t = turnOf(subject); const n = t.length; return (extraOf(subject.id, n, DAILY_MORE, `m:${subject.id}:`, t.indexOf(now), t) - startMore() + n) % n; };
   const firstMore = () => { const n = [...Array(DAILY_MORE).keys()].find((i) => !daily.more[subject.id].includes(i)); return n ?? otherMore(); };
   const openMore = (id) => { subject = SUBJECTS[grade].find((x) => x.id === id) ?? SUBJECTS[grade][0]; moreAt = firstMore(); drawMore(); };
   $('#more-next').addEventListener('click', () => {
@@ -1504,10 +1656,12 @@
     drawMore();
     autoRead('more');
   });
-  $('#more-word').addEventListener('click', () => say($('#more-word').textContent, 'en'));
+  $('#more-word').addEventListener('click', () => ($('#more-word').textContent === '듣기' ? READ.more() : say($('#more-word').textContent, 'en')));
   let told = null;
   READ.more = (pressed) => {
     const row = moreRow();
+    if ($('#more').dataset.way === 'order') { talk(['낱말을 차례대로 눌러 문장을 만들어요.']); return; }
+    if ($('#more').dataset.way === 'hear') { say(inEnglish(row), 'en'); return; }
     if (isEnglish(subject.id)) { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
     // 글은 글이 바뀔 때 한 번만 저절로 읽고, 단추를 누르면 다시 읽습니다
     const tell = row[6] && (pressed || told !== row[6]) ? row[6] : [];
@@ -2249,7 +2403,7 @@
       save({ ...plan, own: [...plan.own, { id, text, when: $('#plan-when').value }] });
     };
   };
-  const tellLevel = () => { $('#level-now').textContent = `지금은 ${grade}학년 ${term()}학기 셈이 나와요. ${josa(SUM_ABOUT[grade][term() - 1], '이에요', '예요')}.`; };
+  const tellLevel = () => { $('#level-now').textContent = `지금은 ${grade}학년 ${term()}학기 ${grade > 2 ? '수학, 사회, 과학이' : '셈이'} 나와요. 셈은 ${josa(SUM_ABOUT[grade][term() - 1], '이에요', '예요')}.`; };
   const drawParent = () => {
     const g = readGift();
     $('#parent-who').textContent = kids.length > 1 || calledBy(kid) ? `${nameOf(me())}의 설정이에요. 고치면 바로 저장돼요.` : '고치면 바로 저장돼요.';
@@ -2846,6 +3000,14 @@
     $('#again-line').replaceChildren(...(q.line ? [...(q.id === 'math' ? drawn(q.line[0]) : [q.line[0]]), gap, q.line[1]] : []));
     playMsg('again', '');
     $('#again-next').hidden = true;
+    const types = !!q.sum && q.g > 3;
+    $('#again-choices').classList.toggle('numbers--pad', types);
+    if (types) {
+      $('#again-choices').classList.remove('choices--rows');
+      $('#again-choices').replaceChildren(padOf(q.sum, { right: () => solvedAgain(q), miss: (m) => { wrongOn('again', againKey); playMsg('again', m, 'miss'); }, say: (m) => playMsg('again', m) }));
+      playMsg('again', PAD_HELP[typesSum(q.sum)]);
+      return;
+    }
     const all = shuffle([q.right, ...q.wrong]);
     $('#again-choices').classList.toggle('choices--rows', needRows(all));
     $('#again-choices').replaceChildren(...all.map((c) => {
@@ -2865,12 +3027,15 @@
       chat('다른 답을 골라 볼까요?');
       return;
     }
+    b.classList.add('is-right');
+    solvedAgain(q);
+  };
+  const solvedAgain = (q) => {
     const slipped = slips.again === againKey;
     const box = slipped ? 0 : (dict('missed')[againKey]?.[0] ?? 0) + 1;
     saveMissed(againKey, box);
     rightOn('again', againKey);
     $('#again-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
-    b.classList.add('is-right');
     if (q.line) $('#again-line .blank').replaceWith((q.id === 'math' ? faced : make)('span', 'blank blank--in', q.right));
     playMsg('again', `맞았어요! ${q.id === 'word' || (q.id === 'math' && q.line) ? '' : `${q.tell} `}${box >= GAPS.length ? '이제 완전히 알아요!' : `${sayDay(later(iso(new Date()), GAPS[box]))}에 한 번 더 풀어요.`}`, 'good');
     playBar('again', againToday(), againToday() + againLeft());
@@ -3342,8 +3507,7 @@
     // 이야기로 된 셈은 보름 뒤에 화면에 나올 것을 미리 싣습니다
     if (on('math')) add('이야기로 된 수학', 'sheet__one', [15, 16].map((n) => sheetItem(itemOf(taleNow(n).key))));
     SUBJECTS[grade].filter((x) => on(x.id)).forEach((x) => {
-      const n = x.rows.length;
-      const items = Array.from({ length: DAILY_MORE }, (_, i) => itemOf(`m:${x.id}:${(firstIn(x.id, n, DAILY_MORE) + i) % n}`));
+      const items = todayOf(x).map((i) => itemOf(`m:${x.id}:${i}`));
       // 같은 글에 딸린 물음은 글을 한 번만 싣습니다
       add(x.name, items.some((q) => q.story) ? 'sheet__one' : 'sheet__two', items.map((q, i) => sheetItem(q.story && items[i - 1]?.story?.join() === q.story.join() ? { ...q, story: null } : q)));
     });
@@ -4438,7 +4602,7 @@
   const offline = 'serviceWorker' in navigator && 'caches' in window;
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'high', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다

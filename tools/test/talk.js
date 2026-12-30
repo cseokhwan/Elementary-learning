@@ -1,5 +1,5 @@
 const G=(process.env.G||'1,2,3').split(',').map(Number),L=' abcdef';
-const {chromium}=require('playwright');const fs=require('fs');const U=process.env.U||'http://localhost:8123/';let n=0,bad=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;console.log('FAIL',t,x)}};
+const {chromium}=require('./pad.js');const fs=require('fs');const U=process.env.U||'http://localhost:8123/';let n=0,bad=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;console.log('FAIL',t,x)}};
 const T=Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(__dirname+'/../voice/work/all.json')).path).map(([t,f])=>[f,t]));
 (async()=>{const b=await chromium.launch(U.startsWith('https')&&process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{});
 const mk=async(g,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul',serviceWorkers:'block',reducedMotion:'reduce'});const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>ok('error',0,e.message));await p.route('**/sounds/**',r=>r.abort());await p.route('**/images/**',r=>r.abort());
@@ -9,7 +9,7 @@ if(!localStorage.grade){localStorage.grade=g;localStorage.gradeAt=5;localStorage
 const texts={};const all=[];
 const crawl=async(g,from,to)=>{const p=await mk(g,{wait:0});for(let d=from;d<to;d++){await p.clock.setFixedTime(new Date(Date.UTC(2026,11,28+d,3)));await p.goto(U+'#word');await p.evaluate(()=>{const g=localStorage.grade;localStorage.clear();localStorage.grade=g;localStorage.gradeAt=5;localStorage.shown='9999'});await p.reload();
 await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const q=s=>document.querySelector(s);const vis=e=>e&&!e.hidden&&e.offsetParent;const settle=async()=>{let k=-1;while(k!==P.length+V.length){k=P.length+V.length;await w(12)}if(q('#cheer').open)q('#cheer').close()};
-const solve=async(box,say,next,times)=>{for(let i=0;i<times;i++){if(say&&vis(q(say))){q(say).click();await settle()}for(let k=0;k<14;k++){const x=[...document.querySelectorAll(box+' button:not(:disabled)')];if(!x.length||document.querySelector(box+' .is-right'))break;x[0].click();await settle()}if(q(next)){q(next).click();await settle()}}};
+const solve=async(box,say,next,times)=>{for(let i=0;i<times;i++){if(say&&vis(q(say))){q(say).click();await settle()}window.solvePad();await settle();for(let k=0;k<14;k++){const x=[...document.querySelectorAll(box+' button:not(:disabled)')];if(!x.length||document.querySelector(box+' .is-right'))break;x[0].click();await settle()}if(q(next)){q(next).click();await settle()}}};
 q('#word-big').click();await settle();for(const t of document.querySelectorAll('#word-tiles .tile--say')){t.click();await settle()}await solve('#word-choices','#word-say','#word-next',7);
 location.hash='#math';await w(30);await solve('#numbers',null,'#math-next',5);
 for(const a of [...document.querySelectorAll('#study-list a')].map(x=>x.getAttribute('href')).filter(h=>!['#word','#math','#dictation','#again'].includes(h))){location.hash=a;await w(30);await solve('#more-choices','#more-say','#more-next',3)}});

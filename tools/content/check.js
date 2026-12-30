@@ -45,7 +45,7 @@ console.log('bad', bad);
 process.exitCode = bad ? 1 : 0;
 
 // 셈으로 만든 ‘도형과 규칙’: 보기가 겹치지 않는지, 묻는 말이 되풀이되지 않는지
-for (const f of ['more', 'look', 'plus', 'read', 'high']) require(`../../public/js/${f}.js`);
+for (const f of ['more', 'look', 'plus', 'read', 'half3', 'half4', 'half5', 'half6', 'high', 'pic']) require(`../../public/js/${f}.js`);
 let looks = 0;
 const asked = new Set();
 for (const g of [4, 5, 6]) {
@@ -64,6 +64,23 @@ for (const g of [4, 5, 6]) {
   if (process.argv.includes('--show')) rows.forEach((r, i) => console.log(`${g}-${i} ${r.join(' | ')}`));
 }
 console.log('도형', looks, '전체 bad', bad);
+
+// 두 학기로 나눈 사회와 과학: 학기마다 90문제인지, 칸과 보기가 맞는지, 앞 문제와 겹치지 않는지
+const { MORE, LOOK } = window;
+for (const s of Object.values(MORE.subjects).flat()) {
+  const [id, , rows] = s;
+  const turns = MORE.turns[id];
+  if (turns) {
+    if (turns.some((t) => t.length !== 90) || new Set(turns.flat()).size !== 180 || rows.length !== 180) say('학기', id, turns.map((t) => t.length), rows.length);
+    if (new Set(rows.map((r) => r[0])).size !== 180) say('되풀이', id);
+    rows.forEach((r, i) => { if (r.slice(0, 5).some((x) => !x?.trim()) || new Set(r.slice(1, 4)).size !== 3) say('줄', id, i, r); });
+  }
+  // 정답이 늘 가장 길면 읽지 않고도 맞힙니다
+  const long = rows.filter((r) => r[1].length > Math.max(r[2].length, r[3].length)).length / rows.length;
+  if (long > 0.34) say('정답이 긴 문제가 많음', id, `${Math.round(long * 100)}%`);
+}
+if (LOOK.lost.length) say('그림의 짝이 없음', LOOK.lost);
+for (const r of Object.values(MORE.subjects).flat().flatMap((s) => s[2])) if (/^[a-z]\//.test(r[5] ?? '') && !require('fs').existsSync(`${__dirname}/../../public/images/${r[5]}.webp`)) say('그림 파일이 없음', r[5]);
 
 // 이야기로 된 셈: 학기마다 30개, 셈에 나온 수가 이야기에도 있는지. 도형 이름이나 ‘일주일’처럼 말로 나오는 수는 WORDS에 둡니다
 require('../../public/js/tale.js');

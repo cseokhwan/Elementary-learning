@@ -1,5 +1,5 @@
 const G=(process.env.G||'1,2,3').split(',').map(Number),L=' abcdef';
-const {chromium}=require('playwright');const fs=require('fs');const U=process.env.U||'http://localhost:8123/';let n=0,bad=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;console.log('FAIL',t,x)}};
+const {chromium}=require('./pad.js');const fs=require('fs');const U=process.env.U||'http://localhost:8123/';let n=0,bad=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;console.log('FAIL',t,x)}};
 const all=JSON.parse(fs.readFileSync(__dirname+'/../voice/work/all.json')).path;const D={};for(const [t,f] of Object.entries(all))D[f.split('/').pop().replace('.mp3','')]=t;
 const bank=require('./dup.js');const WR={};
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required'],...(U.startsWith('https')&&process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{})});
@@ -11,7 +11,7 @@ HTMLMediaElement.prototype.play=function(){const u=N.get(this.src)||this.src;if(
 await p.goto(U+(o.h||'#word'));await p.waitForTimeout(300);
 p.played=async()=>{await p.clock.runFor(6000);return(await p.evaluate(()=>P.splice(0))).map(k=>D[k]??k)};
 p.go=async h=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(150)};
-p.solve=async()=>p.evaluate(async W=>{const tab=document.documentElement.dataset.tab;const box={word:'#word-choices',math:'#numbers',more:'#more-choices',again:'#again-choices'}[tab];for(const x of [...document.querySelectorAll(box+' .btn')]){if(x.disabled)continue;x.click();if(document.querySelector(box+' .is-right'))break}});
+p.solve=async()=>p.evaluate(async W=>{const tab=document.documentElement.dataset.tab;const box={word:'#word-choices',math:'#numbers',more:'#more-choices',again:'#again-choices'}[tab];window.solvePad();if(document.querySelector(box+' .is-right'))return;for(const x of [...document.querySelectorAll(box+' .btn')]){if(x.disabled)continue;x.click();if(document.querySelector(box+' .is-right'))break}});
 p.endOpen=()=>p.evaluate(()=>document.querySelector('#end').open?[...document.querySelectorAll('#end h2,#end p')].filter(x=>!x.hidden).map(x=>x.textContent).join('|')+'>'+document.querySelector('#end-go').textContent:'');
 p.sig=()=>p.evaluate(()=>{const t=document.documentElement.dataset.tab;return t==='word'?(document.querySelector('.quiz__photo img')?.getAttribute('src')||'')+document.querySelector('#word-hint').textContent+document.querySelector('#word-tiles').textContent:t==='math'?document.querySelector('#sum').getAttribute('aria-label'):(document.querySelector('#more-pic img')?.getAttribute('src')||'')+document.querySelector('#more-word').textContent+document.querySelector('#more-ask').textContent+document.querySelector('#more-pic').innerHTML});return p};
 const SUB={1:['look-a','read-a','life-a','nature-a'],2:['look-b','read-b','life-b','nature-b'],3:['look-c','read-c','english','social','science'],...Object.fromEntries([4,5,6].map(g=>[g,['look','read','english','social','science'].map(x=>x+'-'+L[g])]))};

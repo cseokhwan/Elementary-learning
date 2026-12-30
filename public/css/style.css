@@ -281,6 +281,45 @@ body[data-room] { background: var(--room); }
 .numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); }
 .numbers--four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .play .numbers .btn { padding: 0; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+/* the answer pad for grades 4 to 6: the child types the answer, a fraction has its own top and bottom boxes */
+.numbers--pad, .play .choices.numbers--pad { display: block; }
+.pad { display: grid; gap: var(--space-sm); }
+.pad__line { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 60px; }
+.pad__box { min-width: 132px; min-height: 56px; padding: 0 var(--space-sm); border: 2px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-card); color: var(--color-ink); font: 700 1.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; cursor: pointer; }
+.pad__box:empty::before { content: attr(data-name); color: var(--color-ink-2); font-size: 1rem; }
+.pad__box.is-on { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.pad__box.is-right { border-color: var(--color-accent); background: var(--color-mint); }
+.pad__line--left .pad__box, .pad__line--frac .pad__box { min-width: 96px; }
+.pad__dots { font: 700 1.5rem/1 var(--font-display); }
+.pad__frac { display: grid; gap: 5px; }
+.pad__frac .pad__box { min-height: 44px; font-size: 1.5rem; }
+.pad__frac .pad__box:first-child { position: relative; }
+.pad__frac .pad__box:first-child::after { content: ""; position: absolute; right: -6px; bottom: -6px; left: -6px; height: 3px; background: var(--color-ink); }
+.pad__keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); }
+.pad__keys .pad__more { grid-column: span 1; }
+.pad__keys .pad__ok { grid-column: span 3; }
+.pad__keys--two .pad__more { grid-column: span 2; }
+.play .pad__keys .pad__more, .play .pad__keys .pad__ok { font-size: 1.0625rem; }
+.play .choices .pad__keys .btn { --stock: var(--room); --pen: transparent; min-height: 56px; padding: 0; font: 700 1.75rem/1.2 var(--font-display); }
+.play .choices .pad__keys .pad__more, .play .choices .pad__keys .pad__ok { font-size: 1.0625rem; }
+.play .pad__keys .pad__ok:not(:disabled) { --stock: var(--color-accent); --pen: transparent; color: var(--color-accent-ink); }
+/* the message stands above the boxes so a wrong answer is seen without scrolling */
+.play__sheet:has(.pad) > .say { order: -1; min-height: 1.5em; text-align: center; }
+.play__sheet:has(.pad) > .play__ask, .play__sheet:has(.pad) > .again__line { order: -2; }
+/* english: a listening card and a sentence line that fills in word by word */
+.more__word--hear::before { content: ""; display: block; width: 44px; height: 44px; margin: 0 auto var(--space-2xs); background: var(--color-accent); clip-path: polygon(22% 8%, 92% 50%, 22% 92%); }
+.more__word--line { min-width: min(100%, 420px); }
+#more .more__word:is(.more__word--hear, .more__word--line)::after { content: none; }
+/* a picture above the sentence card */
+.has-line .play__scene { align-content: end; }
+.has-line .play__scene .play__pic { bottom: 116px; }
+.has-line .play__scene .more__word { align-self: end; }
+#more[data-way="order"] .choices { display: flex; flex-wrap: wrap; justify-content: center; }
+#more[data-way="order"] .pick { flex: 0 1 auto; min-width: 72px; padding-inline: var(--space-md); }
+#more .pick.is-used { opacity: 0.35; }
+#more .pick.is-shy { animation: shy 0.32s ease-out; }
+@keyframes shy { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { #more .pick.is-shy { animation: none; } }
 .more__word { position: relative; z-index: 1; max-width: 100%; min-height: 104px; padding: var(--space-md) var(--space-2xl); border: 0; border-radius: var(--radius-room); background: var(--color-card); color: var(--color-ink); font: 700 clamp(1.75rem, 3vw, 2.75rem)/1.25 var(--font-display); overflow-wrap: anywhere; }
 .story { width: 100%; max-width: 34rem; padding: var(--space-lg); border-radius: var(--radius-room); background: var(--color-card); font-size: 1.375rem; line-height: 1.75; }
 .tale { width: 100%; max-width: 30rem; margin: 0; padding: var(--space-lg); border-radius: var(--radius-room); background: var(--color-card); font: 700 1.625rem/1.6 var(--font-display); word-break: keep-all; }
@@ -1400,4 +1439,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "980bac7b71"; }
+:root { --build: "efff4a9952"; }
