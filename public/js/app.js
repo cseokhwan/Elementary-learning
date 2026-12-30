@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('9b3f51216f');
+(window.BUILD ??= []).push('980bac7b71');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1343,9 +1343,11 @@
   const oldSums = () => { const x = dict('sums'); const old = Array.isArray(x.old) ? x.old : []; return x.day === today() ? old : [Array.isArray(x.seen) ? x.seen : [], ...old].slice(0, 3); };
   const keepSums = (seen) => store.set('sums', { day: today(), old: oldSums(), seen });
   const sawSum = (k) => keepSums([...new Set([...seenSums(), k])]);
+  // 이야기로 나오는 셈도 같은 셈이니, 오늘 것은 다시 내지 않고 앞뒤 사흘 것은 되도록 뺍니다
+  const taleSum = (n) => { const q = taleNow(n); return `s:${grade}:${q.a}${q.op}${q.b}`; };
   const freshSum = (op) => {
-    const seen = new Set([...seenSums(), ...Object.entries(dict('missed')).filter(([, m]) => m[0] < GAPS.length).map(([k]) => k)]);
-    const old = new Set(oldSums().flat());
+    const seen = new Set([...seenSums(), taleSum(0), ...Object.entries(dict('missed')).filter(([, m]) => m[0] < GAPS.length).map(([k]) => k)]);
+    const old = new Set([...oldSums().flat(), ...[-3, -2, -1, 1, 2, 3].map(taleSum)]);
     for (let i = 0; i < 4000; i += 1) {
       sum = randomSum(op, grade);
       if (!seen.has(sumKey()) && (i >= 2000 || !old.has(sumKey()))) { sawSum(sumKey()); return sum; }
