@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('4df6ed6eee');
+(window.BUILD ??= []).push('d14dd8739f');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -765,7 +765,7 @@
     return e;
   });
   // ‘5분의 2’, ‘1과 4분의 3’처럼 글로 적은 분수도 위아래로 보여 줍니다
-  const worded = (t) => drawn(String(t).replace(/(?<![\d.])(?:(\d+)[과와] )?(\d+)분의 (\d+)/g, (_, w, d, n) => `${w ? `${w}_` : ''}${n}/${d}`));
+  const worded = (t) => drawn(String(t).replace(/(\d) 대 (?=\d)/g, '$1\u00a0대\u00a0').replace(/(?<![\d.])(?:(\d+)[과와] )?(\d+)분의 (\d+)/g, (_, w, d, n) => `${w ? `${w}_` : ''}${n}/${d}`));
   const written = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...worded(t)); return e; };
   const faced = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...drawn(t)); return e; };
   /* 이야기로 된 셈: tale.js에 한 줄씩 ‘셈|이야기’로 적혀 있습니다. 학기마다 30개라 한 달 동안 겹치지 않습니다 */
@@ -2707,12 +2707,13 @@
   if (kids.length > 1 && store.get('whoDay', '') !== today()) { store.set('whoDay', today()); showWho(); }
 
   /* 달력: 아이마다 적은 일정과 공휴일, 켜 두면 예비초 준비. 일정의 글은 이 기기에만 둡니다 */
-  const { holidays: HOLIDAYS, prep: PREP } = window.CAL;
+  const { holidays: HOLIDAYS, always: ALWAYS, prep: PREP } = window.CAL;
   const WEEK = '일월화수목금토';
   const sayDay = (s) => { const d = dateOf(s); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const sayFull = (s) => `${sayDay(s)} ${WEEK[dateOf(s).getDay()]}요일`;
   const sayTime = (t) => { const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; };
-  const holiday = (s) => HOLIDAYS[s.slice(0, 4)]?.[s.slice(5)] ?? '';
+  const LAST_YEAR = Math.max(...Object.keys(HOLIDAYS));
+  const holiday = (s) => (HOLIDAYS[s.slice(0, 4)] ?? (s.slice(0, 4) > LAST_YEAR ? ALWAYS : {}))[s.slice(5)] ?? '';
   const eventsOf = (id) => { const v = store.get('events', [], id); return Array.isArray(v) ? v.filter((e) => e && typeof e.t === 'string' && isDay(e.d)) : []; };
   const falls = (e, s) => e.d === s || (s > e.d && ((e.r === 'w' && dateOf(e.d).getDay() === dateOf(s).getDay()) || (e.r === 'y' && e.d.slice(5) === s.slice(5))));
 
@@ -2766,7 +2767,7 @@
     const now = iso(new Date());
     $('#cal-title').textContent = `${y}년 ${m}월`;
     $('#cal-none').hidden = !!HOLIDAYS[y];
-    $('#cal-none').textContent = `${y}년 공휴일은 아직 넣지 않았어요.`;
+    $('#cal-none').textContent = y > LAST_YEAR ? `${y}년은 설날, 추석, 부처님 오신 날과 대체공휴일을 아직 넣지 않았어요.` : `${y}년 공휴일은 넣지 않았어요.`;
     const first = new Date(y, m - 1, 1).getDay();
     const size = new Date(y, m, 0).getDate();
     $('#cal-days').replaceChildren(...Array.from({ length: size }, (_, i) => {

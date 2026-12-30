@@ -128,7 +128,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 
 .quiz__big:enabled, .more__word:enabled { cursor: pointer; }
 /* 누르면 소리가 나는 곳이라는 표시 */
-.quiz__big:enabled::after, .more__word:enabled::after { content: ""; position: absolute; right: var(--space-sm); bottom: var(--space-sm); width: 24px; height: 24px; background: var(--color-accent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat; }
+.quiz__big:enabled::after, .more__word:enabled::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; background: var(--color-accent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat; }
 .quiz__big:enabled:active, .more__word:enabled:active { color: var(--color-accent); }
 .topic__jamo { display: grid; place-items: center; width: 40px; height: 40px; background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-accent-2); font: 700 1.5rem/1 var(--font-display); }
 .topic__syl { background: var(--color-accent); color: var(--color-accent-ink); }
@@ -845,7 +845,7 @@ select.field { width: auto; }
 .check input { flex-shrink: 0; width: 28px; height: 28px; margin: 0; accent-color: var(--color-mint-deep); }
 .plan { margin: 0; padding: 0; list-style: none; }
 .plan__own { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xs); }
-[role="status"]:empty:not(.say) { display: none; }
+[role="status"]:empty:not(.say), #album-msg:empty { display: none; }
 
 /* cheers */
 .cheer { width: min(30rem, calc(100% - 2 * var(--space-md))); max-height: calc(100dvh - 2 * var(--space-md)); padding: var(--space-lg); border: 0; border-radius: var(--radius-card); background: var(--color-card); color: var(--color-ink); box-shadow: var(--shadow-card); text-align: center; overflow: hidden auto; }
@@ -1446,4 +1446,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "4df6ed6eee"; }
+:root { --build: "d14dd8739f"; }

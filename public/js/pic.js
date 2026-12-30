@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('4df6ed6eee');
+(window.BUILD ??= []).push('d14dd8739f');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 아래에서 그리는 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -526,7 +526,8 @@ N극과 N극을 가까이=mag SN NS
 나침반 바늘은=needle
 빨간 바늘 끝=needle
 나침반 옆에 자석=needle
-둥근 고리 자석=mag ring
+나침반의 바늘이 늘=needle
+고리 자석을 막대에=mag ring
 가위에서 자석에=w/scissors
 강 위쪽에서 많이 볼=river up
 강 아래쪽에서=river down
