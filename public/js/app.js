@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('80745391fc');
+(window.BUILD ??= []).push('c3c0520327');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -4174,6 +4174,11 @@
       x.hidden = (kind && kind !== x.dataset.site) || rows.every((li) => li.hidden);
     });
   };
+  // 앱 받는 단추는 이 기기에 맞는 가게만 보여 줍니다. 컴퓨터에서는 둘 다 둡니다
+  const shop = /Android/.test(navigator.userAgent) ? 'android' : /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'apple' : '';
+  if (shop) document.querySelectorAll('.place__get a').forEach((a) => {
+    if (a.dataset.shop !== shop) a.remove(); else a.textContent = shop === 'android' ? '구글 플레이에서 받기' : '앱 스토어에서 받기';
+  });
   $('#sites').addEventListener('change', (e) => { if (e.target.id === 'site-mine') store.set('siteAll', !e.target.checked); drawSites(); });
 
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
