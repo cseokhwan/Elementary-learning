@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c02c8ad965');
+(window.BUILD ??= []).push('c110a37bd6');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 아래에서 그리는 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -1074,7 +1074,7 @@ dangerous=s/sea-12`,
     // 3~6학년에서 물음의 낱말로 고르기 어려운 것
     'social': `태어나는 아이의 수=people
 강을 건너려고=w/duck
-오늘날 빨래판과=w/socks
+오늘날 빨래판과=k/washboard
 옛이야기나 땅 이름=i/story
 내가 있는 곳을 알려=i/map
 나와 다른 점을 옳지=i/link
@@ -1342,7 +1342,7 @@ dangerous=s/sea-12`,
 게=s/sea-3 새우=s/sea-4 문어=s/sea-5 오징어=s/sea-6 거북=s/sea-7 거북이=s/sea-7 고래=s/sea-9 돌고래=s/sea-10 상어=s/sea-12 악어=s/sea-13 대왕고래=s/sea-9
 딸기=s/snack-0 수박=s/snack-1 바나나=s/snack-2 포도=s/snack-3 피자=s/snack-17 햄버거=s/snack-18 사과=w/apple 당근=w/carrot 토마토=w/tomato 오이=w/cucumber 가지=w/eggplant 레몬=w/lemon 우유=w/milk
 송편=k/songpyeon 떡국=k/tteokguk 김치=k/kimchi 카네이션=k/carnation 태극기=k/flag 거북선=k/turtle 솔방울=k/pinecone 화석=k/fossil 현미경=k/microscope 온도계=k/thermometer 돋보기=k/lens 거울=k/mirror 투표=k/vote 은행=k/bank 국회=k/assembly 법원=k/court 시장=k/market 공장=k/factory
-뼈=k/skeleton 비누=h/soap 피아노=w/piano 기차=s/ride-10 버스=s/ride-3 자전거=s/ride-0 비행기=s/ride-16 택시=s/ride-4 소방차=s/ride-5 구급차=s/ride-6 경찰차=s/ride-7 트럭=s/ride-9 헬리콥터=s/ride-15 로켓=s/ride-18 풍차=s/town-1 이글루=s/town-2 등대=s/town-4 한옥=s/town-0 박물관=s/town-11 시소=s/toy-9 그네=s/toy-8 팽이=s/toy-2 연=s/toy-4`.split(/\s+/).map((x) => x.split('=')));
+뼈=k/skeleton 세탁기=k/washer 비누=h/soap 피아노=w/piano 기차=s/ride-10 버스=s/ride-3 자전거=s/ride-0 비행기=s/ride-16 택시=s/ride-4 소방차=s/ride-5 구급차=s/ride-6 경찰차=s/ride-7 트럭=s/ride-9 헬리콥터=s/ride-15 로켓=s/ride-18 풍차=s/town-1 이글루=s/town-2 등대=s/town-4 한옥=s/town-0 박물관=s/town-11 시소=s/toy-9 그네=s/toy-8 팽이=s/toy-2 연=s/toy-4`.split(/\s+/).map((x) => x.split('=')));
   LOOK.named = (word) => NAMED[word] ?? '';
   LOOK.trio = (row) => { const t = row[5] ? [] : row.slice(1, 4).map((w) => NAMED[w]); return t.length === 3 && t.every(Boolean) && new Set(t).size === 3 ? t.sort() : null; };
   Object.entries(MORE_PICS).forEach(([id, v]) => { PICS[id] = [PICS[id], v].filter(Boolean).join('\n'); });
