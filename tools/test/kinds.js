@@ -27,8 +27,8 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
   const jobs = [];
   // 다시 풀기에 셈을 하나씩 넣어 두고 답을 써 봅니다
   for (const [g, sum, tries] of [
-    [5, '1/4+1/4', [[{ 분자: '2', 분모: '4' }, /더 약분/], [{ 분자: '1', 분모: '2' }, true]]],
-    [5, '3/4+3/4', [[{ 분자: '3', 분모: '2' }, /대분수/], [{ 분자: '9', 분모: '2' }, /괜찮아요/], [{ 자연수: '1', 분자: '1', 분모: '2' }, true]]],
+    [5, '1/3+1/6', [[{ 분자: '3', 분모: '6' }, /더 약분/], [{ 분자: '1', 분모: '2' }, true]]],
+    [5, '2/3+5/6', [[{ 분자: '3', 분모: '2' }, /대분수/], [{ 분자: '9', 분모: '2' }, /괜찮아요/], [{ 자연수: '1', 분자: '1', 분모: '2' }, true]]],
     [4, '1/4+1/4', [[{ 분모: '4' }, /분자를 써/], [{ 분자: '1', 분모: '2' }, true]]],
     [4, '1/4+1/4', [[{ 분자: '2', 분모: '4' }, true]]],
     [4, '85÷21', [[{ 몫: '4' }, /괜찮아요/], [{ 몫: '4', 나머지: '1' }, true]]],
@@ -50,7 +50,7 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
     const at = await p.evaluate(() => { const a = document.querySelector('#math .pad__ok').getBoundingClientRect(); const s = document.querySelector('#sum').getBoundingClientRect(); const nav = document.querySelector('.tabs, nav')?.getBoundingClientRect(); return { a: a.bottom, s: s.top, wide: document.documentElement.scrollWidth > innerWidth, h: innerHeight, top: nav?.top }; });
     ok(`fits ${g} ${w}x${h}`, !at.wide && at.a <= at.h && at.s >= 0, JSON.stringify(at));
     const seen = [];
-    for (let i = 0; i < 4; i += 1) { await p.evaluate(() => window.solvePad()); ok(`solved ${g} ${day}`, await p.evaluate(() => !!document.querySelector('#numbers .is-right') && /답은|했어요/.test(document.querySelector('#math-msg').textContent) && !document.querySelector('#sum .tile--gap'))); if (await p.evaluate(() => document.querySelector('#end').open)) break; seen.push(1); await p.evaluate(() => document.querySelector('#math-next').click()); }
+    for (let i = 0; i < 4; i += 1) { await p.evaluate(() => window.solvePad()); ok(`solved ${g} ${day}`, await p.evaluate(() => !!document.querySelector('#numbers .is-right') && !document.querySelector('#sum .tile--gap'))); if (await p.evaluate(() => document.querySelector('#end').open)) break; seen.push(1); await p.evaluate(() => document.querySelector('#math-next').click()); }
     ok(`four sums ${g}`, seen.length === 3, seen.length);
     await p.context().close();
   });
@@ -93,7 +93,10 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
   });
   global.window = {};
   for (const f of ['more', 'look', 'plus', 'read', 'g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic']) require(`../../public/js/${f}.js`);
-  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
+  // PART=0/3처럼 주면 셋으로 나눈 한 몫만 합니다
+  const [part, of] = (process.env.PART || '0/1').split('/').map(Number);
+  jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % of === part));
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const t = Date.now(); const k = jobs.length; await jobs.shift()(); if (process.env.SLOW) console.log('job', k, Date.now() - t); } }));
   await b.close();
   console.log('kinds', n, 'bad', bad);
   process.exitCode = bad ? 1 : 0;

@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('efff4a9952');
+(window.BUILD ??= []).push('eefb588f2e');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1425,7 +1425,9 @@
       if (over || newDay()) return;
       const { v, say: tell } = read();
       if (tell) { on.say(tell); return; }
-      if (v === right) { over = true; show(); boxes.forEach((b) => b.classList.add('is-right')); wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; }); on.right(); return; }
+      // 4학년은 약분을 아직 배우지 않아 답을 그대로 두지만, 더 약분해서 쓴 답도 맞습니다
+      const same = kind === 'frac' && (() => { const [[n, d], [x, y]] = [v, right].map(ratio); const bottom = (s) => Number(s.split('/')[1] ?? 1); return n * y === x * d && !(typed[1] && Number(typed[1]) >= Number(typed[2])) && bottom(v) <= bottom(right); })();
+      if (v === right || same) { over = true; show(); boxes.forEach((b) => b.classList.add('is-right')); wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; }); on.right(); return; }
       if (kind === 'frac') {
         const [[n, d], [x, y]] = [v, right].map(ratio);
         if (n * y === x * d) { on.say(Number(typed[1]) >= Number(typed[2]) && typed[2] ? '크기는 맞아요! 가분수를 대분수나 자연수로 바꿔 써 보세요.' : '크기는 맞아요! 더 약분해서 써 보세요.'); return; }
@@ -1539,13 +1541,13 @@
     $('#more').classList.toggle('has-line', way === 'order' && !!look);
     $('#more-title').textContent = subject.name;
     $('#more-pic').replaceChildren();
-    $('#more-pic').hidden = way === 'order' ? !look : !pic && !look;
+    $('#more-pic').hidden = way === 'order' ? !look : way === 'hear' || (!pic && !look);
     $('#more-art').hidden = !!(pic || look || story || english);
     $('#more-art').replaceChildren(artOf(subject.id));
     $('#more').classList.toggle('has-bunny', !pic && !look && !story);
     if (look) { const i = new Image(); i.alt = LOOK.alt(look); i.src = LOOK.src(look); $('#more-pic').append(i); }
-    if (pic && way !== 'order') { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
-    $('#more-word').hidden = !english || (!!pic && way !== 'order');
+    if (pic && way === 'read') { const i = new Image(); i.alt = '영어로 무엇일까요? 그림'; i.width = 480; i.height = 416; watch(i); i.src = wordPic(pic); $('#more-pic').append(i); }
+    $('#more-word').hidden = !english || (!!pic && way === 'read');
     $('#more-word').textContent = way === 'hear' ? '듣기' : way === 'order' ? '' : english && !pic ? ask : '';
     $('#more-word').disabled = !canSpeak;
     $('#more-word').lang = way === 'hear' ? 'ko' : 'en';
@@ -1625,7 +1627,8 @@
     b.classList.add('is-right');
     // 들은 말을 글로도 보여 줍니다
     if ($('#more').dataset.way === 'hear') { $('#more-word').textContent = inEnglish(row); $('#more-word').lang = 'en'; $('#more-word').classList.remove('more__word--hear'); }
-    if (english && row[5]) { const i = new Image(); i.alt = ''; i.src = LOOK.src(row[5]); $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more').classList.add('has-line'); }
+    const seen = row[0][0] === '@' ? wordPic(row[0].slice(1)) : row[5] && LOOK.src(row[5]);
+    if (english && seen && $('#more-pic').hidden) { const i = new Image(); i.alt = ''; i.src = seen; $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more').classList.add('has-line'); }
     moreRight();
   };
   const moreRight = () => {
