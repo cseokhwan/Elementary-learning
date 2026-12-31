@@ -110,7 +110,15 @@ def korea(k=None,lat=None):
         P=[Q(*a) for a in RANGE];tube([(x,y,.45) for x,y in P],.05,'RR');pin(*Q(125.9,39.2),.21,s=1.1)
     return(0,-5.4,8.2)
 WP=lambda lo,l:((float(lo)+180)*1.2,(84-float(l))*1.25)
+def near_(v):
+    # 작은 나라는 둘레만 크게 보여 주고, 물음표는 바다에 둡니다
+    lo,hi,la,lb,q,t={'이탈리아':(-3,31,33,50,(4.6,38.3),(11.3,43.6)),'인도':(44,124,-8,42,(63,8),(77,19)),'뉴질랜드':(106,180,-52,-4,(158,-40),(170.5,-43.6)),'칠레':(-122,-22,-58,6,(-93,-30),(-70.5,-27))}[v]
+    x0,y0=WP(lo,lb);x1,y1=WP(hi,la);w,h=x1-x0,y1-y0;K=min(6.0/w,4.2/h);T=lambda x,y:((x-(x0+x1)/2)*K,((y0+y1)/2-y)*K);B=sbox(x0+w*.012,y0+h*.018,x1-w*.012,y1-h*.018)
+    g=soft(shp(DATA['land']),.2).intersection(B);n=soft(shp(DATA['nation'][v]),.12);box(0,0,-.16,w*K+.2,h*K+.2,.32,'SB',.1);box(0,0,-.02,w*K,h*K,.12,'SE',.04)
+    slab(g.buffer(.09/K*1.0).intersection(sbox(x0+.3,y0+.3,x1-.3,y1-.3)),T,.05,.07,'BE',.012);slab(g,T,.115,.13,'LA',.022);slab(n.intersection(B),T,.14,.22,'RR',.03)
+    a,b=T(*WP(*q)),T(*WP(*t));tube([(*a,.55),(*b,.36)],.04,'N',False);ball(*b,.36,.07,'N');ask(*a,.62,.36,.72);return(0,-5,8)
 def world(k=None,v=None):
+    if k=='c' and v!='러시아':return near_(v)
     K=1/60;T=lambda x,y:((x-216)*K,(106-y)*K);g=soft(shp(DATA['land']).intersection(sbox(0,0,432,212)),.35)
     box(0,0,-.16,7.36,3.7,.32,'SB',.1);box(0,0,-.02,7.16,3.5,.12,'SE',.04);cold=sbox(0,170,432,212).union(Polygon([(125,-5),(205,-5),(205,20),(163,32),(148,22),(138,10)]))
     ice=g.intersection(cold);land=g.difference(cold);slab(land.buffer(1.1).union(ice.buffer(.8)).intersection(sbox(1,1,431,211)),T,.05,.07,'BE',.012);slab(land,T,.115,.13,'LA',.022);slab(ice,T,.115,.13,'W',.022)
@@ -187,7 +195,7 @@ PL=[('SI',.13),('VE',.2),('E',.22),('RE',.16),('JU',.5),('ST',.4),('UR',.29),('N
 PAL.update(SI=(186,170,154),VE=(238,196,122),RE=(222,108,72),JU=(226,178,130),J2=(196,130,92),ST=(238,214,150),UR=(158,216,224),NE=(84,124,214))
 def planet(n=None):
     panel(6.6,3.4);dots(6.6,3.4,44);sx=-3.0;c=None
-    lathe([(0,-.95),(.5,-.82),(.82,-.5),(.95,0),(.82,.5),(.5,.82),(0,.95)],'Y',sx,.0,0)
+    ball(sx,0,0,.95,'Y')
     D=[1.3,1.78,2.33,2.88,3.62,4.62,5.38,5.98];A=[.42,-.38,.3,-.32,.12,-.12,.12,-.1]
     for i,((m,r),d,a) in enumerate(zip(PL,D,A)):
         w=[math.asin(min(1,1.5/d))*(j/12-1) for j in range(25)];tube([(sx+d*cs(b),.12,d*sn(b)) for b in w],.01,'LG');x,z=sx+d*cs(a),d*sn(a)
