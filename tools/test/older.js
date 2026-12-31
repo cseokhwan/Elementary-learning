@@ -6,7 +6,7 @@ await Promise.all([1,2,3,4,5,6].map(async g=>{const p=await open(g);
 // 이야기를 일부러 틀리고, 이틀 뒤 다시 풀기에서 만나기
 await p.goto(U+'#math');await p.waitForTimeout(200);
 for(let i=0;i<3;i++){await p.evaluate(()=>{window.solvePad();for(const x of document.querySelectorAll('#numbers .btn')){if(document.querySelector('#numbers .is-right'))break;x.click()}document.querySelector('#math-next').click()});await p.waitForTimeout(60)}
-await p.waitForTimeout(250);ok('story picture g'+g,await p.evaluate(()=>{const i=document.querySelectorAll('#math-scene .story__pic');return i.length===1&&i[0].naturalWidth>0}));const tale=await p.textContent('#math-tale');ok('story shown g'+g,await p.isVisible('#math-tale')&&!(await p.isVisible('#sum')),tale);
+await p.waitForTimeout(250);await p.waitForFunction(()=>document.querySelector('#math-scene .story__pic')?.naturalWidth>0,null,{timeout:4000}).catch(()=>{});ok('story picture g'+g,await p.evaluate(()=>{const i=document.querySelectorAll('#math-scene .story__pic');return i.length===1&&i[0].naturalWidth>0}));const tale=await p.textContent('#math-tale');ok('story shown g'+g,await p.isVisible('#math-tale')&&!(await p.isVisible('#sum')),tale);
 await p.evaluate(()=>{window.solvePad();for(const x of document.querySelectorAll('#numbers .btn')){x.click();if(!document.querySelector('#numbers .is-right'))break;}});
 await p.evaluate(()=>{window.solvePad();for(const x of document.querySelectorAll('#numbers .btn')){if(document.querySelector('#numbers .is-right'))break;x.click()}});await p.waitForTimeout(150);
 ok('sum after answer g'+g,await p.evaluate(()=>document.querySelector('#sum').hidden===false&&!!document.querySelector('#numbers .is-right')));

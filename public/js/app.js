@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('151298540e');
+(window.BUILD ??= []).push('d6b6e3013e');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -519,7 +519,7 @@
   const WORDS = TOPICS[1].flatMap(([, , rows]) => rows.map(([word, img, gap, a, b, hint]) => ({ word, img: wordArt(img), alt: '', drawing: true, gap, wrong: [a, b], hint })));
   const LINES = TOPICS[2].flatMap(([, , rows]) => rows.map(([img, pre, right, post, ...wrong]) => ({ img: wordArt(img), get alt() { return ALT[img] ?? artName(img); }, drawing: true, pre: `${pre} `, right, post: post === '.' ? '.' : ` ${post}`, wrong, full: `${pre} ${right}${post === '.' ? '.' : ' ' + post}` })));
   // 3학년부터는 빈칸에 알맞은 말을 고르는 문장입니다
-  const TERMS = Object.fromEntries([3, 4, 5, 6].map((g) => [g, TOPICS[g].flatMap(([, , rows, ask]) => rows.map(([pre, right, post, ...wrong]) => ({ pre, right, post, wrong, ask, full: `${pre}${right}${post}` })))]));
+  const TERMS = Object.fromEntries([3, 4, 5, 6].map((g) => [g, TOPICS[g].flatMap(([, , rows, ask]) => rows.map(([pre, right, post, ...wrong]) => ({ pre, right, post, wrong, ask, full: `${pre}${right}${post}` }))).map((q, i) => { const { pic, late } = window.LOOK.terms[g][i]; return { ...q, img: window.LOOK.src(pic), alt: window.LOOK.alt(pic), drawing: true, late }; })]));
   const SUBJECTS = Object.fromEntries(Object.entries(window.MORE.subjects).map(([g, all]) => [g, all.map(([id, name, rows]) => ({ id, name, rows }))]));
   const GRADES = [1, 2, 3, 4, 5, 6];
   const isEnglish = (id) => id.startsWith('english');
@@ -778,7 +778,7 @@
       const q = bank(Number(id))?.[Number(rest)];
       if (!q) return null;
       const g = Number(id);
-      return { g, id: 'word', pic: q.img, drawing: q.drawing, ask: g > 1 ? q.ask ?? '어떤 말이 바를까요?' : q.hint, line: g > 1 ? [q.pre, q.post] : [q.word.slice(0, q.gap), q.word.slice(q.gap + 1)], right: rightOf(q), wrong: q.wrong, tell: q.full ?? q.word };
+      return { g, id: 'word', pic: q.late ? '' : q.img, drawing: q.drawing, ask: g > 1 ? q.ask ?? '어떤 말이 바를까요?' : q.hint, line: g > 1 ? [q.pre, q.post] : [q.word.slice(0, q.gap), q.word.slice(q.gap + 1)], right: rightOf(q), wrong: q.wrong, tell: q.full ?? q.word };
     }
     if (type === 'm') {
       const g = GRADES.find((n) => SUBJECTS[n].some((x) => x.id === id));
@@ -1074,6 +1074,15 @@
       return b;
     }));
   };
+  const showArt = (q) => {
+    slot.classList.toggle('is-drawing', !!q.drawing);
+    slot.querySelectorAll('img').forEach((i) => i.remove());
+    const img = new Image();
+    img.alt = q.alt;
+    watch(img);
+    img.src = q.img;
+    slot.append(img);
+  };
   const drawWord = () => {
     showTopic();
     step = 0;
@@ -1084,15 +1093,7 @@
     const two = grade > 1;
     $('#word-title').textContent = grade > 2 ? '알맞은 말을 찾아요' : two ? '바르게 쓴 말을 찾아요' : '그림 보고 글자를 찾아요';
     $('#word-next').textContent = two ? '다음 문장' : '다음 낱말';
-    if (q.img) {
-      slot.classList.toggle('is-drawing', !!q.drawing);
-      slot.querySelectorAll('img').forEach((i) => i.remove());
-      const img = new Image();
-      img.alt = q.alt;
-      watch(img);
-      img.src = q.img;
-      slot.append(img);
-    } else bigWord(topicAt(at[grade])[0]);
+    if (q.late) bigWord(topicAt(at[grade])[0]); else showArt(q);
     $('#word-hint').hidden = false;
     $('#word-hint').textContent = q.ask ?? (two ? '어떤 말이 바를까요?' : q.hint);
     playMsg('word', '');
@@ -1132,6 +1133,8 @@
     askedOn(`word${grade}`, at[grade]);
     $('#word-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
     b.classList.add('is-right');
+    // 답을 알려 주는 그림은 맞힌 뒤에 보여 줍니다
+    if (q.late) { $('#word-big').disabled = true; showArt(q); }
     if (two) $('#word-tiles .blank').replaceWith(make('span', 'blank blank--in', q.right));
     else $('#word-tiles').children[q.gap].replaceWith(hearTile(b.textContent, ' tile--in'));
     const got = two ? q.right : q.word;
@@ -3275,7 +3278,8 @@
   let dictAt = 0;
   let strokes = [];
   const dictKey = (i = dictAt) => `w:${grade}:${(startOf(grade) + i) % bank(grade).length}`;
-  const dictText = (i = dictAt) => { const q = bank(grade)[(startOf(grade) + i) % bank(grade).length]; return q.full ?? q.word; };
+  const dictItem = (i = dictAt) => bank(grade)[(startOf(grade) + i) % bank(grade).length];
+  const dictText = (i) => { const q = dictItem(i); return q.full ?? q.word; };
   // 칸은 글자 수만큼만. 띄어쓰기와 마침표도 한 칸이고, 줄이 바뀔 때는 낱말을 자르지 않고 빈칸을 뺍니다
   const cellRows = (text, cols) => text.split(' ').reduce((rows, w) => {
     const last = rows.at(-1);
@@ -3350,7 +3354,7 @@
   // 4학년부터 쓰는 큰 수, 분수, 소수의 조각: 천, 만, ‘오분의’, ‘일과’, ‘삼점’
   const BIG = new Set([...Array.from({ length: 9 }, (_, i) => [(i + 1) * 1000, (i + 1) * 10000]).flat().flatMap(inWords), ...Array.from({ length: 98 }, (_, i) => `${upTo99(i + 2)}분의`), ...Array.from({ length: 60 }, (_, i) => `${upTo99(i + 1)}${wa(i + 1)}`), ...Array.from({ length: 100 }, (_, i) => `${upTo99(i)}점`)]);
   // 생각 쓰기: 두 학년이 한 묶음을 함께 씁니다. 틀린 문장의 자리는 날마다 섞습니다
-  const PENS = Object.fromEntries(GRADES.map((g) => [g, window.PEN['aabbcc'[g - 1]].trim().split('\n').map((l, n) => { const x = l.split('|'); const lines = x.slice(0, 3); const bad = lines[x[3] - 1]; return { lines: lines.map((_, i) => lines[(i + n) % 3]), bad, fix: x[4], ask: x[5], other: x[6] }; })]));
+  const PENS = Object.fromEntries(GRADES.map((g) => [g, window.PEN['aabbcc'[g - 1]].trim().split('\n').map((l, n) => { const x = l.split('|'); const lines = x.slice(0, 3); const bad = lines[x[3] - 1]; return { lines: lines.map((_, i) => lines[(i + n) % 3]), bad, fix: x[4], ask: x[5], other: x[6], pic: LOOK.pens['aabbcc'[g - 1]][n].pic }; })]));
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = (grades = GRADES) => [
     ...NUMBERS, ...(grades.some((g) => g > 3) ? BIG : []), ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
@@ -3390,6 +3394,11 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
   player.addEventListener('ended', () => { plays -= 1; if (plays > 0) again = setTimeout(playDict, 1200); });
   const drawDict = () => {
+    const art = new Image();
+    art.alt = '';
+    art.width = art.height = 384;
+    art.src = dictItem().img;
+    $('#dict-art').replaceChildren(art);
     const text = dictText();
     const one = grade === 1;
     const cols = one ? text.length : matchMedia('(max-width: 40rem)').matches ? 7 : 10;
@@ -4223,7 +4232,6 @@
   /* 탭 화면: 메뉴를 누르면 그 화면 하나만 보여 줍니다. 주소의 # 뒤가 화면 이름이라 뒤로 가기도 됩니다 */
   const screens = [...document.querySelectorAll('main > section')];
   // 문제 화면마다 토끼와, 맞히면 나오는 별을 둡니다
-  $('#dict-art').append(artOf('dictation'));
   $('#dictation').classList.add('has-bunny');
   document.querySelectorAll('.play__next').forEach((x) => x.addEventListener('click', () => scrollTo({ top: 0, behavior: 'instant' })));
   document.querySelectorAll('.play__scene').forEach((x) => {
@@ -4260,6 +4268,7 @@
     $('#pen-say').textContent = essay.found ? '잘 찾았어요! 초록색 칸처럼 고치면 맞아요.' : essay.miss.length ? '그 문장은 맞아요. 다른 문장을 살펴봐요.' : '';
     $('#pen-next').hidden = !essay.found;
     $('#pen-ask').textContent = penAsk.ask;
+    $('#pen-pic').src = LOOK.src(penAsk.pic);
     $('#pen-how').textContent = PEN_HOW[penBand()];
     if ($('#pen-text').value !== essay.text) $('#pen-text').value = essay.text;
     $('#pen-msg').textContent = '';
@@ -4791,7 +4800,7 @@
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
   // 문제에 붙은 그림 가운데 파일로 된 것
-  const rowPics = (grades) => grades.flatMap((g) => [...TALES[g].flat().map((q) => q.art), ...SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))]).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
+  const rowPics = (grades) => grades.flatMap((g) => [...TALES[g].flat().map((q) => q.art), ...PENS[g].map((q) => q.pic), ...SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))]).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
   const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };

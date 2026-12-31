@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="151298540e">
+<meta name="build" content="d6b6e3013e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -163,8 +163,7 @@
       <div class="pen__do"><button class="btn" type="button" id="pen-hear">글 듣기</button><button class="btn btn--primary" type="button" id="pen-next" hidden>내 생각 쓰러 가기</button></div>
     </div>
     <div class="pen__sheet" id="pen-write" hidden>
-      <h3 id="pen-ask" tabindex="-1"></h3>
-      <p id="pen-how"></p>
+      <div class="pen__head"><img id="pen-pic" src="images/w/robot.webp" width="384" height="384" alt=""><div><h3 id="pen-ask" tabindex="-1"></h3><p id="pen-how"></p></div></div>
       <label class="lab" for="pen-text">내 생각</label>
       <textarea class="field" id="pen-text" rows="5" maxlength="500" aria-describedby="pen-how"></textarea>
       <p class="pen__say" id="pen-msg" role="status"></p>
