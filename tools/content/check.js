@@ -91,7 +91,8 @@ for (const g of [1, 2, 3, 4, 5, 6]) window.TALE[g].forEach((t, i) => {
   const rows = t.trim().split('\n');
   if (rows.length !== 30) say('이야기 30개가 아님', g, i + 1, rows.length);
   rows.forEach((r) => {
-    const [q, text] = r.split('|');
+    const [q, text, art] = r.split('|');
+    if (!art || (/^[a-z]\//.test(art) && !require('fs').existsSync(`${__dirname}/../../public/images/${art}.webp`))) say('이야기 그림', g, r);
     const m = /^([\d_/.]+)([-+×÷])([\d_/.]+)$/.exec(q);
     if (!m || !text || told.has(text) || !/\?|예요\.$/.test(text)) return say('이야기', g, r);
     told.add(text);

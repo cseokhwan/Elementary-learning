@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('5cd13a83c6');
+(window.BUILD ??= []).push('a5777af2b6');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -769,7 +769,7 @@
   const written = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...worded(t)); return e; };
   const faced = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...drawn(t)); return e; };
   /* 이야기로 된 셈: tale.js에 한 줄씩 ‘셈|이야기’로 적혀 있습니다. 학기마다 30개라 한 달 동안 겹치지 않습니다 */
-  const TALES = Object.fromEntries(GRADES.map((g) => [g, window.TALE[g].map((t, i) => t.trim().split('\n').map((row, n) => { const [q, text] = row.split('|'); const [, a, op, b] = SUM.exec(q); return { a: tok(a), op, b: tok(b), tale: text, key: `p:${g}:${i + 1}-${n}` }; }))]));
+  const TALES = Object.fromEntries(GRADES.map((g) => [g, window.TALE[g].map((t, i) => t.trim().split('\n').map((row, n) => { const [q, text, art] = row.split('|'); const [, a, op, b] = SUM.exec(q); return { a: tok(a), op, b: tok(b), tale: text, art, key: `p:${g}:${i + 1}-${n}` }; }))]));
   const taleNow = (ahead = 0) => { const all = TALES[grade][term() - 1]; return all[(dayNo() + ahead) % all.length]; };
   // 저장한 번호로 문제를 다시 만듭니다. 없어진 문제면 null입니다
   const itemOf = (k) => {
@@ -795,7 +795,7 @@
       const q = TALES[id]?.[t - 1]?.[i];
       if (!q) return null;
       const n = work(q);
-      return { g: Number(id), id: 'math', pic: '', ask: q.tale, line: null, right: String(n), wrong: near(q, Number(id)).slice(0, 2).map(String), sum: q, tell: `${aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`)}.` };
+      return { g: Number(id), id: 'math', pic: LOOK.src(q.art), alt: LOOK.alt(q.art), drawing: true, ask: q.tale, line: null, right: String(n), wrong: near(q, Number(id)).slice(0, 2).map(String), sum: q, tell: `${aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`)}.` };
     }
     const m = SUM.exec(rest ?? '');
     if (type !== 's' || !m) return null;
@@ -1231,6 +1231,7 @@
     $('#sum').hidden = !!sum.tale;
     $('#math-tale').hidden = !sum.tale;
     $('#math-tale').replaceChildren(...worded(sum.tale ?? ''));
+    drawStoryArt('math', sum.art);
     playMsg('math', grade > 3 ? PAD_HELP[typesSum(sum)] : String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : sum.tale ? '이야기를 읽고 알맞은 식을 세워요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
     // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
     if (!berries) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
@@ -1565,8 +1566,9 @@
   };
   // 이야기 그림: 자리가 넉넉하면 글 위에 크게, 모자라면 글 옆에 작게 둡니다. 글과 답이 화면 밖으로 밀리지 않게 하려는 것입니다
   const storyArt = {};
+  const cardAt = (at) => $(at === 'math' ? '#math-tale' : `#${at}-story`);
   const placeStory = (at) => {
-    const [pic, card, art] = [$(`#${at}-pic`), $(`#${at}-story`), storyArt[at]];
+    const [pic, card, art] = [$(`#${at}-pic`), cardAt(at), storyArt[at]];
     if (!art || card.hidden || !card.offsetHeight) return;
     const scene = card.parentElement;
     const over = scene.classList.contains('is-over');
@@ -1577,19 +1579,20 @@
     if (next) pic.replaceChildren(art); else card.prepend(art);
   };
   const drawStoryArt = (at, spec) => {
-    const scene = $(`#${at}-story`).parentElement;
+    const scene = cardAt(at).parentElement;
     scene.classList.remove('is-over');
     storyArt[at] = null;
+    if (at === 'math') $('#math-pic').hidden = true;
     if (!spec) return;
     const i = new Image();
     i.alt = '';
     i.className = 'story__pic';
     i.src = LOOK.src(spec);
     storyArt[at] = i;
-    $(`#${at}-story`).prepend(i);
+    cardAt(at).prepend(i);
     placeStory(at);
   };
-  if (window.ResizeObserver) ['more', 'again'].forEach((at) => new ResizeObserver(() => placeStory(at)).observe($(`#${at}-story`).parentElement));
+  if (window.ResizeObserver) ['more', 'again', 'math'].forEach((at) => new ResizeObserver(() => placeStory(at)).observe(cardAt(at).parentElement));
   const drawMore = () => {
     const [ask, right, w1, w2, , spec, story] = moreRow();
     // 영어 그림은 뜻을 알려 주므로, 뜻을 물을 때는 맞힌 뒤에 보여 줍니다
@@ -4788,7 +4791,7 @@
   // 소리는 이 기기를 쓰는 아이들의 학년 것만 넣습니다
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
   // 문제에 붙은 그림 가운데 파일로 된 것
-  const rowPics = (grades) => grades.flatMap((g) => SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
+  const rowPics = (grades) => grades.flatMap((g) => [...TALES[g].flat().map((q) => q.art), ...SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))]).filter((p) => /^[a-z]\//.test(p ?? '')).map((p) => `images/${p}.webp`);
   const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
