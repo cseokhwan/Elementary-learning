@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('d6b6e3013e');
+(window.BUILD ??= []).push('ed4f4d2b21');
 /* 5학년 문제입니다. 쓰는 법은 g4.js와 같습니다 */
 (window.HIGH ??= {})[5] = {
   korean: `
