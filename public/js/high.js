@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('858059b4fa');
+(window.BUILD ??= []).push('5cd13a83c6');
 /* 4학년부터 6학년까지. g4.js, g5.js, g6.js의 글을 다른 학년과 같은 꼴로 바꾸고, 수학의 ‘도형과 규칙’을 만듭니다.
    app.js보다 먼저 읽힙니다. 한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 세 갈래를 하루에 하나씩 냅니다 */
 (() => {
@@ -56,6 +56,11 @@
     span: (from, to, step, kind, n) => { const [a, b, s2, v] = [from, to, step, n].map(Number); const X = (t) => 26 + ((t - a) / (b - a)) * 308; const marks = []; for (let t = a; t <= b + 1e-9; t += s2) marks.push(`<path d="M${f(X(t))} 48V64" stroke="${INK}" stroke-width="2.5"/>${(b - a) / s2 < 8 || t === a || t > b - s2 / 2 || Math.abs(t - v) < s2 / 9 ? text(f(X(t)), 82, Math.round(t * 100) / 100, 16) : ''}`); const end = kind[0] === 'g' ? 344 : 16; return [360, 100, `<path d="M12 56H348" stroke="${INK}" stroke-width="3"/>${marks.join('')}${kind === 'at' ? '' : `<path d="M${f(X(v))} 56V24H${end}" fill="none" stroke="${RED}" stroke-width="4"/>`}<circle cx="${f(X(v))}" cy="56" r="7" fill="${kind === 'gt' || kind === 'lt' ? '#fff' : RED}" stroke="${RED}" stroke-width="3.5"/>`]; },
     // 주머니 속의 공과 동전
     bag: (...all) => { const balls = all.flatMap((x) => { const [c, n] = x.split('*'); return Array(Number(n)).fill({ k: INK, w: '#fff', r: HUES.r, b: HUES.b }[c]); }); return [240, 200, `<path d="M62 50C10 96 16 186 74 186H166C224 186 230 96 178 50Z" fill="${SOFT}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="M58 48H182M70 48L56 20M170 48L184 20" stroke="${NAVY}" stroke-width="6" stroke-linecap="round"/>${balls.map((c, i) => `<circle cx="${78 + (i % 3) * 42}" cy="${f(156 - Math.floor(i / 3) * 40)}" r="18" fill="${c}" stroke="${NAVY}" stroke-width="3"/>`).join('')}`]; },
+    // 백 칸 가운데 몇 칸, 만나거나 나란한 두 직선, 사각형의 두 꼭짓점을 이은 선, 돌리기 전의 반원
+    tens: (n) => [236, 236, Array.from({ length: 100 }, (_, i) => `<rect x="${8 + (i % 10) * 22}" y="${8 + Math.floor(i / 10) * 22}" width="22" height="22" fill="${i < n ? HUES.b : '#fff'}" stroke="${NAVY}" stroke-width="1.5"/>`).join('')],
+    cross: (kind) => [280, 180, `<path d="${kind === 'right' ? 'M20 130H260M120 14V172' : 'M20 56H260M20 124H260'}" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>${kind === 'right' ? `<path d="M120 108H142V130" fill="none" stroke="${RED}" stroke-width="4"/>` : ''}`],
+    diag: () => [280, 180, `${line([[70, 26], [232, 40], [250, 152], [34, 140]], 'Z')}<path d="M70 26L250 152" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`],
+    halfdisc: () => [240, 220, `<path d="M120 30A80 80 0 0 1 120 190Z" fill="${SOFT}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>${dash([120, 6], [120, 214])}<path d="M76 196A50 14 0 0 0 164 196M152 188L166 194L156 206" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`],
     coin: () => [300, 150, [['그림 면', 78], ['숫자 면', 222]].map(([t, x]) => `<circle cx="${x}" cy="75" r="62" fill="${HUES.y}" stroke="${NAVY}" stroke-width="4"/><circle cx="${x}" cy="75" r="51" fill="none" stroke="#fff" stroke-width="3"/>${text(x, 75, t, 19)}`).join('')],
     twins: () => [330, 180, [[0, '가'], [164, '나']].map(([x, n]) => `${line([[60 + x, 20], [20 + x, 140], [146 + x, 140]], 'Z')}${text(72 + x, 104, n, 22)}`).join('')],
     letters: (...all) => [all.length * 96, 100, all.map((t, i) => text(48 + i * 96, 54, t, 70, NAVY)).join('')],
@@ -95,7 +100,7 @@
     band: (...all) => `띠그래프. ${listed(all)} 퍼센트`, round100: (...all) => `원그래프. ${listed(all)} 퍼센트`,
     moves: () => '처음 도형과, 움직인 도형 가, 나, 다', moved: () => '움직이기 전과 뒤의 도형', slide: () => '모눈 위에서 처음 자리와 나중 자리에 놓인 도형',
     same: (n, label) => `한 변에 ${label}라고 적힌 도형. 변이 ${n}개예요`, parts: (...all) => all.map((x) => { const [k, n] = x.split('/'); return `${n}칸 가운데 ${k}칸을 칠한 막대`; }).join(', '),
-    span: (a, b, s, kind, n) => `${a}부터 ${b}까지 적힌 수직선. ${n}에 점이 있어요`, bag: () => '공이 든 주머니', coin: () => '동전의 두 면', twins: () => '똑같은 두 삼각형 가와 나', letters: (...all) => `글자 ${all.join(', ')}`, meter: () => '한 변이 1m, 곧 100cm인 정사각형', net: () => '상자를 펼친 그림',
+    span: (a, b, s, kind, n) => `${a}부터 ${b}까지 적힌 수직선. ${n}에 점이 있어요`, bag: () => '공이 든 주머니', coin: () => '동전의 두 면', tens: (n) => `백 칸 가운데 ${n}칸을 색칠했어요`, cross: () => '두 직선', diag: () => '사각형 안에 그은 빨간 선', halfdisc: () => '지름을 따라 돌리려는 반원', twins: () => '똑같은 두 삼각형 가와 나', letters: (...all) => `글자 ${all.join(', ')}`, meter: () => '한 변이 1m, 곧 100cm인 정사각형', net: () => '상자를 펼친 그림',
     big: (t) => `글자 ${t}`, cubes: (...all) => `왼쪽부터 ${all.join(', ')}층으로 쌓은 쌓기나무`,
   });
 

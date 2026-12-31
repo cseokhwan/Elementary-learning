@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('858059b4fa');
+(window.BUILD ??= []).push('5cd13a83c6');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -786,7 +786,7 @@
       if (!row) return null;
       const pic = row[0][0] === '@' ? row[0].slice(1) : '';
       const english = isEnglish(id);
-      if (row[6]) return { g, id, pic: '', story: row[6], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
+      if (row[6]) return { g, id, pic: '', story: row[6], art: row[5], ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       if (row[5] && !english) return { g, id, pic: LOOK.src(row[5]), alt: LOOK.alt(row[5]), spec: row[5], drawing: true, ask: row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: '' };
       return { g, id, pic: pic && wordPic(pic), drawing: !!pic, ask: pic ? '그림을 영어로 하면 무엇일까요?' : english ? `‘${row[0]}’는 무슨 뜻일까요?` : row[0], line: null, right: row[1], wrong: [row[2], row[3]], tell: row[4], voice: english ? (pic ? row[1] : row[0]) : '' };
     }
@@ -1563,10 +1563,37 @@
     $(box).classList.toggle('story--flow', story?.length > 5);
     $(box).replaceChildren(...(story ?? []).map((t) => make('span', '', `${t} `)));
   };
+  // 이야기 그림: 자리가 넉넉하면 글 위에 크게, 모자라면 글 옆에 작게 둡니다. 글과 답이 화면 밖으로 밀리지 않게 하려는 것입니다
+  const storyArt = {};
+  const placeStory = (at) => {
+    const [pic, card, art] = [$(`#${at}-pic`), $(`#${at}-story`), storyArt[at]];
+    if (!art || card.hidden || !card.offsetHeight) return;
+    const scene = card.parentElement;
+    const over = scene.classList.contains('is-over');
+    const next = over ? pic.offsetHeight >= 110 : scene.clientHeight - card.offsetHeight >= 140;
+    if (next === over && art.parentElement) return;
+    scene.classList.toggle('is-over', next);
+    pic.hidden = !next;
+    if (next) pic.replaceChildren(art); else card.prepend(art);
+  };
+  const drawStoryArt = (at, spec) => {
+    const scene = $(`#${at}-story`).parentElement;
+    scene.classList.remove('is-over');
+    storyArt[at] = null;
+    if (!spec) return;
+    const i = new Image();
+    i.alt = '';
+    i.className = 'story__pic';
+    i.src = LOOK.src(spec);
+    storyArt[at] = i;
+    $(`#${at}-story`).prepend(i);
+    placeStory(at);
+  };
+  if (window.ResizeObserver) ['more', 'again'].forEach((at) => new ResizeObserver(() => placeStory(at)).observe($(`#${at}-story`).parentElement));
   const drawMore = () => {
     const [ask, right, w1, w2, , spec, story] = moreRow();
     // 영어 그림은 뜻을 알려 주므로, 뜻을 물을 때는 맞힌 뒤에 보여 줍니다
-    const look = isEnglish(subject.id) && englishWay() !== 'order' ? '' : spec;
+    const look = story || (isEnglish(subject.id) && englishWay() !== 'order') ? '' : spec;
     drawStory('#more-story', story);
     const english = isEnglish(subject.id);
     const pic = ask[0] === '@' ? ask.slice(1) : '';
@@ -1581,6 +1608,7 @@
     $('#more-pic').hidden = way === 'order' ? !look : way === 'hear' || (!pic && !look && !trio);
     if (trio) $('#more-pic').append(...trio.map((x) => { const i = new Image(); i.alt = ''; i.src = LOOK.src(x); return i; }));
     $('#more-pic').classList.toggle('is-trio', !!trio);
+    drawStoryArt('more', story && spec);
     $('#more-art').hidden = !!(pic || look || story || english || trio);
     $('#more-art').replaceChildren(artOf(subject.id));
     $('#more').classList.toggle('has-bunny', !pic && !look && !story && !trio);
@@ -3042,6 +3070,7 @@
     $('#again-pic').replaceChildren();
     if (q.pic) { const i = new Image(); i.alt = q.alt ?? '문제 그림'; watch(i); i.src = q.pic; $('#again-pic').append(i); }
     drawStory('#again-story', q.story);
+    drawStoryArt('again', q.story && q.art);
     showSee('again', q.sum ? seeSum(q.sum, q.g) : /^look/.test(q.id) ? window.SEE?.ask(q.ask, q.spec) : null, () => (q.line ? drawn(q.line[0].replace(/ = $/, '')) : worded(q.ask)));
     $('#again-ask').replaceChildren(...worded(q.ask));
     $('#again-line').hidden = !q.line;

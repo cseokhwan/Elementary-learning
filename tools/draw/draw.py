@@ -1,9 +1,9 @@
-# 문제 그림을 3D로 만들기: 물건은 models.py, 사람이 나오는 장면은 people.py, 역사는 history.py, 고장과 장사는 town.py, 과학은 science.py에 함수로 더함
+# 문제 그림을 3D로 만들기: 물건은 models.py, 사람이 나오는 장면은 people.py, 역사는 history.py, 고장과 장사는 town.py, 과학은 science.py, 국어 이야기와 수학 물건은 reading.py에 함수로 더함
 # 준비: python3 -m venv v && v/bin/pip install bpy
 # 쓰기: v/bin/python draw.py 0 1 560 32 <나올 폴더> river bell ...  (둘로 나누면 0 2, 1 2)
 # 나온 png는 384x384 webp로 줄여 public/images/k/에 넣음
 import sys,time
-import science as m,kit
+import reading as m,kit
 from pathlib import Path
 part,n,size,smp,out=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]
 names=sys.argv[6:]

@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('858059b4fa');
+(window.BUILD ??= []).push('5cd13a83c6');
 /* 수학의 ‘시계와 모양’입니다. more.js 다음, app.js보다 먼저 읽힙니다.
    한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 하루 3문제가 시계와 돈, 모양, 규칙과 재기에서 하나씩 나오도록 섞습니다 */
 (() => {
@@ -37,7 +37,7 @@
       return [w, rows.length * 82 + 8, rows.map((r, j) => { const step = bill(r[0]) ? 124 : 82; const x0 = (w - r.length * step) / 2 + step / 2; return r.map((n, i) => { const [x, y] = [x0 + i * step, 45 + j * 82]; if (bill(n)) return `<rect x="${x - 57}" y="${y - 30}" width="114" height="60" rx="6" fill="${n === 1000 ? '#cfe0f4' : '#f7d9b8'}" stroke="${n === 1000 ? '#5b84b5' : '#c78a45'}" stroke-width="3"/>${text(x, y, n, 25)}`; const big = { 10: 28, 50: 31, 100: 35, 500: 38 }[n]; return `<circle cx="${x}" cy="${y}" r="${big}" fill="${n === 10 ? '#eab894' : n === 50 ? '#ecd9a0' : '#dfe4ea'}" stroke="${n === 10 ? '#b77a4c' : n === 50 ? '#b59a45' : '#8b96a5'}" stroke-width="3"/>${text(x, y, n, n > 99 ? 24 : 22)}`; }).join(''); }).join('')];
     },
     shapes: (...all) => { const row = all.length > 6 ? Math.ceil(all.length / 2) : all.length; const r = all.length === 1 ? 84 : 36; const s = r * 2 + 16; return [row * s, Math.ceil(all.length / row) * s, all.map((c, i) => { const [x, y] = [(i % row) * s + s / 2, Math.floor(i / row) * s + s / 2]; return c === '?' ? slot(x, y, 34) : shape(c, x, y, r); }).join('')]; },
-    nums: (...all) => [all.length * 92, 92, all.map((n, i) => (n === '?' ? slot(i * 92 + 46, 46, 38) : `<rect x="${i * 92 + 8}" y="8" width="76" height="76" rx="8" fill="#fff" stroke="${NAVY}" stroke-width="3"/>${text(i * 92 + 46, 46, n, n.length > 2 ? 30 : 36)}`)).join('')],
+    nums: (...all) => [all.length * 92, 92, all.map((n, i) => (n === '?' ? slot(i * 92 + 46, 46, 38) : `<rect x="${i * 92 + 8}" y="8" width="76" height="76" rx="8" fill="#fff" stroke="${NAVY}" stroke-width="3"/>${text(i * 92 + 46, 46, n, n.length > 4 ? 24 : n.length > 2 ? 30 : 36)}`)).join('')],
     solid: (kind) => [220, 200, { box: `<path d="M30 70L130 70L130 170L30 170Z" fill="#6aa6e0"/><path d="M30 70L78 34L178 34L130 70Z" fill="#a4caee"/><path d="M130 70L178 34L178 134L130 170Z" fill="#3f7ab8"/>`, can: `<path d="M50 48V152A60 22 0 0 0 170 152V48Z" fill="#f2b632"/><ellipse cx="110" cy="48" rx="60" ry="22" fill="#f9d98a"/>`, ball: `<circle cx="110" cy="100" r="78" fill="#ee6a5f"/><ellipse cx="82" cy="66" rx="20" ry="13" fill="#f8aca5" transform="rotate(-35 82 66)"/>` }[kind]],
     // 묶음과 낱개: 100은 큰 판, 10은 긴 막대, 1은 작은 조각
     blocks: (h, t, o) => {
@@ -58,7 +58,7 @@
     },
     pie: (k, n) => [220, 220, `${Array.from({ length: Number(n) }, (_, i) => { const [a, b] = at(110, 110, 100, (360 / n) * i); const [c, d] = at(110, 110, 100, (360 / n) * (i + 1)); return `<path d="M110 110L${a} ${b}A100 100 0 0 1 ${c} ${d}Z" fill="${i < Number(k) ? HUES.r : '#fff'}" stroke="${NAVY}" stroke-width="3.5" stroke-linejoin="round"/>`; }).join('')}`],
     round: (kind, label) => [220, 220, `<circle cx="110" cy="110" r="98" fill="#fff" stroke="${NAVY}" stroke-width="4"/>${kind === 'r' ? `<path d="M110 110H208" stroke="${RED}" stroke-width="5"/>${text(159, 90, label, 23)}` : kind === 'd' ? `<path d="M12 110H208" stroke="${RED}" stroke-width="5"/>${text(110, 86, label, 23)}` : ''}<circle cx="110" cy="110" r="${kind === 'o' ? 9 : 5}" fill="${kind === 'o' ? RED : INK}"/>`],
-    line: (kind) => [300, 80, `<path d="${kind === 'whole' ? 'M4 40H296' : 'M50 40H250'}" stroke="${NAVY}" stroke-width="5"/>${kind === 'whole' ? '' : `<circle cx="50" cy="40" r="8" fill="${RED}"/><circle cx="250" cy="40" r="8" fill="${RED}"/>`}`],
+    line: (kind) => kind === 'half' ? [300, 80, `<path d="M50 40H296" stroke="${NAVY}" stroke-width="5"/><circle cx="50" cy="40" r="8" fill="${RED}"/>`] : [300, 80, `<path d="${kind === 'whole' ? 'M4 40H296' : 'M50 40H250'}" stroke="${NAVY}" stroke-width="5"/>${kind === 'whole' ? '' : `<circle cx="50" cy="40" r="8" fill="${RED}"/><circle cx="250" cy="40" r="8" fill="${RED}"/>`}`],
     corner: (kind) => [240, 180, kind === 'tri' ? `<path d="M40 24V156H210Z" fill="#cfe0f4" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="M40 134H62V156" fill="none" stroke="${RED}" stroke-width="4"/>` : `<rect x="24" y="30" width="192" height="120" fill="#cfe0f4" stroke="${NAVY}" stroke-width="5"/>`],
     chart: (...all) => [330, all.length * 44 + 8, all.map((x, i) => { const [name, n] = x.split('='); return `${text(48, 26 + i * 44, name, 22)}${Array.from({ length: Number(n) }, (_, k) => `<circle cx="${110 + k * 28}" cy="${26 + i * 44}" r="10" fill="${Object.values(HUES)[i]}"/>`).join('')}`; }).join('')],
   };

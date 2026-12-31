@@ -182,6 +182,12 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .story span { display: block; }
 /* from grade 4 the passage reads as one paragraph, not a line per sentence */
 .story--flow span { display: inline; }
+/* the story's picture: above the card when there is room, beside the first lines when there is not */
+.story__pic { float: right; width: clamp(68px, 20cqi, 128px); height: auto; aspect-ratio: 1; margin: 0 0 var(--space-2xs) var(--space-xs); object-fit: contain; }
+.story--flow .story__pic { width: clamp(60px, 17cqi, 112px); }
+.play__scene.is-over { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-sm); }
+.is-over > .play__pic { position: relative; inset: auto; flex: 1 1 0; width: 100%; min-height: 0; max-height: 300px; }
+.is-over > .play__pic .story__pic { position: absolute; inset: 0; float: none; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; }
 .trace__box svg { display: block; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; border-radius: inherit; }
 .trace__road, .trace__ink { fill: none; stroke: var(--color-card); stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
 .trace__ink { stroke: var(--color-accent); stroke-width: 24; }
@@ -1506,4 +1512,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "858059b4fa"; }
+:root { --build: "5cd13a83c6"; }
