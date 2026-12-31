@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b98ca9dc19');
+(window.BUILD ??= []).push('858059b4fa');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -992,7 +992,7 @@
   };
   // 긴 보기는 한 줄에 하나씩 놓습니다
   // 긴 보기와, 띄어 쓴 자리만 다른 보기는 줄이 바뀌지 않게 한 줄에 하나씩 놓습니다
-  const needRows = (all) => all.some((c) => c.length > (innerWidth < 384 ? 5 : 6)) || new Set(all.map((c) => c.replaceAll(' ', ''))).size < all.length;
+  const needRows = (all) => all.some((c) => c.length > (innerWidth < 384 ? 5 : 6)) || (innerWidth < 432 && all.some((c) => /[가-힣]{6}/.test(c))) || new Set(all.map((c) => c.replaceAll(' ', ''))).size < all.length;
   const rowsIfLong = (box, all) => { box.classList.add('choices--line'); box.classList.toggle('choices--rows', needRows(all)); };
   // 3학년부터는 글자 대신 오늘의 낱말 뜻을 먼저 봅니다
   const drawMeaning = () => {
