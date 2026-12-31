@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('481c573176');
+(window.BUILD ??= []).push('3951ebee07');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -857,6 +857,15 @@
     li.append(a);
     return li;
   };
+  // 과목이 아닌 것도 하고 나면 같은 도장을 붙입니다
+  const drawSeals = () => {
+    [['pen', '#study-pen'], ['diary', '#study-diary'], ['diary', '#diary-open']].forEach(([id, at]) => {
+      const a = $(at);
+      const on = bonus.done.includes(id);
+      const seal = a.querySelector('.week__seal');
+      if (on && !seal) { const x = make('span', 'week__seal room__seal', '참'); x.setAttribute('aria-hidden', 'true'); a.append(x); } else if (!on) seal?.remove();
+    });
+  };
   const drawHub = () => {
     const rows = hubRows();
     const own = rows.filter(([id]) => id !== 'again');
@@ -877,11 +886,13 @@
     toNext('#now-go');
     if (to) $('#now-go').textContent = to[3] ? '이어서 풀기' : '시작하기';
     // 세 칸씩 놓고 남는 자리는 그림일기와 학습지로 채웁니다
-    const more = [grade > 3 ? ['diary', '일기', '글감으로 쓰기'] : ['diary', '그림일기', '오늘 있었던 일'], ['print', '종이 학습지', '뽑아서 풀기']];
+    const wrote = bonus.done.includes('diary') ? [1, 1] : [];
+    const more = [grade > 3 ? ['diary', '일기', '글감으로 쓰기', ...wrote] : ['diary', '그림일기', '오늘 있었던 일', ...wrote], ['print', '종이 학습지', '뽑아서 풀기']];
     const fill = (3 - (rows.length % 3)) % 3;
     $('#study-list').replaceChildren(...[...rows, ...more.slice(0, fill)].map((r) => roomCard(...r)));
     ['diary', 'print'].forEach((id, i) => { $(`#study-${id}`).hidden = i < fill; });
     $('#study-pen-about').textContent = bonus.done.includes('pen') ? '오늘 끝냈어요' : 'AI 글에서 틀린 곳을 찾고 내 생각을 써요';
+    drawSeals();
   };
   /* 한 과목을 끝내면 창을 띄워 알려 주고, 남은 과목으로 이어 줍니다 */
   const STAMPED = '도장과 별 3개를 받았어요.';
@@ -2131,6 +2142,7 @@
     }
     if (seen === null || got > seen) store.set('shown', got);
     [$('#habit-stars'), $('#stamp-stars')].forEach(starRow);
+    drawSeals();
     $('#diary-tell').textContent = bonus.done.includes('diary') ? '오늘 일기를 썼어요' : '별 2개';
     const wait = waitingStickers().length;
     $('#book-open').href = wait ? '#album' : '#book';

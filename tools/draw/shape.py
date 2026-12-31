@@ -147,28 +147,38 @@ def tri(k,*L):
     if k=='right' and not L:g.ln([(50,150),(70,150),(70,170)],'RR',.04,-.17)
     for i,t in enumerate(L):
         q=.6 if k=='wide' and i==2 else .42
-        if t!='-':g.tl(P[i][0]+(c[0]-P[i][0])*q,P[i][1]+(c[1]-P[i][1])*q,t,22)
+        if t!='-':g.tl(*((190,154) if k=='wide' and i==1 else (P[i][0]+(c[0]-P[i][0])*q,P[i][1]+(c[1]-P[i][1])*q)),t,20 if k=='wide' else 22)
     return SLAB
 def quad(k):Pg(280,180).form(dict(para=[(84,30),(252,30),(196,150),(28,150)],rhom=[(140,14),(236,90),(140,166),(44,90)],trap=[(92,30),(186,30),(250,150),(30,150)],rect=[(30,34),(250,34),(250,146),(30,146)],square=[(74,24),(206,24),(206,156),(74,156)])[k]);return SLAB
 def area(k,a,b,c=''):
-    P=dict(rect=[(60,26),(250,26),(250,146),(60,146)],para=[(104,26),(270,26),(216,146),(50,146)],tri=[(130,26),(50,146),(256,146)],trap=[(112,26),(206,26),(262,146),(50,146)],rhom=[(150,12),(262,86),(150,160),(38,86)])[k];g=Pg(300,186);g.form(P)
+    # 적힌 길이의 비율대로 그립니다
+    num=lambda t,d:float(re.match(r'[\d.]+',t)[0]) if t!='?' and '/' not in t else d
+    A,B=num(a,0),num(b,0);C=num(c,0) if c else 0
+    if not A or not B:A,B=19,12
+    q=dict(rect=0,para=.35 if A>B else .22,tri=0,trap=0,rhom=0)[k];m=min((216 if k!='rhom' else 224)/(A+q*B),(124 if A>B or k=='rhom' else 150)/B);w,h=A*m,B*m;o=q*h;x0=150-(w+o)/2;y0=26;y1=y0+h;t=C*m
+    d=dict(para=o,tri=w*.36,trap=(w-t)*.42).get(k,0)
+    P=dict(rect=[(x0,y0),(x0+w,y0),(x0+w,y1),(x0,y1)],para=[(x0+o,y0),(x0+o+w,y0),(x0+w,y1),(x0,y1)],tri=[(x0+d,y0),(x0,y1),(x0+w,y1)],trap=[(x0+d,y0),(x0+d+t,y0),(x0+w,y1),(x0,y1)],rhom=[(150,y0),(150+w/2,y0+h/2),(150,y1),(150-w/2,y0+h/2)])[k];g=Pg(300,186);g.form(P)
     def tg(x,y,t):
         X,Z=g(x,y)
         if t=='?':ask(X,-.05,Z,.3)
-        else:tag(t,X,-.03,Z,.34,'W','N',len(t)*.24+.3)
-    if k=='rhom':g.dash(P[0],P[2]);g.dash(P[1],P[3]);g.t(188,69,a,21);g.t(179,110,b,21);return SLAB
-    x=dict(rect=0,para=104,tri=130,trap=112)[k]
-    if x:g.dash((x,26),(x,146));g.t(x+36,100,b,24)
-    else:tg(28,86,b)
-    tg((P[-1][0]+P[-2][0])/2,176,a)
-    if c:tg(159,-2,c)
+        else:tag(t,X,-.03,Z,.36,'W','N',len(t)*.25+.3)
+    if k=='rhom':g.dash(P[1],P[3]);g.dash(P[0],P[2]);tg(150+w/2+20+len(a)*6,y0+h/2,a);tg(150,y1+27,b);return SLAB
+    if k=='rect':tg(x0-20-len(b)*6,y0+h/2,b)
+    else:
+        x=x0+d;f=.62;R=(P[1][0]+(P[2][0]-P[1][0])*f if k!='tri' else x+(x0+w-x)*f)-x;z=min(24,(R-22)/len(b)/.56);g.dash((x,y0),(x,y1));g.t(x+13+len(b)*z*.29,y0+h*f,b,z)
+    tg(x0+w/2,y1+27,a)
+    if c:tg(x0+d+t/2,y0-28,c)
     return SLAB
 def box_(a,b,c):
     v=[float(re.match(r'[\d.]+',t)[0]) for t in(a,b,c)];k=3.0/max(v);x,y,z=[max(.7,t*k) for t in v]
     if '줄' in a:
         s=k;many([((i-(v[0]-1)/2)*s,(j-(v[1]-1)/2)*s,(q-(v[2]-1)/2)*s,s*.97,s*.97,s*.97) for i in range(int(v[0])) for j in range(int(v[1])) for q in range(int(v[2]))],'B',.05)
     else:box(0,0,0,x,y,z,'B',.05)
-    for t,p in((a,(0,-y/2-.12,-z/2-.42)),(b,(x/2+.55,.0,-z/2-.12)),(c,(x/2+.62+y*.12,y/2,.1+z*.12))):o=tag(t,*p,.36,'W','N',len(t)*.25+.32)
+    def turn(p,old):
+        from mathutils import Matrix
+        R=Matrix.Translation(p)@Matrix.Rotation(math.atan2(3.4,8),4,'Z')@Matrix.Translation(-Vector(p));bpy.context.view_layer.update()
+        for o in set(bpy.context.scene.objects)-old:o.matrix_world=R@o.matrix_world
+    for t,p in((a,(-.1,-y/2-.12,-z/2-.5)),(b,(x/2+.62,-.05,-z/2-.2)),(c,(x/2+.72+y*.12,y/2,.1+z*.12))):old=set(bpy.context.scene.objects);tag(t,*p,.46,'W','N',len(t)*.31+.36);turn(p,old)
     return(3.4,-8,3.4)
 globals()['cube_box']=globals()['box'];BOX=globals()['box']
 def solidn(P,Q,m='B'):
@@ -237,7 +247,7 @@ def span(a,b,st,k,n):
     x,z=g(X(v),56);ball(x,-.08,z,.17,'RR') if k not in('gt','lt') else(cyl(x,-.08,z,.17,.1,'RR',F,.02),cyl(x,-.12,z,.105,.1,'IV',F,.02));return FACE
 def bag(*all):
     B=[dict(k='BL',w='W',r='R',b='B')[c] for x in all for c,n in[x.split('*')] for _ in range(int(n))];g=Pg(240,200);P=Polygon([(120+98*cs(a)*(1 if sn(a)>0 else 1-.42*sn(a)**2),min(188,126+74*sn(a))) for a in[PI*i/40 for i in range(80)]]).buffer(-6).buffer(6);L=list(P.exterior.coords)[:-1];poly([g(*p) for p in L],.15,.5,'SF',.12)
-    X,Z=g(120,50);ball(X,.12,Z,.62,'SF',(1.7,.5,.32));poly([g(*p) for p in((66,46),(50,12),(84,22),(104,10),(120,20),(136,10),(156,22),(190,12),(174,46))],.12,.35,'SF',.08);tube([g(62,50)[:1]+(-.2,)+g(62,50)[1:],(X,-.32,Z-.06),g(178,50)[:1]+(-.2,)+g(178,50)[1:]],.07,'RR')
+    X,Z=g(120,50);ball(X,.12,Z,.62,'SF',(1.7,.5,.32));poly([g(*p) for p in list(Polygon([(70,46),(56,16),(82,26),(104,14),(120,25),(136,14),(158,26),(184,16),(170,46)]).buffer(5).buffer(-10).buffer(8).exterior.coords)[:-1]],.12,.35,'SF',.08);tube([g(62,50)[:1]+(-.2,)+g(62,50)[1:],(X,-.32,Z-.06),g(178,50)[:1]+(-.2,)+g(178,50)[1:]],.07,'RR')
     for i,c in enumerate(B):x,z=g(78+(i%3)*42+(21 if i>2 and len(B)-i//3*3==2 else 0),156-(i//3)*40);ball(x,-.22,z,.36,c)
     return(.5,-9,1.4)
 def tens(n):
@@ -276,7 +286,7 @@ def cubes(*all):
     s=.95;n=len(all);[BOX((i-(n-1)/2)*s,0,k*s,s*.98,s*.98,s*.98,('B','Y','G','R')[i%4],.06) for i,h in enumerate(map(int,all)) for k in range(h)];return(2.4,-8,2.8)
 globals()['box']=BOX
 RUN={'box':box_,'round':round_}
-def draw(spec):k,*a=spec.split(' ');kit.LENS=70 if k in('solid','box','prism','pyramid','turned','cubes','letters','bag','money','coin','nums','blocks') else 300;return(RUN.get(k) or globals()[k])(*a)
+def draw(spec):k,*a=spec.split(' ');kit.LENS=170 if k in('box','cubes') else 70 if k in('solid','box','prism','pyramid','turned','cubes','letters','bag','money','coin','nums','blocks') else 300;return(RUN.get(k) or globals()[k])(*a)
 CLEAR=('prism','pyramid')
 if __name__=='__main__':
     import sys
