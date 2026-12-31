@@ -78,7 +78,7 @@ def shapes(*all):
         if c[0]=='q':box(X,0,Z,r*1.64*K,d,r*1.64*K,m,b)
         elif c[0]=='c':cyl(X,0,Z,r*.9*K,d,m,F,b)
         else:k,t,dy=dict(t=(3,0,.18),p=(5,0,.04),h=(6,30,0))[c[0]];P=Polygon(ngon(x,y+r*dy,r*1.06,k,t)).buffer(-r*.12).buffer(r*.12);poly([g(*p) for p in list(P.exterior.coords)[:-1]],0,d,m,b*.6)
-    return(.9,-8,1.7)
+    return(.55,-8,1.9)
 def slot(g,x,y,r):X,Z=g(x,y);box(X,0,Z,r*2*K,.3,r*2*K,'PK',.1);ask(X,-.1,Z,r*.62*K)
 def nums(*all):
     g=Pg(len(all)*92,92)
@@ -276,7 +276,7 @@ def cubes(*all):
     s=.95;n=len(all);[BOX((i-(n-1)/2)*s,0,k*s,s*.98,s*.98,s*.98,('B','Y','G','R')[i%4],.06) for i,h in enumerate(map(int,all)) for k in range(h)];return(2.4,-8,2.8)
 globals()['box']=BOX
 RUN={'box':box_,'round':round_}
-def draw(spec):k,*a=spec.split(' ');kit.LENS=70 if k in('solid','box','prism','pyramid','turned','cubes','letters','bag','money','coin','shapes','nums','blocks') else 300;return(RUN.get(k) or globals()[k])(*a)
+def draw(spec):k,*a=spec.split(' ');kit.LENS=70 if k in('solid','box','prism','pyramid','turned','cubes','letters','bag','money','coin','nums','blocks') else 300;return(RUN.get(k) or globals()[k])(*a)
 CLEAR=('prism','pyramid')
 if __name__=='__main__':
     import sys
