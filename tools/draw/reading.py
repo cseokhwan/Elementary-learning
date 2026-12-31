@@ -8,7 +8,7 @@ def beast(x,y,z,m,s=1,d=-1,ear='fold',tail='up',nose='BL',leg=.38):
     # 옆모습 네발짐승. d=-1이면 왼쪽을 봅니다
     ball(x,y,z+(leg+.3)*s,.36*s,m,(1.45,.9,.9))
     for u in(-.33,.33):
-        for v in(-.16,.16):cyl(x+u*s,y+v*s,z+leg*.5*s,.09*s,leg*s,m,(0,0,0),.03)
+        for v in(-.16,.16):cyl(x+u*s,y+v*s,z+(leg+.2)*.5*s,.09*s,(leg+.2)*s,m,(0,0,0),.03)
     hx,hz=x+d*.62*s,z+(leg+.68)*s
     ball(hx,y,hz,.29*s,m);ball(hx+d*.22*s,y-.02*s,hz-.07*s,.15*s,'IV',(1.2,1,.8));ball(hx+d*.38*s,y-.02*s,hz-.03*s,.055*s,nose)
     ball(hx+d*.1*s,y-.255*s,hz+.06*s,.04*s,'BL')
