@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('33ad60845b');
+(window.BUILD ??= []).push('aad6ccfe25');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 아래에서 그리는 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -3183,7 +3183,26 @@ Keep in touch.=i/link`,
 축구 선수의 움직임을=k/soccer2
 과학 기술을 쓸=k/thinkkid`,
     'look-a': `잘 굴러가지만 쌓기=k/solids
-눕히면 구르고 세우면=k/solids`,
+상자 모양은 어느 것일까요=k/parcel
+둥근기둥 모양은 어느 것일까요=k/drum
+공 모양인 것은 어느 것일까요=w/ball
+평평한 곳만 있어서 잘 쌓을 수 있는 모양은 무엇일까요=cubes 2 3 1
+눕히면 구르고 세우면 쌓을 수 있는 모양은 무엇일까요=k/logpile`,
+    'look-b': `삼각형의 꼭짓점은 몇 개일까요=shapes tg`,
+    'look-c': `직각삼각형에는 직각이 몇 개 있을까요=tri right`,
+    'look-d': `삼각형의 세 각을 모두 더하면 몇 도일까요=tri right
+사각형의 네 각을 모두 더하면 몇 도일까요=quad square
+도형을 밀면 무엇이 바뀔까요=slide d 3`,
+    'look-e': `평균이 6점이고 세 번 던졌어요. 점수를 모두 더하면 몇 점일까요=nums ? ? ?
+직육면체의 모서리는 모두 몇 개일까요=k/whatbox
+정육면체의 여섯 면은 모두 어떤 모양일까요=cubes 1
+직육면체의 꼭짓점은 모두 몇 개일까요=k/parcel
+직육면체에서 서로 마주 보는 면은 어떤 사이일까요=k/fridge
+주사위를 굴려 7이 나올 가능성은 어느 정도일까요=w/dice
+합동인 두 삼각형에서 대응변의 길이는 어떨까요=twins b
+넓이가 36cm²인 정사각형의 한 변은 몇 cm일까요=same 4 ?`,
+    'look-f': `3을 4분의 3으로 나누면 얼마일까요=parts 4/4 4/4 4/4
+반지름이 10cm인 원의 둘레는 몇 cm일까요? 원주율은 3으로 계산해요.=round o`,
   };
   Object.entries(BETTER).forEach(([id, list]) => {
     const rows = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
@@ -3204,35 +3223,35 @@ Keep in touch.=i/link`,
      뒤에 +가 붙은 것은 그림이 답을 알려 주므로 맞힌 뒤에 보여 줍니다 */
   const inOrder = (t) => t.trim().split(/\s+/).map((x) => { const p = x.replace('+', ''); return { pic: p.includes('/') ? p : `k/${p}`, late: x.endsWith('+') }; });
   LOOK.terms = {
-    3: inOrder(`grandmeal grandgift askteacher grandsleep dad elder
-friends norun notebook cook early fhappy
+    3: inOrder(`grandmeal grandgift askteacher nightphone dad elder
+friends norun messdesk cook early fhappy
 thumbup apples3 s/animal-0 toschool calmpaint runners
 papercrane pointmoon disagree gloves forgot w/letter
 letter sofarest kittens door firstaid pinky
 yard girlbook eggpot pencilbox kettle w/scissors
-howfar+ oldbooks enterschool rubberband medalkid deepwater
+howfar+ oldbooks enterschool barsup medalkid deepwater
 twoumbrella fhungry window h/hands late alarm
 pencil1 trees2 roses3 w/sneaker books5 tshirt
 calendar h/tidy cleanplate hug s/snack-8 kimchistew
-fhappy fworried plantpot blocks2 tooluse always
+fexcited fworried plantpot blocks2 tooluse always
 s/nature-5+ pearboat+ s/town-5+ s/nature-1+ horse+ chestnut+
 toddler rain s/nature-8 river s/nature-0 snowfall
-grandsleep s/snack-19 s/town-0 dad idcard grandnews
+grandsleep s/snack-19 s/town-0 whisper idcard grandnews
 hourglass pencils2 darkcloud w/toothbrush taller choir
 heightchart testpaper thickbook rubberband walker hotsoup
 feverkid marchkids j/done whatbox kimchi forehead
 soilbag hen leaves cough w/puppy priceup
-s/nature-0 heavy startflag opendoor marbles s/ride-11
+sweat heavy startflag opendoor marbles s/ride-11
 trafficjam notebook s/nature-3 applepear ricenoodle s/toy-10
 colorpaper cars3 hanok2 watercup cabbages3 pups4
-tteokbokki maze cleanplate h/bed morningbed takecare
-s/snack-3 w/bus w/piano seasons4 pencilbox w/ball
-lunchbox grandchild rain heightchart notebook w/milk
-runners chili h/sleep dancer w/turtle pointmoon
-leaves school helpcarry subway sebae tteokguk
-pencil1 s/nature-4 readtokid w/scissors classdesk soccer2
-pinky h/own chili darkcloud angel breakfast
-chat s/bug-12 toddler piggy s/animal-12 paperlift
+tteokbokki maze kitchenhelp h/bed morningbed takecare
+s/snack-3 w/bus w/piano seasons4 eraserpencil w/ball
+lunchbox grandchild springrain photobook studynight w/milk
+gym chili h/sleep dancer w/turtle moonfield
+mapleleaf+ school helpcarry subway sebae tteokguk
+writer s/nature-4 readtokid paper classdesk soccer2
+pinocchio h/own greenchili weathermap angel breakfast
+chat s/bug-12 sitdown piggy s/animal-12 paperlift
 s/toy-8 invitecard w/umbrella queuekids money fthirsty`),
     4: inOrder(`river missbus girlbook towels fcold cleanup
 agree2 barsup opengate thumbup oldphoto first1
@@ -3245,7 +3264,7 @@ fhappy bookshop helpcarry blocks2 sometimes fsurprised
 s/nature-12 drum swim chair1 seasons4 twofeel
 pearboat+ chestnut+ s/nature-5+ s/town-5+ horse+ grass+
 s/town-11 weathermap drawkid planttree testpaper s/toy-10
-bkchars bkevent bkplace writer girlbook bkhero
+bkchars bkevent bkplace writer readtokid bkhero
 pgmain pgsupport pgpara pgtitle megaphone suitcase
 w/letter pinboard sofarest henegg sitstraight pinky
 pencil1 whois w/umbrella twopics calcwrong heightchart
@@ -3255,38 +3274,38 @@ w/tissue searchpc greet rally cook calendar
 pinocchio h/own heavy snowfall cloudwalk notebook
 babysleep bazaar w/turtle leaves quietlib poetnight
 toschool afterschool enterschool sharedshelf returnbook market
-h/hands pot cleanplate befdinner seats laundry
-smellpot sorry brokenvase colorpaper cleanup s/nature-0
+h/hands pot kitchenhelp befdinner seats laundry
+smellpot sorry brokenvase colorpaper broomyard s/nature-0
 fsad fshy hug fangry h/tidy s/snack-19
-cottoncandy w/apple w/squirrel lake grandchild s/nature-2
+cottoncandy w/apple w/squirrel lake stove lyra
 h/tooth iceblocks late feverkid wiltpot guitar
 fallkid thanks disagree phone cheerup handsup
 kimchistew tteokbokki w/ramen s/nature-3 whyhappy grandchild
-cleanup sharedshelf sunset h/meal bookhouse hereyou
-pgline pgstanza singkid poetnight recite thinkkid`),
-    5: inOrder(`climb classdesk crosswalk forgot w/letter cook
-sofarest famous helpcarry headsin crowd fallkid
+beachcomb books5 seasunset breakfast bookhouse hereyou
+pgline pgstanza singkid bookstars recite thinkkid`),
+    5: inOrder(`hikers classdesk darkstreet forgot w/letter cook
+sofarest famous foodaid headsin crowd fallkid
 paperlift+ needlecow+ oillamp+ wellfrog+ melonlick+ picturecake+
 s/nature-3 threedays twobirds+ crosstalk samethought overcup
-qboard disagree speaker pgsupport judge megaphone
+qboard disagree classmeet pgsupport judge megaphone
 feverkid nodkid lockphone late triprock bigfamily
-oldbooks farewell toschool decide2 joinus darkcloud
-stage statue notebook microscope brush s/animal-15
-news fakenews bigad savetap comments w/camera
-tooluse fcold first1 lens climb qboard
+bulb farewell toschool decide2 joinus darkcloud
+stage statue writer microscope brush s/animal-15
+news fakenews bigad saveearth comments w/camera
+tooluse fcold first1 lens climb whyhappy
 agree2 because harbor piggy zoom greet
 cheonji peak kettle w/rabbit hangulbook s/nature-5
-compare bigsmall boxes openbook applepear timeline
+compare bigsmall boxes dict applepear timeline
 teacher s/snack-19 askteacher juice speaker seatgive
 w/apple hand5 greenchili stonebridge+ springrain+ greedy
-h/move oldbooks taller trafficjam s/ride-16 savetap
+h/move thickbook taller trafficjam s/ride-16 savetap
 fsad vet2 medalkid stagefright quarrel hwpile
 sunset door bread1 fog w/cat flag
 mindmap editpage pgtitle underline notebook sharedshelf
-s/nature-13 coat stones lens gamepad pinky
-searchpc subway emote reuse news tray
-medalkid sorry hug betweentwo frelief awkward
-oldbooks palette drum gayageum news songpyeon
+s/nature-13 coat stones checklist gamepad pinky
+searchpc subway emote reuse popular tray
+swimgold sorry hug betweentwo frelief awkward
+oldbooks palette drum gayageum cassette songpyeon
 h/meal s/nature-10 ganada openbook pearboat woodblocks
 papercup breakfast girlbook crosswalk chat plug
 chair1 pot singkid elder grass firstaid
@@ -3295,35 +3314,35 @@ podium w/key fworried missbus h/own afteryou
 calendar moonfield patjuk+ s/nature-0 sprout jangseung+
 s/bug-3 goldaxe harestart shepherd s/bug-17 s/animal-8`),
     6: inOrder(`s/animal-7 uniform lockphone lettucebed w/bus hwpile
-w/apple lake dancetree chimes river w/turtle
+looklike lake dancetree chimes river w/turtle
 boatmountain+ hikers+ handcart+ ricebow+ cowread+ songpyeon+
 s/nature-3 snowfall bouquet twocars bigtree w/shoes
 megaphone speaker crowd startflag interview stagealone
-handshake h/hands fsurprised studynight kettle herb
+handshake h/hands alarm studynight kettle herb
 sharedshelf quotes searchpc barsup w/camera editpage
-tomorrow cantgo uniform chat fsad farewell
+tomorrow cantgo classdesk chat brokenvase quarrel
 evcar ledger disagree city hourglass watercup
 apricotcrayon mitten wheelchair calmpaint stroller idcard
-checklist leader bulb meeting calpage telemed
-linegraph+ piechart+ checklist interview oldbooks report
+checklist leader cook meeting calpage telemed
+linegraph+ piechart+ survey meet2 oldbooks report
 bkplace bkchars bkevent bkend h/diary oldphoto
 inbox nightphone greet candle phone grandgift
 late treaty seedoctor showcase planttree stage
-thumbup gohome farewell twoumbrella thinkkid dinner
+thumbup gohome suitcase twoumbrella thinkkid dinner
 bigad heightchart lens famous savetap neonsign
 recite eyeglasses hearing h/meal iceblocks w/apple
-oddone+ thinkkid runners fhappy boxes phone
+oddone+ palette oxpull fhappy boxes knock
 aichip guitar twolines testpaper shopclosed tiptoe
-cleanup bread1 greet elder rain crosswalk
-lens bigblk because important barsdown s/ride-11
-twoumbrella s/snack-19 late fsad emptyroom emptybowl
-notice crowd gavel gohome handsup vote
+cleanup bread1 hello elder rain crosswalk
+telescope bigblk because important barsdown s/ride-11
+window s/snack-19 wallclock fsad emptyroom emptybowl
+notice classmeet gavel switchoff handsup vote
 notebook bookstars openbook toc pagepic langs
 farewell proudkid fworried fdown fsurprised frelief
-bins s/toy-5 lockphone overshop microscope market
-doctor bulb ricesacks flag school bigtree
+bins s/toy-5 whatbox overshop microscope market
+doctor bulb ricesacks flag school appletree
 s/bug-12 toddler girlbook s/nature-10 runners s/nature-16
-bouquet startflag photos cheerup leader graduation`),
+teacher harestart photos cheerup guiderun graduation`),
   };
   LOOK.pens = {
     a: inOrder(`w/puppy w/umbrella lockphone w/apple s/nature-1 crosswalk
