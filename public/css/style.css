@@ -1219,6 +1219,14 @@ select.field { width: auto; }
 .bonus__diary:has(.week__seal) { grid-template-columns: minmax(0, 1fr) 48px 64px; }
 .bonus__diary > .week__seal.room__seal { position: static; grid-area: 1 / 2 / span 2; }
 .bonus__diary:has(.week__seal) .todo__pic { grid-column: 3; }
+/* 글 옆에 작게 붙는 도장 */
+.week__seal.seal--in { display: inline-grid; width: 30px; margin-left: var(--space-2xs); vertical-align: middle; border-width: 2px; background: var(--color-card); font-size: 0.9375rem; }
+@media (max-width: 60rem) { .now:has(> .week__seal) { position: relative; top: 0; } }
+.now > .week__seal.room__seal { width: 56px; background: var(--color-card); font-size: 1.375rem; }
+#step-art > .week__seal.room__seal { top: 4%; right: 4%; width: 72px; background: var(--color-card); font-size: 1.75rem; }
+.plate--ready { position: relative; }
+.plate--ready:has(.week__seal) img { opacity: 0.35; }
+.plate--ready > .week__seal.room__seal { top: 50%; right: auto; left: var(--space-md); width: 38px; translate: 0 -50%; }
 #study-diary:has(.week__seal) { gap: var(--space-xs); }
 #study-diary > .week__seal.room__seal { position: static; display: inline-grid; width: 34px; font-size: 1rem; }
 .pen { padding-block: var(--space-lg) var(--space-xl); }
@@ -1524,4 +1532,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "90d8671441"; }
+:root { --build: "86cc7c71fa"; }

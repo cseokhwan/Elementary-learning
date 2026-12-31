@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('90d8671441');
+(window.BUILD ??= []).push('86cc7c71fa');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -591,7 +591,15 @@
 
   /* 문제 화면의 공통 부분: 위쪽 막대와 답을 고른 뒤의 말 */
   const playBar = (id, n, of) => $(`#${id}-bar`).replaceChildren(...Array.from({ length: of }, (_, i) => make('i', i < n ? 'is-in' : i === n ? 'is-now' : '', '')));
-  const playNo = (id, n, of, unit = '문제') => { $(`#${id}-turn`).textContent = n < of ? `${of}${unit} 중 ${n + 1}번째` : '오늘 것은 다 했어요'; };
+  // 다 하면 붙는 참 도장. 이미 붙은 것은 떼고 다시 붙입니다
+  const putSeal = (box, on, look = 'room__seal') => {
+    [...box.children].filter((x) => x.classList.contains('week__seal')).forEach((x) => x.remove());
+    if (!on) return;
+    const seal = make('span', `week__seal ${look}`, '참');
+    seal.setAttribute('aria-hidden', 'true');
+    box.append(seal);
+  };
+  const playNo = (id, n, of, unit = '문제') => { const e = $(`#${id}-turn`); e.textContent = n < of ? `${of}${unit} 중 ${n + 1}번째` : '오늘 것은 다 했어요'; putSeal(e, n >= of, 'seal--in'); };
   // kind는 맞으면 good, 틀리면 miss. 첫 마디를 크게 보여 줍니다
   const playMsg = (id, text, kind = '') => {
     const e = $(`#${id}-msg`);
@@ -848,7 +856,7 @@
     const text = make('span', 'room__text', '');
     text.append(make('strong', '', name), make('span', '', over ? '오늘 끝냈어요' : about));
     a.append(artOf(id), text);
-    if (over) { const seal = make('span', 'week__seal room__seal', '참'); seal.setAttribute('aria-hidden', 'true'); a.append(seal); } else if (of) {
+    if (over) putSeal(a, true); else if (of) {
       const bar = make('span', 'room__bar', '');
       bar.setAttribute('aria-hidden', 'true');
       bar.append(...Array.from({ length: of }, (_, i) => make('i', i < n ? 'is-in' : '', '')));
@@ -859,12 +867,7 @@
   };
   // 과목이 아닌 것도 하고 나면 같은 도장을 붙입니다
   const drawSeals = () => {
-    [['pen', '#study-pen'], ['diary', '#study-diary'], ['diary', '#diary-open']].forEach(([id, at]) => {
-      const a = $(at);
-      const on = bonus.done.includes(id);
-      const seal = a.querySelector('.week__seal');
-      if (on && !seal) { const x = make('span', 'week__seal room__seal', '참'); x.setAttribute('aria-hidden', 'true'); a.append(x); } else if (!on) seal?.remove();
-    });
+    [['pen', '#study-pen'], ['diary', '#study-diary'], ['diary', '#diary-open'], ['diary', '#diary > .now']].forEach(([id, at]) => putSeal($(at), bonus.done.includes(id)));
   };
   const drawHub = () => {
     const rows = hubRows();
@@ -2175,6 +2178,7 @@
       const b = $(`#when-${w}`);
       b.setAttribute('aria-pressed', String(w === half));
       b.textContent = `${w === 'am' ? '아침' : '저녁'} ${mine.filter((x) => x.checked).length}/${mine.length}`;
+      putSeal(b, mine.length > 0 && mine.every((x) => x.checked), 'seal--in');
       if (w === half) $('#step-open').hidden = mine.every((x) => x.checked);
     });
   };
@@ -2305,6 +2309,7 @@
     if (!now) {
       const word = half === 'am' ? '아침' : '저녁';
       $('#step-art').replaceChildren(robot(day, Number($('#robot').dataset.look?.split('-')[1]) || 0));
+      putSeal($('#step-art'), true);
       $('#step-who').textContent = `${callName()}잘했어요!`;
       $('#step-title').textContent = `${word} 할 일을 다 했어요`;
       const rest = habits.filter((b) => !b.checked).length;
@@ -2357,6 +2362,7 @@
     const left = habits.length - n;
     const total = fullDays.size ? ` 모두 해낸 날은 ${fullDays.size}일이에요.` : '';
     $('#habit-msg').textContent = (!left ? '완성! 오늘 할 일을 모두 해냈어요.' : n ? `${n}가지를 해냈어요. 완성까지 ${left}개 남았어요.` : '할 일을 하나 해낼 때마다 조각이 하나씩 끼워져요.') + total;
+    putSeal($('#habit .now'), habits.length > 0 && !left);
     showHalf();
     drawStreak();
     showRewards(act);
@@ -2537,13 +2543,14 @@
   const loadReady = () => { done = store.get('ready', {}) || {}; readyAt = store.get('readyAt', {}) || {}; [...boxes, ...mids].forEach((b) => { b.checked = done[b.name] === true; }); };
   loadReady();
   // 6학년 달력에 나오는 중학교 준비
-  const drawMid = () => { const n = mids.filter((b) => b.checked).length; $('#cal-mid-count').textContent = n === mids.length ? '모두 했어요. 준비가 끝났어요!' : n ? `${mids.length}가지 중 ${n}가지를 했어요.` : '배정 안내부터 예방접종까지, 하나씩 표시해요.'; };
+  const drawMid = () => { const n = mids.filter((b) => b.checked).length; $('#cal-mid-count').textContent = n === mids.length ? '모두 했어요. 준비가 끝났어요!' : n ? `${mids.length}가지 중 ${n}가지를 했어요.` : '배정 안내부터 예방접종까지, 하나씩 표시해요.'; putSeal($('#cal-mid-count'), n === mids.length, 'seal--in'); };
   mids.forEach((b) => b.addEventListener('change', () => { markReady(b.name, b.checked); drawMid(); }));
   const showDone = () => {
     const mine = boxes.filter((b) => b.closest('.todo').dataset.grade.includes(grade));
     const n = mine.filter((b) => b.checked).length;
     $('#ready-bar').replaceChildren(...mine.map((_, i) => make('i', i < n ? 'is-in' : '', '')));
     $('#ready-msg').textContent = n === mine.length ? (grade > 1 ? '모두 해냈어요. 정말 멋져요!' : '모두 해냈어요. 학교 갈 준비 끝!') : n ? `${n}가지를 해냈어요.` : '';
+    ['#ready .now', '.plate--ready'].forEach((at) => putSeal($(at), mine.length > 0 && n === mine.length));
   };
   boxes.forEach((b) => {
     b.addEventListener('change', () => { markReady(b.name, b.checked); showDone(); });
@@ -4290,6 +4297,7 @@
     $('#pen-other').textContent = penAsk.other;
     $('#pen-marks').replaceChildren($('#pen-marks legend'), ...PEN_MARKS[penBand()].map((t, i) => { const l = make('label', '', ''); const c = make('input', '', ''); c.type = 'checkbox'; c.value = i; c.checked = essay.marks.includes(i); l.append(c, make('span', '', t)); return l; }));
     $('#pen-end').textContent = essay.done ? `오늘의 생각 쓰기 끝! 별 2개를 받았어요. 오늘의 약속: ${window.PEN.tips[dayNo() % window.PEN.tips.length]}` : '';
+    putSeal($('#pen-end'), essay.done, 'seal--in');
     $('#pen-done').hidden = essay.done;
     $('#pen-home').hidden = !essay.done;
     const old = penOld();
