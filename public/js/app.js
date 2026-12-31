@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('3951ebee07');
+(window.BUILD ??= []).push('90d8671441');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -3896,8 +3896,10 @@
     drawStarts();
     if (!asking) {
       const got = [think.where, think.who, ...think.feel];
-      $('#think-sum').textContent = at === 4 && got.some(Boolean) ? `${got.filter(Boolean).join(', ')}. 가장 기억나는 모습을 그려 보세요.` : '무엇을 쓸지 떠오르지 않으면 먼저 골라 보세요.';
-      $('#think-edit').textContent = at === 4 && got.some(Boolean) ? '다시 고르기' : '먼저 생각하기';
+      const picked = at === 4 && (got.some(Boolean) || think.did.length > 0);
+      $('#think-seal').hidden = !picked;
+      $('#think-sum').textContent = picked ? `${got.filter(Boolean).join(', ') || '다 골랐어요'}. 가장 기억나는 모습을 그려 보세요.` : '무엇을 쓸지 떠오르지 않으면 먼저 골라 보세요.';
+      $('#think-edit').textContent = picked ? '다시 고르기' : '먼저 생각하기';
       return;
     }
     $('#think-at').textContent = `먼저 생각해요, 4가지 가운데 ${at + 1}번째`;
