@@ -85,7 +85,7 @@ def nums(*all):
     for i,n in enumerate(all):
         x=i*92+46;X,Z=g(x,46)
         if n=='?':slot(g,x,46,39)
-        else:box(X,.06,Z,80*K,.5,80*K,('B','Y','G','PU','O')[i%5],.12);box(X,-.19,Z,66*K,.08,66*K,'IV',.035);g.t(x,46,n,24 if len(n)>3 else 30 if len(n)>2 else 40,'N',-.235)
+        else:box(X,.06,Z,80*K,.5,80*K,('B','Y','G','PU','O')[i%5],.12);box(X,-.19,Z,66*K,.08,66*K,'IV',.035);g.t(x,46,n,19 if len(n)>4 else 24 if len(n)>3 or '%' in n else 30 if len(n)>2 else 40,'N',-.235)
     return(.9,-8,1.6)
 def solid(k):
     if k=='box':box(0,0,0,2.2,2.0,2.2,'B',.1)
