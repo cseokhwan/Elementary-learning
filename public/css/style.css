@@ -224,7 +224,7 @@ body[data-room] { background: var(--room); }
 .play__pic, .play .quiz__photo { position: absolute; inset: var(--space-xs) 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: none; }
 .play__pic img, .play .quiz__photo > img { position: static; width: 100%; height: 100%; max-width: 340px; max-height: 340px; object-fit: contain; filter: none; }
 .play__pic.is-trio { grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.play__pic img:is([src^="data:"], [src*="/d/"]) { max-width: 440px; }
+.play__pic img[src*="/d/"] { max-width: 440px; }
 .play__bunny { position: absolute; left: 0; bottom: calc(-1 * var(--space-xs)); width: 112px; }
 .play:not(.has-bunny) .play__bunny { display: none; }
 .play__star { position: absolute; width: 44px; height: 44px; opacity: 0; }
@@ -1467,7 +1467,7 @@ select.field { width: auto; }
   .hi__face { transform-origin: 50% 90%; animation: art-nod 5.4s ease-in-out infinite; }
   .hi__arm { transform-origin: 36% 71%; animation: art-wave 4.8s ease-in-out infinite; }
   .hi__blink { animation: art-blink 4.8s linear infinite; }
-  .play__pic img:not([src^="data:"], [src*="/d/"]) { animation: art-float 3.6s ease-in-out infinite; }
+  .play__pic img:not([src*="/d/"]) { animation: art-float 3.6s ease-in-out infinite; }
   .play:has(.is-right) .play__star { animation: art-pop 0.45s ease-out both, art-float 2.4s 0.45s ease-in-out infinite; }
   .play .play__star--2 { animation-delay: 0.12s, 0.6s; } .play .play__star--3 { animation-delay: 0.24s, 0.7s; }
   .room img { --go: art-hop; animation: var(--go) 9.9s ease-in-out 2; animation-delay: calc(var(--n, 0) * 1.1s); }
@@ -1513,4 +1513,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "a47dd1ab7e"; }
+:root { --build: "481c573176"; }

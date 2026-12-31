@@ -1,67 +1,7 @@
-(window.BUILD ??= []).push('a47dd1ab7e');
+(window.BUILD ??= []).push('481c573176');
 /* 수학의 ‘시계와 모양’입니다. more.js 다음, app.js보다 먼저 읽힙니다.
    한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 하루 3문제가 시계와 돈, 모양, 규칙과 재기에서 하나씩 나오도록 섞습니다 */
 (() => {
-  const INK = '#273551';
-  const NAVY = '#31507a';
-  const RED = '#c2413b';
-  const HUES = { r: '#ee6a5f', b: '#4a90d9', y: '#f2b632', g: '#4fae7b', v: '#8d78d1' };
-  const f = (n) => Math.round(n * 10) / 10;
-  const at = (cx, cy, r, deg) => [f(cx + r * Math.sin((deg * Math.PI) / 180)), f(cy - r * Math.cos((deg * Math.PI) / 180))];
-  const text = (x, y, t, size, fill = INK) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-family="NanumSquareRound,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">${t}</text>`;
-  const poly = (cx, cy, r, n, fill, turn = 0) => `<polygon points="${Array.from({ length: n }, (_, i) => at(cx, cy, r, turn + (360 / n) * i).join()).join(' ')}" fill="${fill}" stroke-linejoin="round" stroke="${fill}" stroke-width="4"/>`;
-  // 모양 하나: 글자 두 개가 모양과 색입니다 (t 세모, q 네모, c 동그라미, p 오각형, h 육각형)
-  const shape = (code, cx, cy, r) => {
-    const fill = HUES[code[1]];
-    return { t: () => poly(cx, cy + r * 0.18, r, 3, fill), q: () => `<rect x="${f(cx - r * 0.8)}" y="${f(cy - r * 0.8)}" width="${f(r * 1.6)}" height="${f(r * 1.6)}" rx="3" fill="${fill}"/>`, c: () => `<circle cx="${cx}" cy="${cy}" r="${f(r * 0.88)}" fill="${fill}"/>`, p: () => poly(cx, cy, r, 5, fill), h: () => poly(cx, cy, r, 6, fill, 30) }[code[0]]();
-  };
-  const slot = (cx, cy, r) => `<rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" rx="8" fill="#fff" stroke="${NAVY}" stroke-width="3" stroke-dasharray="7 5"/>${text(cx, cy, '?', r * 1.2, NAVY)}`;
-  const DRAW = {
-    clock: (h, m) => {
-      const [H, M] = [Number(h), Number(m)];
-      const ticks = Array.from({ length: 60 }, (_, i) => { const [a, b] = at(120, 120, 104, i * 6); const [c, d] = at(120, 120, i % 5 ? 99 : 95, i * 6); return `<path d="M${a} ${b}L${c} ${d}" stroke="${INK}" stroke-width="${i % 5 ? 1.5 : 3}"/>`; }).join('');
-      const nums = Array.from({ length: 12 }, (_, i) => { const [x, y] = at(120, 120, 80, (i + 1) * 30); return text(x, y, i + 1, 23); }).join('');
-      const hand = (deg, r, w, c) => { const [x, y] = at(120, 120, r, deg); return `<path d="M120 120L${x} ${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
-      return [240, 240, `<circle cx="120" cy="120" r="112" fill="#fff" stroke="${NAVY}" stroke-width="8"/>${ticks}${nums}${hand((H % 12) * 30 + M / 2, 44, 11, NAVY)}${hand(M * 6, 74, 6, RED)}<circle cx="120" cy="120" r="8" fill="${INK}"/>`];
-    },
-    // 돈: 진짜 돈을 베끼지 않고 크기와 색만 다르게 그립니다
-    money: (...all) => {
-      const items = all.flatMap((x) => { const [n, k = 1] = x.split('*').map(Number); return Array(k).fill(n); });
-      const bill = (n) => n >= 1000;
-      const [bills, coins] = [items.filter(bill), items.filter((n) => !bill(n))];
-      const rows = [];
-      const cut = (list, k) => { for (let i = 0; i < list.length; i += k) rows.push(list.slice(i, i + k)); };
-      cut(bills, 3);
-      cut(coins, coins.length > 5 ? Math.ceil(coins.length / 2) : 5);
-      const w = Math.max(...rows.map((r) => r.length * (bill(r[0]) ? 124 : 82))) + 12;
-      return [w, rows.length * 82 + 8, rows.map((r, j) => { const step = bill(r[0]) ? 124 : 82; const x0 = (w - r.length * step) / 2 + step / 2; return r.map((n, i) => { const [x, y] = [x0 + i * step, 45 + j * 82]; if (bill(n)) return `<rect x="${x - 57}" y="${y - 30}" width="114" height="60" rx="6" fill="${n === 1000 ? '#cfe0f4' : '#f7d9b8'}" stroke="${n === 1000 ? '#5b84b5' : '#c78a45'}" stroke-width="3"/>${text(x, y, n, 25)}`; const big = { 10: 28, 50: 31, 100: 35, 500: 38 }[n]; return `<circle cx="${x}" cy="${y}" r="${big}" fill="${n === 10 ? '#eab894' : n === 50 ? '#ecd9a0' : '#dfe4ea'}" stroke="${n === 10 ? '#b77a4c' : n === 50 ? '#b59a45' : '#8b96a5'}" stroke-width="3"/>${text(x, y, n, n > 99 ? 24 : 22)}`; }).join(''); }).join('')];
-    },
-    shapes: (...all) => { const row = all.length > 6 ? Math.ceil(all.length / 2) : all.length; const r = all.length === 1 ? 84 : 36; const s = r * 2 + 16; return [row * s, Math.ceil(all.length / row) * s, all.map((c, i) => { const [x, y] = [(i % row) * s + s / 2, Math.floor(i / row) * s + s / 2]; return c === '?' ? slot(x, y, 34) : shape(c, x, y, r); }).join('')]; },
-    nums: (...all) => [all.length * 92, 92, all.map((n, i) => (n === '?' ? slot(i * 92 + 46, 46, 38) : `<rect x="${i * 92 + 8}" y="8" width="76" height="76" rx="8" fill="#fff" stroke="${NAVY}" stroke-width="3"/>${text(i * 92 + 46, 46, n, n.length > 4 ? 24 : n.length > 2 ? 30 : 36)}`)).join('')],
-    solid: (kind) => [220, 200, { box: `<path d="M30 70L130 70L130 170L30 170Z" fill="#6aa6e0"/><path d="M30 70L78 34L178 34L130 70Z" fill="#a4caee"/><path d="M130 70L178 34L178 134L130 170Z" fill="#3f7ab8"/>`, can: `<path d="M50 48V152A60 22 0 0 0 170 152V48Z" fill="#f2b632"/><ellipse cx="110" cy="48" rx="60" ry="22" fill="#f9d98a"/>`, ball: `<circle cx="110" cy="100" r="78" fill="#ee6a5f"/><ellipse cx="82" cy="66" rx="20" ry="13" fill="#f8aca5" transform="rotate(-35 82 66)"/>` }[kind]],
-    // 묶음과 낱개: 100은 큰 판, 10은 긴 막대, 1은 작은 조각
-    blocks: (h, t, o) => {
-      const cell = (x, y, w, hh, c) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
-      let x = 6;
-      let out = '';
-      for (let i = 0; i < Number(h); i += 1) { for (let r = 0; r < 10; r += 1) for (let c = 0; c < 10; c += 1) out += cell(x + c * 11, 8 + r * 11, 11, 11, HUES.b); x += 118; }
-      for (let i = 0; i < Number(t); i += 1) { for (let r = 0; r < 10; r += 1) out += cell(x, 8 + r * 11, 13, 11, HUES.g); x += 20; }
-      x += 6;
-      for (let i = 0; i < Number(o); i += 1) out += cell(x + Math.floor(i / 5) * 18, 102 - (i % 5) * 18, 15, 15, HUES.y);
-      return [x + Math.ceil(Number(o) / 5) * 18 + 6, 126, out];
-    },
-    bars: (...all) => [320, all.length * 40 + 8, all.map((x, i) => `<rect x="8" y="${12 + i * 40}" width="${Number(x.slice(1)) * 30}" height="24" rx="12" fill="${HUES[x[0]]}"/>`).join('')],
-    ruler: (a, b) => {
-      const X = (n) => 24 + n * 34;
-      const [s, e] = [X(Number(a)), X(Number(b))];
-      return [388, 122, `<rect x="${s}" y="18" width="${e - s - 22}" height="26" fill="${HUES.y}"/><path d="M${e - 22} 18L${e} 31L${e - 22} 44Z" fill="#f6dfb4"/><path d="M${e - 8} 26.5L${e} 31L${e - 8} 35.5Z" fill="${INK}"/><path d="M${s} 46V58M${e} 46V58" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/><rect x="6" y="58" width="376" height="58" rx="5" fill="#fff" stroke="${NAVY}" stroke-width="3"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${X(i)} 60V76" stroke="${INK}" stroke-width="2.5"/>${text(X(i), 95, i, 20)}${i < 10 ? `<path d="M${X(i) + 17} 60V69" stroke="${INK}" stroke-width="1.5"/>` : ''}`).join('')}`];
-    },
-    pie: (k, n) => [220, 220, `${Array.from({ length: Number(n) }, (_, i) => { const [a, b] = at(110, 110, 100, (360 / n) * i); const [c, d] = at(110, 110, 100, (360 / n) * (i + 1)); return `<path d="M110 110L${a} ${b}A100 100 0 0 1 ${c} ${d}Z" fill="${i < Number(k) ? HUES.r : '#fff'}" stroke="${NAVY}" stroke-width="3.5" stroke-linejoin="round"/>`; }).join('')}`],
-    round: (kind, label) => [220, 220, `<circle cx="110" cy="110" r="98" fill="#fff" stroke="${NAVY}" stroke-width="4"/>${kind === 'r' ? `<path d="M110 110H208" stroke="${RED}" stroke-width="5"/>${text(159, 90, label, 23)}` : kind === 'd' ? `<path d="M12 110H208" stroke="${RED}" stroke-width="5"/>${text(110, 86, label, 23)}` : ''}<circle cx="110" cy="110" r="${kind === 'o' ? 9 : 5}" fill="${kind === 'o' ? RED : INK}"/>`],
-    line: (kind) => kind === 'half' ? [300, 80, `<path d="M50 40H296" stroke="${NAVY}" stroke-width="5"/><circle cx="50" cy="40" r="8" fill="${RED}"/>`] : [300, 80, `<path d="${kind === 'whole' ? 'M4 40H296' : 'M50 40H250'}" stroke="${NAVY}" stroke-width="5"/>${kind === 'whole' ? '' : `<circle cx="50" cy="40" r="8" fill="${RED}"/><circle cx="250" cy="40" r="8" fill="${RED}"/>`}`],
-    corner: (kind) => [240, 180, kind === 'tri' ? `<path d="M40 24V156H210Z" fill="#cfe0f4" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="M40 134H62V156" fill="none" stroke="${RED}" stroke-width="4"/>` : `<rect x="24" y="30" width="192" height="120" fill="#cfe0f4" stroke="${NAVY}" stroke-width="5"/>`],
-    chart: (...all) => [330, all.length * 44 + 8, all.map((x, i) => { const [name, n] = x.split('='); return `${text(48, 26 + i * 44, name, 22)}${Array.from({ length: Number(n) }, (_, k) => `<circle cx="${110 + k * 28}" cy="${26 + i * 44}" r="10" fill="${Object.values(HUES)[i]}"/>`).join('')}`; }).join('')],
-  };
   const SHAPE = { t: '세모', q: '네모', c: '동그라미', p: '오각형', h: '육각형' };
   const HUE = { r: '빨간', b: '파란', y: '노란', g: '초록', v: '보라' };
   // 그림을 말로: 화면을 읽어 주는 기능이 씁니다. 답은 말하지 않습니다
@@ -75,16 +15,9 @@
     pie: (k, n) => `똑같이 ${n}칸으로 나눈 원에서 ${k}칸을 색칠했어요`,
     chart: (...all) => all.map((x) => x.replace('=', ' ') + '개').join(', '),
   };
-  const kept = {};
   const LOOK = {
-    src: (spec) => {
-      if (!kept[spec]) {
-        const [kind, ...rest] = spec.split(' ');
-        const [w, h, body] = DRAW[kind](...rest);
-        kept[spec] = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 2}" height="${h * 2}">${body}</svg>`)}`;
-      }
-      return kept[spec];
-    },
+    // tools/draw/shape.py로 만든 그림. 파일 이름은 표시말을 짧게 줄인 것으로, shape.py의 slug와 같아야 합니다
+    src: (spec) => { let h = 5381; for (const c of spec) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `images/d/m-${spec.split(' ')[0]}-${h.toString(36)}.webp`; },
     alt: (spec) => { const [kind, ...rest] = spec.split(' '); return ALT[kind]?.(...rest) ?? '문제 그림'; },
   };
 
@@ -316,7 +249,7 @@
   ]);
 
   // 4학년부터 쓰는 그림은 high.js가 여기에 더합니다
-  LOOK.kit = { DRAW, ALT, INK, NAVY, RED, HUES, f, at, text, mix };
+  LOOK.kit = { ALT, mix };
   window.LOOK = LOOK;
   [one, two, three].forEach((rows, i) => window.MORE.subjects[i + 1].unshift([`look-${'abc'[i]}`, '시계와 모양', rows]));
 })();

@@ -7,6 +7,7 @@ let r=await press();ok('blocked tells so',r.msg.startsWith('다 받지 못'),r.n
 r=await press();ok('second press finishes',r.msg.startsWith('다 받았'),r.n);
 r=await press();ok('third press only core files',r.msg.startsWith('다 받았')&&r.n<25,r.n);
 const keys=await p.evaluate(async()=>(await (await caches.open('school')).keys()).length);console.log('kept',keys);
+{const m=await p.evaluate(async()=>{const s=await caches.open('school');const v=[...new Set(['look','social','science'].flatMap(k=>Object.values(MORE.subjects).flat().filter(x=>x[0]===k+'-a').flatMap(x=>x[2].map(r=>r[5]).filter(Boolean).map(LOOK.src))))];const o=[];for(const u of v)if(!await s.match(u))o.push(u);return[v.length,o]});ok('diagrams kept offline',m[0]>30&&!m[1].length,m[0]+' '+m[1].slice(0,3))}
 // 문제 하나가 새로 생긴 것처럼 소리 세 개를 지움
 await p.evaluate(async()=>{const s=await caches.open('school');const k=(await s.keys()).filter(r=>r.url.includes('/sounds/d/')).slice(0,3);for(const x of k)await s.delete(x);localStorage.setItem(Object.keys(localStorage).find(k=>k.includes('offline')),'"old"')});
 L.length=0;await p.goto(U+'?r=1#study');await p.waitForTimeout(2500);const snd=new Set(L.map(x=>x[0]).filter(x=>x.includes('/sounds/')));ok('start fetches only missing',snd.size===3,snd.size);

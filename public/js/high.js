@@ -1,93 +1,9 @@
-(window.BUILD ??= []).push('a47dd1ab7e');
+(window.BUILD ??= []).push('481c573176');
 /* 4학년부터 6학년까지. g4.js, g5.js, g6.js의 글을 다른 학년과 같은 꼴로 바꾸고, 수학의 ‘도형과 규칙’을 만듭니다.
    app.js보다 먼저 읽힙니다. 한 줄: [물음, 답, 틀린 답, 틀린 답, 설명, 그림]. 세 갈래를 하루에 하나씩 냅니다 */
 (() => {
   const { LOOK, MORE, HIGH } = window;
-  const { DRAW, ALT, INK, NAVY, RED, HUES, f, at, text, mix } = LOOK.kit;
-  const SOFT = '#cfe0f4';
-  const COLORS = [HUES.b, HUES.y, HUES.g, HUES.r, HUES.v];
-  const line = (points, more = '') => `<path d="M${points.map((p) => p.map(f).join(' ')).join('L')}${more}" fill="${more ? SOFT : 'none'}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const dash = (a, b) => `<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${RED}" stroke-width="3.5" stroke-dasharray="7 6" fill="none"/>`;
-  const tag = (x, y, t) => text(f(x), f(y), t, 22, INK);
-
-  /* 그림 */
-  Object.assign(DRAW, {
-    angle: (deg, label = '') => {
-      const c = Number(deg) > 100 ? [150, 150] : [60, 150];
-      const end = at(c[0], c[1], 125, 90 - Number(deg));
-      const [s, e] = [at(c[0], c[1], 38, 90), at(c[0], c[1], 38, 90 - Number(deg))];
-      const mid = at(c[0], c[1], 66, 90 - Number(deg) / 2);
-      return [290, 176, `<path d="M${s.join(' ')}A38 38 0 0 0 ${e.join(' ')}" fill="none" stroke="${RED}" stroke-width="4"/>${line([end, c, [c[0] + 125, c[1]]])}${label ? tag(mid[0] + 4, mid[1], label) : ''}`];
-    },
-    // 삼각형: 세 꼭짓점 안쪽에 각을 적습니다
-    tri: (kind, ...labels) => {
-      const P = { acute: [[130, 24], [36, 170], [240, 170]], right: [[50, 24], [50, 170], [240, 170]], wide: [[30, 60], [262, 170], [110, 170]], iso: [[140, 24], [70, 170], [210, 170]], even: [[140, 18], [52, 170], [228, 170]] }[kind];
-      const c = [0, 1].map((i) => (P[0][i] + P[1][i] + P[2][i]) / 3);
-      return [280, 192, `${line(P, 'Z')}${kind === 'right' && !labels.length ? `<path d="M50 150H70V170" fill="none" stroke="${RED}" stroke-width="4"/>` : ''}${labels.map((t, i) => (t === '-' ? '' : tag(P[i][0] + (c[0] - P[i][0]) * 0.42, P[i][1] + (c[1] - P[i][1]) * 0.42, t))).join('')}`];
-    },
-    quad: (kind) => [280, 180, line({ para: [[84, 30], [252, 30], [196, 150], [28, 150]], rhom: [[140, 14], [236, 90], [140, 166], [44, 90]], trap: [[92, 30], [186, 30], [250, 150], [30, 150]], rect: [[30, 34], [250, 34], [250, 146], [30, 146]], square: [[74, 24], [206, 24], [206, 156], [74, 156]] }[kind], 'Z')],
-    // 넓이: 밑변과 높이를 적은 도형
-    area: (kind, a, b, c) => {
-      const P = { rect: [[60, 26], [250, 26], [250, 146], [60, 146]], para: [[104, 26], [270, 26], [216, 146], [50, 146]], tri: [[130, 26], [50, 146], [256, 146]], trap: [[112, 26], [206, 26], [262, 146], [50, 146]], rhom: [[150, 12], [262, 86], [150, 160], [38, 86]] }[kind];
-      if (kind === 'rhom') return [300, 176, `${line(P, 'Z')}${dash(P[0], P[2])}${dash(P[1], P[3])}${tag(200, 72, a)}${tag(184, 114, b)}`];
-      const x = { rect: 0, para: 104, tri: 130, trap: 112 }[kind];
-      return [300, 186, `${line(P, 'Z')}${x ? dash([x, 26], [x, 146]) : ''}${tag((P.at(-1)[0] + P.at(-2)[0]) / 2, 170, a)}${x ? tag(x + 34, 98, b) : tag(30, 86, b)}${c ? tag(159, 12, c) : ''}`];
-    },
-    box: (a, b, c) => [320, 220, `<path d="M50 84H200V190H50Z" fill="#6aa6e0"/><path d="M50 84L104 34H254L200 84Z" fill="#a4caee"/><path d="M200 84L254 34V140L200 190Z" fill="#3f7ab8"/>${tag(125, 207, a)}${tag(262, 176, b)}${tag(286, 86, c)}`],
-    // 밑면이 n각형인 기둥과 뿔
-    prism: (n) => { const N = Number(n); const ring = (y) => Array.from({ length: N }, (_, i) => { const [x, dy] = at(0, 0, 1, (360 / N) * (i + (N === 4 ? 0.3 : 0.5))); return [f(120 + x * 78), f(y + dy * 26)]; }); const [t, b] = [ring(44), ring(172)]; return [240, 214, `${line(b, 'Z')}${t.map((p, i) => line([p, b[i]])).join('')}${line(t, 'Z')}`]; },
-    pyramid: (n) => { const N = Number(n); const b = Array.from({ length: N }, (_, i) => { const [x, dy] = at(0, 0, 1, (360 / N) * (i + (N === 4 ? 0.3 : 0.5))); return [f(120 + x * 84), f(168 + dy * 28)]; }); return [240, 214, `${line(b, 'Z')}${b.map((p) => line([p, [120, 18]])).join('')}`]; },
-    turned: (kind, a = '', b = '') => [260, 214, { can: `<path d="M44 44V170A76 24 0 0 0 196 170V44Z" fill="#8fbdea"/><ellipse cx="120" cy="44" rx="76" ry="24" fill="${SOFT}" stroke="${NAVY}" stroke-width="4"/>${a ? `<path d="M120 44H196" stroke="${RED}" stroke-width="4"/>${tag(154, 28, a)}` : ''}${b ? tag(228, 108, b) : ''}`, cone: `<path d="M120 16L38 170A82 26 0 0 0 202 170Z" fill="#8fbdea"/>${a ? `${dash([120, 16], [120, 172])}${tag(152, 116, a)}` : ''}`, ball: `<circle cx="120" cy="106" r="88" fill="#8fbdea"/>${a ? `<path d="M120 106H208" stroke="${RED}" stroke-width="4"/>${tag(164, 88, a)}` : ''}` }[kind]],
-    // 막대그래프와 꺾은선그래프: 맨 위 눈금과 눈금 한 칸의 크기를 먼저 적습니다
-    stick: (max, step, ...all) => plot(max, step, all, (xs, ys) => xs.map((x, i) => `<rect x="${f(x - 14)}" y="${f(ys[i])}" width="28" height="${f(186 - ys[i])}" rx="3" fill="${HUES.b}"/>`).join('')),
-    bend: (max, step, ...all) => plot(max, step, all, (xs, ys) => `<path d="M${xs.map((x, i) => `${f(x)} ${f(ys[i])}`).join('L')}" fill="none" stroke="${HUES.b}" stroke-width="4" stroke-linejoin="round"/>${xs.map((x, i) => `<circle cx="${f(x)}" cy="${f(ys[i])}" r="6" fill="${NAVY}"/>`).join('')}`),
-    // 띠그래프와 원그래프: 이름=백분율
-    band: (...all) => { let x = 8; return [376, 96, all.map((v, i) => { const [name, n] = v.split('='); const w = Number(n) * 3.6; const out = `<rect x="${f(x)}" y="14" width="${f(w)}" height="66" fill="${COLORS[i]}" stroke="#fff" stroke-width="3"/>${text(f(x + w / 2), 36, name, w < 46 ? 14 : 18)}${text(f(x + w / 2), 61, `${n}%`, w < 46 ? 14 : 18)}`; x += w; return out; }).join('')]; },
-    round100: (...all) => { let deg = 0; return [240, 240, all.map((v, i) => { const [name, n] = v.split('='); const turn = Number(n) * 3.6; const [s, e, m] = [at(120, 120, 110, deg), at(120, 120, 110, deg + turn), at(120, 120, 68, deg + turn / 2)]; deg += turn; return `<path d="M120 120L${s.join(' ')}A110 110 0 ${turn > 180 ? 1 : 0} 1 ${e.join(' ')}Z" fill="${COLORS[i]}" stroke="#fff" stroke-width="3"/>${text(m[0], m[1] - 10, name, 17)}${text(m[0], m[1] + 11, `${n}%`, 17)}`; }).join('')]; },
-    // 평면도형의 이동: 처음 도형 하나와 고를 도형 셋, 또는 움직이기 전과 뒤. o 그대로, h 왼쪽과 오른쪽, v 위와 아래, r 시계 방향 90°, u 180°, l 270°
-    moves: (shape, ...all) => [320, 256, [['처음', 'o', 160, 58], ...all.map((m, i) => ['가나다'[i], m, 56 + i * 104, 174])].map(([n, m, x, y]) => tile(shape, m, x, y, n)).join('')],
-    moved: (shape, m) => [300, 146, `${tile(shape, 'o', 62, 62, '처음')}<path d="M126 62H168M156 50L170 62L156 74" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${tile(shape, m, 236, 62, '나중')}`],
-    slide: (dir, n) => { const [w, h] = [11, 6]; const [x0, y0] = dir === 'r' ? [1, 2] : [4, 0]; const k = Number(n); const cell = (x, y, c, dashed) => `<rect x="${10 + x * 26}" y="${10 + y * 26}" width="52" height="52" fill="${c}" stroke="${dashed ? RED : NAVY}" stroke-width="4"${dashed ? ' stroke-dasharray="7 5"' : ''}/>`; const [x1, y1] = dir === 'r' ? [x0 + k, y0] : [x0, y0 + k]; return [w * 26 + 20, h * 26 + 20, `${grid(10, 10, w, h, 26)}${cell(x0, y0, SOFT)}${cell(x1, y1, '#fff', true)}${text(10 + (x0 + 1) * 26, 10 + (y0 + 1) * 26, '처음', 17)}${text(10 + (x1 + 1) * 26, 10 + (y1 + 1) * 26, '나중', 17)}`]; },
-    // 변의 길이가 같은 다각형
-    same: (n, label) => { const N = Number(n); const P = Array.from({ length: N }, (_, i) => at(130, N === 3 ? 122 : 104, N === 3 ? 96 : 88, (360 / N) * i + (N % 2 ? 0 : 180 / N))); const low = [...P].sort((a, b) => b[1] - a[1]).slice(0, 2); return [260, 220, `${line(P, 'Z')}${tag((low[0][0] + low[1][0]) / 2, low[0][1] + 20, label)}`]; },
-    // 분수만큼 색칠한 막대. 여러 개면 위아래로 놓습니다
-    parts: (...all) => [316, all.length * 60 + 6, all.map((x, j) => { const [k, n] = x.split('/').map(Number); return Array.from({ length: n }, (_, i) => `<rect x="${f(8 + (i * 300) / n)}" y="${8 + j * 60}" width="${f(300 / n)}" height="44" fill="${i < k ? HUES.b : '#fff'}" stroke="${NAVY}" stroke-width="2.5"/>`).join(''); }).join('')],
-    // 수직선: 시작, 끝, 한 칸, 색칠할 곳(이상 ge, 이하 le, 초과 gt, 미만 lt, 점 at)과 수
-    span: (from, to, step, kind, n) => { const [a, b, s2, v] = [from, to, step, n].map(Number); const X = (t) => 26 + ((t - a) / (b - a)) * 308; const marks = []; for (let t = a; t <= b + 1e-9; t += s2) marks.push(`<path d="M${f(X(t))} 48V64" stroke="${INK}" stroke-width="2.5"/>${(b - a) / s2 < 8 || t === a || t > b - s2 / 2 || Math.abs(t - v) < s2 / 9 ? text(f(X(t)), 82, Math.round(t * 100) / 100, 16) : ''}`); const end = kind[0] === 'g' ? 344 : 16; return [360, 100, `<path d="M12 56H348" stroke="${INK}" stroke-width="3"/>${marks.join('')}${kind === 'at' ? '' : `<path d="M${f(X(v))} 56V24H${end}" fill="none" stroke="${RED}" stroke-width="4"/>`}<circle cx="${f(X(v))}" cy="56" r="7" fill="${kind === 'gt' || kind === 'lt' ? '#fff' : RED}" stroke="${RED}" stroke-width="3.5"/>`]; },
-    // 주머니 속의 공과 동전
-    bag: (...all) => { const balls = all.flatMap((x) => { const [c, n] = x.split('*'); return Array(Number(n)).fill({ k: INK, w: '#fff', r: HUES.r, b: HUES.b }[c]); }); return [240, 200, `<path d="M62 50C10 96 16 186 74 186H166C224 186 230 96 178 50Z" fill="${SOFT}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="M58 48H182M70 48L56 20M170 48L184 20" stroke="${NAVY}" stroke-width="6" stroke-linecap="round"/>${balls.map((c, i) => `<circle cx="${78 + (i % 3) * 42}" cy="${f(156 - Math.floor(i / 3) * 40)}" r="18" fill="${c}" stroke="${NAVY}" stroke-width="3"/>`).join('')}`]; },
-    // 백 칸 가운데 몇 칸, 만나거나 나란한 두 직선, 사각형의 두 꼭짓점을 이은 선, 돌리기 전의 반원
-    tens: (n) => [236, 236, Array.from({ length: 100 }, (_, i) => `<rect x="${8 + (i % 10) * 22}" y="${8 + Math.floor(i / 10) * 22}" width="22" height="22" fill="${i < n ? HUES.b : '#fff'}" stroke="${NAVY}" stroke-width="1.5"/>`).join('')],
-    cross: (kind) => [280, 180, `<path d="${kind === 'right' ? 'M20 130H260M120 14V172' : 'M20 56H260M20 124H260'}" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>${kind === 'right' ? `<path d="M120 108H142V130" fill="none" stroke="${RED}" stroke-width="4"/>` : ''}`],
-    diag: () => [280, 180, `${line([[70, 26], [232, 40], [250, 152], [34, 140]], 'Z')}<path d="M70 26L250 152" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`],
-    halfdisc: () => [240, 220, `<path d="M120 30A80 80 0 0 1 120 190Z" fill="${SOFT}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>${dash([120, 6], [120, 214])}<path d="M76 196A50 14 0 0 0 164 196M152 188L166 194L156 206" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`],
-    coin: () => [300, 150, [['그림 면', 78], ['숫자 면', 222]].map(([t, x]) => `<circle cx="${x}" cy="75" r="62" fill="${HUES.y}" stroke="${NAVY}" stroke-width="4"/><circle cx="${x}" cy="75" r="51" fill="none" stroke="#fff" stroke-width="3"/>${text(x, 75, t, 19)}`).join('')],
-    twins: (kind) => [330, 180, [[0, '가'], [164, '나']].map(([x, n]) => (kind ? `${line([[24 + x, 24], [24 + x, 150], [140 + x, 150]], 'Z')}${text(56 + x, 122, n, 22)}` : `${line([[60 + x, 20], [20 + x, 140], [146 + x, 140]], 'Z')}${text(72 + x, 104, n, 22)}`)).join('')],
-    letters: (...all) => [all.length * 96, 100, all.map((t, i) => text(48 + i * 96, 54, t, 70, NAVY)).join('')],
-    // 정사각형 안에 한 변의 길이를 적습니다
-    meter: () => [250, 214, `${grid(50, 14, 10, 10, 16)}<path d="M50 14H210V174H50Z" fill="none" stroke="${NAVY}" stroke-width="5"/>${tag(130, 195, '100cm')}${tag(24, 94, '1m')}`],
-    net: () => { const [x, y, s] = [14, 14, 54]; return [s * 4 + 28, s * 3 + 28, [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]].map(([i, j]) => `<rect x="${x + i * s}" y="${y + j * s}" width="${s}" height="${s}" fill="${SOFT}" stroke="${NAVY}" stroke-width="4"/>`).join('')]; },
-    // 대칭: 글자와 도형을 크게
-    big: (t) => [200, 170, text(100, 90, t, 120, NAVY)],
-    // 쌓기나무: 앞줄에서 본 층수
-    cubes: (...all) => { const top = Math.max(...all.map(Number)); return [all.length * 52 + 40, top * 48 + 40, all.map((n, i) => Array.from({ length: Number(n) }, (_, k) => { const [x, y] = [8 + i * 52, 26 + (top - 1 - k) * 48]; return `<path d="M${x} ${y}h48v46h-48Z" fill="#8fbdea" stroke="${NAVY}" stroke-width="2.5"/><path d="M${x} ${y}l16 -14h48l-16 14Z" fill="${SOFT}" stroke="${NAVY}" stroke-width="2.5"/><path d="M${x + 48} ${y}l16 -14v46l-16 14Z" fill="#5d93cc" stroke="${NAVY}" stroke-width="2.5"/>`; }).join('')).join('')]; },
-  });
-  function grid(x, y, w, h, s) { return `<path d="${Array.from({ length: w + 1 }, (_, i) => `M${x + i * s} ${y}V${y + h * s}`).join('')}${Array.from({ length: h + 1 }, (_, i) => `M${x} ${y + i * s}H${x + w * s}`).join('')}" stroke="#c5cfdc" stroke-width="1.5" fill="none"/>`; }
-  // 모눈 4칸 위의 도형 하나. 뒤집고 돌린 모양을 셈해 그립니다
-  function tile(shape, m, cx, cy, name) {
-    const P = { flag: [[1, 0], [3, 1], [1, 2], [1, 4], [0, 4], [0, 0]], boot: [[1, 0], [2, 0], [2, 3], [4, 3], [4, 4], [1, 4]], step: [[0, 1], [2, 1], [2, 0], [3, 0], [3, 3], [0, 3]], fin: [[0, 0], [3, 3], [3, 4], [0, 4]] }[shape];
-    const go = { o: ([x, y]) => [x, y], h: ([x, y]) => [4 - x, y], v: ([x, y]) => [x, 4 - y], r: ([x, y]) => [4 - y, x], u: ([x, y]) => [4 - x, 4 - y], l: ([x, y]) => [y, 4 - x] }[m];
-    const s = 21;
-    return `${grid(cx - s * 2, cy - s * 2, 4, 4, s)}${line(P.map((q) => { const [x, y] = go(q); return [cx + (x - 2) * s, cy + (y - 2) * s]; }), 'Z')}${text(cx, cy + s * 2 + 15, name, 18)}`;
-  }
-  function plot(max, step, all, draw) {
-    const items = all.map((x) => x.split('=')).map(([n, v]) => [n, Number(v)]);
-    const w = 60 + items.length * 66;
-    const Y = (v) => 186 - (v / Number(max)) * 160;
-    const lines = [];
-    for (let v = 0; v <= Number(max); v += Number(step)) lines.push(`<path d="M46 ${f(Y(v))}H${w - 6}" stroke="${v ? '#c5cfdc' : INK}" stroke-width="${v ? 1.5 : 3}"/>${text(24, f(Y(v)), v, 16)}`);
-    return [w, 218, `${lines.join('')}${draw(items.map((_, i) => 82 + i * 66), items.map(([, v]) => Y(v)))}${items.map(([n], i) => text(82 + i * 66, 205, n, 18)).join('')}`];
-  }
+  const { ALT, mix } = LOOK.kit;
   const listed = (all) => all.map((x) => x.replace('=', ' ')).join(', ');
   Object.assign(ALT, {
     angle: () => '두 곧은 선이 만나 이루는 각',

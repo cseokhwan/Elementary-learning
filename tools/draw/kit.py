@@ -1,6 +1,7 @@
 import bpy,math,random,sys
 from mathutils import Vector
 PI=math.pi
+LENS=70 # 도형처럼 각과 길이가 반듯해야 하는 그림은 shape.py가 더 길게 바꿉니다
 def lin(c): return [(v/255/12.92 if v/255<=.04045 else ((v/255+.055)/1.055)**2.4) for v in c]
 PAL=dict(R=(238,104,98),B=(92,156,222),Y=(255,204,84),G=(120,192,112),DG=(74,148,92),W=(248,245,238),N=(58,84,122),BR=(150,98,60),LB=(214,164,110),GR=(168,176,186),LG=(208,214,222),DK=(66,72,86),SK=(250,214,184),WA=(128,194,236),P=(250,170,185),O=(250,154,74),PU=(164,136,214),RK=(166,150,136),SA=(246,222,164),GO=(236,184,72),MU=(156,122,82),CO=(206,120,66),ICE=(222,240,252),BL=(44,44,54))
 MATS={}
@@ -77,7 +78,7 @@ def render(fn,out,size,smp):
         if o.type in('MESH','CURVE'):
             e=o.evaluated_get(dg)
             for c in e.bound_box: co+=list(e.matrix_world@Vector(c))
-    c=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',c);S.collection.objects.link(cam);c.lens=70;S.camera=cam
+    c=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',c);S.collection.objects.link(cam);c.lens=LENS;S.camera=cam
     S.render.resolution_x=S.render.resolution_y=size
     cam.rotation_euler=(-Vector(view)).to_track_quat('-Z','Y').to_euler();bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
     loc,_=cam.camera_fit_coords(dg,co);cam.location=loc

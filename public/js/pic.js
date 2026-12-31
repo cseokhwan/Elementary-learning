@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('a47dd1ab7e');
+(window.BUILD ??= []).push('481c573176');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -8,7 +8,7 @@
   Object.assign(ALT, {
     dir: () => '동서남북을 나타낸 표시. 한 칸은 물음표예요', contour: () => '높이가 같은 곳을 이은 선', scalebar: () => '학교와 역이 있는 지도와 거리 막대', korea: () => '한반도 지도에 물음표 표시', world: () => '세계 지도에 물음표 표시', globe: () => '지구본', dokdo: () => '바다 위의 큰 바위섬 두 개', mag: (...a) => (a[0] === 'ring' ? '막대에 끼운 고리 자석 두 개. 위쪽이 떠 있어요' : `막대자석 ${a.map((t) => [...t].join('극 ')).join('극, ')}극`), cutmag: () => '반으로 자른 막대자석', needle: () => '빨간 바늘이 위를 가리키는 나침반', wire: (k) => ({ s2: '전구 두 개를 한 줄로 이은 회로', p2: '전구 두 개를 두 갈래로 이은 회로', open: '길이 끊긴 회로', b2: '전지 두 개와 전구 하나를 이은 회로' }[k] ?? '전지와 전구를 이은 회로'), coil: () => '못에 전선을 감고 전지를 이은 모습', shadow: () => '손전등과 공, 벽에 생긴 그림자', ray: () => '빛이 나아가는 모습', strata: () => '층층이 쌓인 땅의 옆모습', moon: () => '밤하늘의 달', planet: () => '태양과 여덟 행성. 하나에 물음표가 있어요', star: () => '별을 이은 별자리', flow: (...a) => a.map((t) => (t === '?' ? '빈칸' : t)).join(', '), three: (...a) => a.join(', '), cup: () => '물이 든 컵', funnel: () => '거름종이로 거르는 장치', jar: () => '작은 병과 큰 병으로 덮은 촛불', high: () => '태양과 막대, 막대의 그림자', season: () => '태양 둘레를 도는 기울어진 지구', day: () => '태양 빛을 받는 지구', run: (a, b) => `${b} 동안 ${a}를 가요`, scale: (k) => (k === 'right' ? '한쪽으로 기운 양팔저울' : '수평인 양팔저울'), spring: () => '추를 하나, 둘, 셋 매단 용수철', people: () => '나이마다 사람 수를 나타낸 막대', shore: () => '바다와 육지 사이에 부는 바람', river: () => '산에서 바다로 흐르는 강. 한 곳에 물음표가 있어요', flower: () => '꽃의 속 모습. 한 곳에 물음표가 있어요', body: () => '몸속 기관. 한 곳에 물음표가 있어요', syringe: () => '끝을 막은 주사기', pot: () => '불 위에 올린 물 냄비',
   });
-  // 스티커와 낱말 그림은 있는 파일을 그대로, 지도와 실험 그림은 tools/draw/diag.py로 만든 images/d 파일을 씁니다
+  // 스티커와 낱말 그림은 있는 파일을 그대로, 지도와 실험 그림은 tools/draw/diag.py로 만든 images/d 파일을, 수학 그림은 look.js가 고른 파일을 씁니다
   const DIAG = /^(dir|contour|scalebar|korea|world|globe|dokdo|mag|cutmag|needle|wire|coil|shadow|ray|strata|moon|planet|star|flow|three|cup|funnel|jar|high|season|day|run|scale|spring|people|shore|river|flower|body|syringe|pot)( |$)/;
   const SLUG = { 'world c 러시아': 'world-ru', 'world c 칠레': 'world-cl', 'world c 이탈리아': 'world-it', 'world c 뉴질랜드': 'world-nz', 'world c 인도': 'world-in', 'dir 동': 'dir-e', 'dir 서': 'dir-w', 'dir 남': 'dir-s', 'dir 북': 'dir-n', 'flow 벼 메뚜기 개구리 뱀': 'flow-food', 'flow 알 ? 번데기 나비': 'flow-worm', 'flow 알 애벌레 번데기 ?': 'flow-adult', 'flow ? 올챙이 개구리': 'flow-frog', 'three 국회 정부 법원': 'three', 'run 120km 2시간': 'run-car', 'run 240km 3시간': 'run-train', 'run 50m 10초': 'run-kid', 'run ? 5초': 'run-ask' };
   const drawn = LOOK.src;
