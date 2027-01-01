@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b416e20777');
+(window.BUILD ??= []).push('20c735dd3a');
 /* 3학년 국어와 모든 학년의 과목 문제입니다. app.js보다 먼저 읽힙니다 */
 window.MORE = {
   // 3학년 국어, 하루에 한 묶음: [오늘의 낱말, 주제, 물음, [뜻, 틀린 뜻, 틀린 뜻], [[앞, 답, 뒤, 틀린 말, 틀린 말] 6줄]]
@@ -402,7 +402,7 @@ window.MORE = {
         ['Can you swim?', '수영할 수 있니?', '노래할 수 있니?', '달릴 수 있니?', '할 수 있으면 “Yes, I can.”이라고 해요.'],
         ['@w/lion', 'lion', 'tiger', 'bear', 'The lion is strong. 그 사자는 힘이 세.'],
         ['school', '학교', '병원', '시장', 'I go to school. 나는 학교에 가.'],
-        ['What color is it?', '무슨 색이니?', '모두 몇 개니?', '저 사람은 누구니?', '“It’s yellow.”처럼 색 이름으로 대답해요.'],
+        ['What color is it?', '무슨 색이니?', '무슨 모양이니?', '무슨 동물이니?', '“It’s yellow.”처럼 색 이름으로 대답해요.'],
         ['@w/umbrella', 'umbrella', 'eraser', 'elephant', 'Take your umbrella. 우산 가져가.'],
         ['book', '책', '공책', '연필', 'Open your book. 책을 펴세요.'],
         ['It’s raining.', '비가 와', '눈이 와', '더워', 'It’s raining today. 오늘은 비가 와.'],

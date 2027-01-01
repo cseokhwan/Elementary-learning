@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b416e20777');
+(window.BUILD ??= []).push('20c735dd3a');
 /* 과목마다 더한 문제입니다. more.js의 문제 뒤에 이어 붙입니다.
    한 줄: 물음|답|틀린 답|틀린 답|설명. 앞에 저장한 기록이 번호를 쓰니 순서를 바꾸지 말고 끝에만 더합니다 */
 (() => {
@@ -251,7 +251,7 @@
 Good morning.|좋은 아침이야|잘 자|생일 축하해|Good morning, Mom. 엄마, 좋은 아침이에요.
 @w/banana|banana|apple|carrot|Bananas are yellow. 바나나는 노란색이야.
 cow|소|닭|양|The cow is big. 그 소는 커.
-Nice to meet you.|만나서 반가워|정말 미안해|다음에 또 봐|Nice to meet you, Jimin. 지민아, 만나서 반가워.
+Nice to meet you.|만나서 반가워|만나러 갈게|다음에 또 만나|Nice to meet you, Jimin. 지민아, 만나서 반가워.
 @w/car|car|bus|ship|This is a red car. 이것은 빨간 차야.
 yellow|노란색|검은색|하얀색|The banana is yellow. 그 바나나는 노란색이야.
 What’s your name?|이름이 뭐니?|몇 시니?|어디 가니?|What’s your name? My name is Jun. 이름이 뭐니? 내 이름은 준이야.
@@ -263,22 +263,22 @@ one|하나|둘|열|I have one book. 나는 책이 한 권 있어.
 Stand up, please.|일어나 주세요|앉아 주세요|조용히 해 주세요|Stand up, please. 일어나 주세요.
 @w/fish|fish|bird|frog|The fish can swim. 그 물고기는 헤엄칠 수 있어.
 father|아버지|어머니|남동생|He is my father. 그분은 내 아버지야.
-How are you?|어떻게 지내니?|몇 살이니?|이게 뭐니?|How are you? I’m fine. 어떻게 지내니? 난 잘 지내.
+How are you?|어떻게 지내니?|몇 살이니?|어떻게 생겼니?|How are you? I’m fine. 어떻게 지내니? 난 잘 지내.
 @w/fox|fox|dog|bear|The fox is fast. 그 여우는 빨라.
 two|둘|셋|여덟|I see two cats. 고양이 두 마리가 보여.
 small|작은|큰|긴|The mouse is small. 그 쥐는 작아.
-What’s this?|이게 뭐니?|누구니?|몇 개니?|What’s this? It’s a pen. 이게 뭐니? 펜이야.
+What’s this?|이게 뭐니?|이건 누구 거니?|이게 몇 개니?|What’s this? It’s a pen. 이게 뭐니? 펜이야.
 @w/sun|sun|moon|star|The sun is hot. 해는 뜨거워.
 five|다섯|넷|아홉|I have five pencils. 나는 연필이 다섯 자루 있어.
 pencil|연필|지우개|가방|This is my pencil. 이것은 내 연필이야.
-Open the door, please.|문을 열어 주세요|문을 닫아 주세요|창문을 닦아 주세요|Open the door, please. 문을 열어 주세요.
+Open the door, please.|문을 열어 주세요|문을 닫아 주세요|창문을 열어 주세요|Open the door, please. 문을 열어 주세요.
 @w/duck|duck|hen|fish|The duck is on the water. 그 오리는 물 위에 있어.
-sister|언니나 여동생|오빠나 남동생|할머니|She is my sister. 그 애는 내 여동생이야.
-I like pizza.|나는 피자를 좋아해|나는 피자가 싫어|피자가 비싸|I like pizza. Do you like pizza? 난 피자를 좋아해. 너도 좋아하니?
+sister|언니나 여동생|오빠나 남동생|이모나 고모|She is my sister. 그 애는 내 여동생이야.
+I like pizza.|나는 피자를 좋아해|나는 피자가 싫어|나는 피자를 만들어|I like pizza. Do you like pizza? 난 피자를 좋아해. 너도 좋아하니?
 @w/cake|cake|bread|candy|This cake is good. 이 케이크는 맛있어.
 seven|일곱|여섯|열|There are seven days. 일곱 날이 있어.
-tall|키가 큰|키가 작은|뚱뚱한|My brother is tall. 우리 형은 키가 커.
-Do you have a ball?|너 공 있니?|너 공 찼니?|공이 크니?|Do you have a ball? Yes, I do. 너 공 있니? 응, 있어.
+tall|키가 큰|키가 작은|힘이 센|My brother is tall. 우리 형은 키가 커.
+Do you have a ball?|너 공 있니?|너 공 좋아하니?|너 공 찾았니?|Do you have a ball? Yes, I do. 너 공 있니? 응, 있어.
 @w/tiger|tiger|lion|zebra|The tiger has stripes. 호랑이는 줄무늬가 있어.
 ten|열|둘|다섯|I can count to ten. 나는 열까지 셀 수 있어.
 white|하얀색|검은색|갈색|Snow is white. 눈은 하얀색이야.
@@ -286,13 +286,13 @@ Let’s play.|같이 놀자|집에 가자|밥을 먹자|Let’s play soccer. 축
 @w/robot|robot|doll|ball|The robot can walk. 그 로봇은 걸을 수 있어.
 bird|새|벌|쥐|The bird can fly. 그 새는 날 수 있어.
 sad|슬픈|기쁜|졸린|I am sad. 나는 슬퍼.
-It’s sunny.|날씨가 맑아|비가 많이 와|눈이 펑펑 와|It’s sunny today. 오늘은 날씨가 맑아.
+It’s sunny.|날씨가 맑아|날씨가 흐려|날씨가 추워|It’s sunny today. 오늘은 날씨가 맑아.
 @w/pizza|pizza|salad|bread|I want some pizza. 나는 피자를 먹고 싶어.
 door|문|창문|의자|Close the door, please. 문을 닫아 주세요.
 black|검은색|하얀색|노란색|I have a black cat. 나는 검은 고양이가 있어.
 Don’t run.|뛰지 마|먹지 마|만지지 마|Don’t run here. 여기서 뛰지 마.
 @w/frog|frog|duck|snake|The frog is green. 그 개구리는 초록색이야.
-water|물|불|우유|Drink some water. 물을 좀 마셔.
+water|물|주스|우유|Drink some water. 물을 좀 마셔.
 hungry|배고픈|목마른|피곤한|I am hungry. 나는 배가 고파.
 Whose bag is this?|이건 누구 가방이니?|이 가방은 얼마니?|가방이 어디 있니?|Whose bag is this? It’s mine. 이건 누구 가방이니? 내 거야.
 @w/carrot|carrot|onion|potato|The rabbit likes carrots. 그 토끼는 당근을 좋아해.
@@ -302,10 +302,10 @@ Look at the sky.|하늘을 봐|바다를 봐|나를 봐|Look at the sky. It’s 
 @w/elephant|elephant|tiger|monkey|The elephant is big. 그 코끼리는 커.
 teacher|선생님|학생|의사|She is my teacher. 그분은 우리 선생님이야.
 sing|노래하다|춤추다|그리다|I can sing. 나는 노래할 수 있어.
-Where is my cap?|내 모자는 어디 있니?|내 모자는 무슨 색이니?|이건 모자니?|Where is my cap? It’s on the desk. 내 모자 어디 있니? 책상 위에 있어.
+Where is my cap?|내 모자는 어디 있니?|내 모자는 무슨 색이니?|누가 내 모자를 썼니?|Where is my cap? It’s on the desk. 내 모자 어디 있니? 책상 위에 있어.
 @w/spider|spider|ant|bee|The spider has eight legs. 거미는 다리가 여덟 개야.
 eat|먹다|자다|걷다|I eat breakfast. 나는 아침을 먹어.
-jump|뛰어오르다|앉다|자다|I can jump high. 나는 높이 뛸 수 있어.
+jump|뛰어오르다|달리다|걷다|I can jump high. 나는 높이 뛸 수 있어.
 Happy birthday!|생일 축하해|새해 복 많이 받아|잘했어|Happy birthday! This is for you. 생일 축하해! 이거 받아.
 @w/snowman|snowman|robot|doll|Let’s make a snowman. 눈사람을 만들자.`,
     social: `

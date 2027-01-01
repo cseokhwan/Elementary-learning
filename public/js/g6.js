@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b416e20777');
+(window.BUILD ??= []).push('20c735dd3a');
 /* 6학년 문제입니다. 쓰는 법은 g4.js와 같습니다 */
 (window.HIGH ??= {})[6] = {
   korean: `
@@ -398,16 +398,16 @@ Which class are you in?|몇 반이니?|몇 살이니?|몇 등이니?|I’m in cl
 I want to be an engineer.|나는 기술자가 되고 싶어|나는 배우가 되고 싶어|나는 기자가 되고 싶어|I want to be an engineer because I like robots. 로봇을 좋아해서 기술자가 되고 싶어.
 What would you like to do?|무엇을 하고 싶니?|무엇을 했니?|무엇을 싫어하니?|I’d like to visit Jeju. 제주에 가 보고 싶어.
 How can I get there?|그곳에 어떻게 가나요?|그곳은 왜 가나요?|그곳은 언제 여나요?|Take the subway line number two. 지하철 2호선을 타세요.
-Take the number seven bus.|7번 버스를 타세요|7번 버스를 내리세요|버스가 일곱 대예요|Take the number seven bus and get off at the museum. 7번 버스를 타고 박물관에서 내리세요.
+Take the number seven bus.|7번 버스를 타세요|7번 버스에서 내리세요|7번 버스를 기다리세요|Take the number seven bus and get off at the museum. 7번 버스를 타고 박물관에서 내리세요.
 get off|내리다|타다|갈아타다|Get off at the next stop. 다음 정류장에서 내리세요.
 Excuse me, where is the bank?|실례합니다, 은행이 어디예요?|실례합니다, 은행은 언제 열어요?|죄송해요, 은행이 닫았어요|Excuse me, where is the bank? It’s on your left. 실례합니다, 은행이 어디예요? 왼쪽에 있어요.
 He is stronger than me.|그는 나보다 힘이 세|나는 그보다 힘이 세|우리는 힘이 같아|My brother is stronger than me. 우리 형은 나보다 힘이 세.
 taller|더 키가 큰|가장 키가 큰|더 작은|Mina is taller than Jun. 미나는 준보다 키가 커.
 faster|더 빠른|더 느린|가장 빠른|A cheetah is faster than a lion. 치타는 사자보다 빨라.
 heavier|더 무거운|더 가벼운|더 얇은|This bag is heavier than that one. 이 가방이 저것보다 무거워.
-Which is bigger, the sun or the moon?|해와 달 중 무엇이 더 크니?|해와 달은 얼마나 멀리 있니?|해와 달을 봤니?|The sun is bigger than the moon. 해가 달보다 커.
+Which is bigger, the sun or the moon?|해와 달 중 무엇이 더 크니?|해와 달은 얼마나 멀리 있니?|해와 달 중 무엇이 더 밝니?|The sun is bigger than the moon. 해가 달보다 커.
 the tallest|가장 키가 큰|더 키가 큰|키가 작은|Giraffes are the tallest animals. 기린은 가장 키가 큰 동물이야.
-What’s the matter?|무슨 일이니?|이게 뭐니?|누구 거니?|What’s the matter? I have a toothache. 무슨 일이니? 이가 아파.
+What’s the matter?|무슨 일이니?|무엇을 했니?|무엇이 필요하니?|What’s the matter? I have a toothache. 무슨 일이니? 이가 아파.
 toothache|치통|두통|복통|I have a toothache. I should go to the dentist. 이가 아파. 치과에 가야겠어.
 sore throat|목이 아픔|코가 막힘|눈이 아픔|I have a sore throat. 나는 목이 아파.
 Take this medicine.|이 약을 드세요|이 약을 버리세요|이 약을 사세요|Take this medicine three times a day. 이 약을 하루에 세 번 드세요.
@@ -419,49 +419,49 @@ September|9월|7월|11월|The weather is cool in September. 9월에는 날씨가
 December|12월|10월|2월|Christmas is in December. 성탄절은 12월에 있어.
 twentieth|스무 번째|열두 번째|스물하나|Today is the twentieth of June. 오늘은 6월 20일이야.
 What are you going to do tomorrow?|내일 뭐 할 거니?|어제 뭐 했니?|지금 뭐 하니?|I’m going to go hiking. 등산을 갈 거야.
-I’m going to take a trip.|나는 여행을 갈 거야|나는 여행을 다녀왔어|나는 여행이 싫어|I’m going to take a trip to Busan. 나는 부산으로 여행을 갈 거야.
+I’m going to take a trip.|나는 여행을 갈 거야|나는 여행을 다녀왔어|나는 여행을 하는 중이야|I’m going to take a trip to Busan. 나는 부산으로 여행을 갈 거야.
 go hiking|등산하다|수영하다|낚시하다|We go hiking every Sunday. 우리는 일요일마다 등산을 해.
 go camping|캠핑을 가다|쇼핑을 가다|썰매를 타러 가다|Let’s go camping this weekend. 이번 주말에 캠핑 가자.
 How long will you stay?|얼마나 오래 머무를 거니?|거기까지 얼마나 머니?|몇 명이 가니?|I’ll stay for three days. 사흘 동안 머무를 거야.
 How far is it?|얼마나 머니?|얼마나 크니?|얼마나 비싸니?|It’s two kilometers from here. 여기서 2킬로미터야.
 Have you ever been to Jeju?|제주에 가 본 적 있니?|언제 제주에 갈 거니?|제주에 살고 있니?|Yes, I have. 응, 가 봤어.
-Do you know about hanok?|한옥에 대해 아니?|한옥에 사니?|한옥을 지었니?|Yes, it’s a traditional Korean house. 응, 한국의 전통 집이야.
+Do you know about hanok?|한옥에 대해 아니?|한옥에 가 봤니?|한옥을 좋아하니?|Yes, it’s a traditional Korean house. 응, 한국의 전통 집이야.
 What is it made of?|그것은 무엇으로 만들었니?|그것은 누가 만들었니?|그것은 언제 만들었니?|It’s made of paper. 종이로 만들었어.
-Who invented the light bulb?|누가 전구를 발명했니?|전구가 어디 있니?|누가 전구를 샀니?|Many inventors worked on the light bulb. 많은 발명가가 전구를 연구했어.
+Who invented the light bulb?|누가 전구를 발명했니?|언제 전구를 발명했니?|누가 전구를 바꿨니?|Many inventors worked on the light bulb. 많은 발명가가 전구를 연구했어.
 invent|발명하다|발견하다|초대하다|He wants to invent a robot. 그는 로봇을 발명하고 싶어 해.
 discover|발견하다|발명하다|덮다|She discovered a new star. 그녀는 새 별을 발견했어.
 Who wrote this book?|누가 이 책을 썼니?|누가 이 책을 읽었니?|이 책은 누구 거니?|My favorite writer wrote this book. 내가 가장 좋아하는 작가가 이 책을 썼어.
 I think so, too.|나도 그렇게 생각해|나는 생각이 달라|나는 모르겠어|This movie is great. I think so, too. 이 영화 정말 좋다. 나도 그렇게 생각해.
 I don’t think so.|나는 그렇게 생각하지 않아|나도 너처럼 그렇게 생각해|나는 생각이 많아|It’s easy. I don’t think so. 쉽다. 난 그렇게 생각하지 않아.
-What do you think?|너는 어떻게 생각하니?|너는 언제 생각하니?|너는 무엇이니?|What do you think about this idea? 이 생각을 어떻게 생각하니?
-I agree with you.|네 말에 찬성해|네 말에 반대해|네가 부러워|I agree with you. Let’s do it. 네 말에 찬성해. 그렇게 하자.
+What do you think?|너는 어떻게 생각하니?|너는 무엇을 하니?|너는 어떻게 지내니?|What do you think about this idea? 이 생각을 어떻게 생각하니?
+I agree with you.|네 말에 찬성해|네 말에 반대해|네 말을 못 들었어|I agree with you. Let’s do it. 네 말에 찬성해. 그렇게 하자.
 Why do you think so?|왜 그렇게 생각하니?|언제 그렇게 생각했니?|무엇을 생각하니?|Why do you think so? Because it’s good for us. 왜 그렇게 생각하니? 우리에게 좋기 때문이야.
 We should save the Earth.|우리는 지구를 지켜야 해|우리는 지구를 떠나야 해|우리는 지구에 살아|We should save the Earth together. 우리는 함께 지구를 지켜야 해.
-Use less plastic.|플라스틱을 적게 써|플라스틱을 많이 써|플라스틱을 사|Use less plastic and bring your own cup. 플라스틱을 적게 쓰고 자기 컵을 가져와.
+Use less plastic.|플라스틱을 적게 써|플라스틱을 많이 써|플라스틱을 다시 써|Use less plastic and bring your own cup. 플라스틱을 적게 쓰고 자기 컵을 가져와.
 turn off the computer|컴퓨터를 끄다|컴퓨터를 켜다|컴퓨터를 고치다|Turn off the computer after class. 수업이 끝나면 컴퓨터를 꺼.
 pick up trash|쓰레기를 줍다|쓰레기를 버리다|쓰레기를 태우다|Let’s pick up trash at the park. 공원에서 쓰레기를 줍자.
 environment|환경|정부|운동|We must protect our environment. 우리는 환경을 보호해야 해.
-protect|보호하다|버리다|잡다|We protect wild animals. 우리는 야생 동물을 보호해.
+protect|보호하다|이용하다|바꾸다|We protect wild animals. 우리는 야생 동물을 보호해.
 healthy|건강한|부유한|조용한|Eat vegetables to stay healthy. 건강하려면 채소를 먹어.
-Eat more vegetables.|채소를 더 먹어|채소를 덜 먹어|채소를 심어|Eat more vegetables and exercise. 채소를 더 먹고 운동해.
-I usually go to school by bus.|나는 보통 버스로 학교에 가|나는 가끔 학교에 걸어서 가|나는 버스를 운전해|I usually go to school by bus. 나는 보통 버스로 학교에 가.
-on foot|걸어서|발로 차서|서서|I go to school on foot. 나는 걸어서 학교에 가.
+Eat more vegetables.|채소를 더 먹어|채소를 덜 먹어|과일을 더 먹어|Eat more vegetables and exercise. 채소를 더 먹고 운동해.
+I usually go to school by bus.|나는 보통 버스로 학교에 가|나는 보통 걸어서 학교에 가|나는 보통 버스로 집에 가|I usually go to school by bus. 나는 보통 버스로 학교에 가.
+on foot|걸어서|자전거로|버스로|I go to school on foot. 나는 걸어서 학교에 가.
 How many times a week?|일주일에 몇 번?|몇 주 동안?|몇 시에?|How many times a week do you exercise? 일주일에 몇 번 운동하니?
 Three times a week.|일주일에 세 번|세 주에 한 번|하루에 세 번|I swim three times a week. 나는 일주일에 세 번 수영해.
-Would you like to join us?|우리와 함께할래?|우리를 아니?|우리를 좋아하니?|We’re playing soccer. Would you like to join us? 우리 축구해. 함께할래?
+Would you like to join us?|우리와 함께할래?|우리를 도와줄래?|우리를 기다려 줄래?|We’re playing soccer. Would you like to join us? 우리 축구해. 함께할래?
 I’m sorry to hear that.|그 말을 들으니 안됐다|미안하지만 안 들려|들어 줘서 고마워|I lost my dog. I’m sorry to hear that. 개를 잃어버렸어. 안됐다.
 Congratulations!|축하해!|조심해!|미안해!|I won first prize. Congratulations! 나 일등 했어. 축하해!
-Cheer up!|기운 내!|일어나!|조용히 해!|Cheer up! You’ll do better next time. 기운 내! 다음엔 더 잘할 거야.
+Cheer up!|기운 내!|조심해!|서둘러!|Cheer up! You’ll do better next time. 기운 내! 다음엔 더 잘할 거야.
 I’m looking forward to it.|나는 그것을 기대하고 있어|나는 앞을 보고 있어|나는 그것을 찾고 있어|The trip is next week. I’m looking forward to it. 여행이 다음 주야. 정말 기대돼.
 What are you looking for?|무엇을 찾고 있니?|무엇을 보고 있니?|누구를 닮았니?|I’m looking for my glasses. 안경을 찾고 있어.
-Can you say that again?|다시 말해 줄래?|그만 말해 줄래?|말할 수 있니?|Sorry, can you say that again? 미안하지만 다시 말해 줄래?
+Can you say that again?|다시 말해 줄래?|천천히 말해 줄래?|크게 말해 줄래?|Sorry, can you say that again? 미안하지만 다시 말해 줄래?
 How do you spell your name?|이름 철자가 어떻게 되니?|이름이 무슨 뜻이니?|네 이름은 누가 지어 주었니?|How do you spell your name? S, U, J, I. 이름 철자가 어떻게 되니? S, U, J, I야.
 neighbor|이웃|낯선 사람|친척|My neighbor is very kind. 내 이웃은 아주 친절해.
 country|나라|도시|마을|Korea is a beautiful country. 한국은 아름다운 나라야.
 world|세계|단어|나라|I want to travel around the world. 나는 세계를 여행하고 싶어.
 culture|문화|농업|교통|We learned about Korean culture. 우리는 한국 문화를 배웠어.
 language|언어|수업|편지|She speaks three languages. 그녀는 세 가지 언어를 말해.
-history|역사|미래|이야기책|I like Korean history. 나는 한국 역사를 좋아해.
+history|역사|미래|과학|I like Korean history. 나는 한국 역사를 좋아해.
 famous|유명한|평범한|가난한|This place is famous for its palace. 이곳은 궁궐로 유명해.
 popular|인기 있는|오래된|위험한|Soccer is popular in many countries. 축구는 여러 나라에서 인기가 있어.
 difficult|어려운|쉬운|다른|This question is difficult. 이 문제는 어려워.
@@ -476,14 +476,14 @@ before dinner|저녁 식사 전에|저녁 식사 후에|저녁 식사 동안|Fin
 after school|방과 후에|등교 전에|수업 중에|I play the piano after school. 나는 방과 후에 피아노를 쳐.
 practice|연습하다|시작하다|포기하다|I practice the guitar every day. 나는 날마다 기타를 연습해.
 remember|기억하다|잊다|바꾸다|Remember to bring your book. 책 가져오는 것을 기억해.
-decide|결정하다|나누다|기다리다|We decided to help them. 우리는 그들을 돕기로 결정했어.
-share|나누다|훔치다|숨기다|Let’s share our ideas. 우리 생각을 나누자.
-choose|고르다|잃다|던지다|Choose one book. 책을 한 권 골라.
+decide|결정하다|설명하다|기다리다|We decided to help them. 우리는 그들을 돕기로 결정했어.
+share|나누다|빌리다|모으다|Let’s share our ideas. 우리 생각을 나누자.
+choose|고르다|바꾸다|버리다|Choose one book. 책을 한 권 골라.
 volunteer|자원봉사자|관광객|손님|She is a volunteer at the hospital. 그녀는 병원의 자원봉사자야.
 graduation|졸업|입학|방학|Our graduation is in February. 우리 졸업식은 2월이야.
 middle school|중학교|초등학교|고등학교|I will go to middle school next year. 나는 내년에 중학교에 가.
 I’ll miss you.|네가 그리울 거야|너를 만날 거야|너를 놓쳤어|I’ll miss you. Keep in touch. 보고 싶을 거야. 계속 연락하자.
-Keep in touch.|계속 연락하자|계속 만지자|거기 있어|Goodbye! Keep in touch. 안녕! 계속 연락하자.
+Keep in touch.|계속 연락하자|계속 걷자|내일 만나자|Goodbye! Keep in touch. 안녕! 계속 연락하자.
 `,
   social: `
 나라의 주인인 국민이 나라를 다스리는 제도를 무엇이라고 할까요?|민주주의|군주제|신분제|모든 사람이 자유롭고 평등하게 참여해요.

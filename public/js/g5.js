@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b416e20777');
+(window.BUILD ??= []).push('20c735dd3a');
 /* 5학년 문제입니다. 쓰는 법은 g4.js와 같습니다 */
 (window.HIGH ??= {})[5] = {
   korean: `
@@ -398,10 +398,10 @@ How are you doing?|어떻게 지내니?|무엇을 하니?|어디에 가니?|How 
 What grade are you in?|너는 몇 학년이니?|너는 몇 살이니?|너는 몇 반이니?|I’m in the fifth grade. 나는 5학년이야.
 Where do you live?|너는 어디에 사니?|너는 어디에 가니?|너는 언제 자니?|I live in Seoul. 나는 서울에 살아.
 What did you do yesterday?|어제 뭐 했니?|내일 뭐 할 거니?|지금 뭐 하니?|I played baseball. 나는 야구를 했어.
-I visited my grandparents.|나는 조부모님을 찾아뵈었어|나는 친구들과 박물관에 갔어|나는 친구를 만났어|I visited my grandparents last weekend. 지난 주말에 조부모님을 찾아뵈었어.
+I visited my grandparents.|나는 조부모님을 찾아뵈었어|나는 조부모님께 편지를 썼어|나는 부모님과 여행했어|I visited my grandparents last weekend. 지난 주말에 조부모님을 찾아뵈었어.
 I watched a movie.|나는 영화를 봤어|나는 책을 읽었어|나는 영화를 만들었어|I watched a movie with my dad. 나는 아빠와 영화를 봤어.
 How was your vacation?|방학은 어땠니?|방학은 언제니?|방학에 뭐 할 거니?|It was fun. 재미있었어.
-What will you do this summer?|이번 여름에 뭐 할 거니?|지난여름에는 뭐 했니?|여름을 좋아하니?|I will go to the beach. 나는 바닷가에 갈 거야.
+What will you do this summer?|이번 여름에 뭐 할 거니?|지난여름에는 뭐 했니?|이번 여름은 어땠니?|I will go to the beach. 나는 바닷가에 갈 거야.
 I will join a camp.|나는 캠프에 참가할 거야|나는 캠프를 그만뒀어|나는 캠프에 다녀왔어|I will join a science camp. 나는 과학 캠프에 참가할 거야.
 What time do you get up?|너는 몇 시에 일어나니?|너는 몇 시에 자니?|지금 몇 시니?|I get up at six thirty. 나는 여섯 시 삼십 분에 일어나.
 How often do you exercise?|얼마나 자주 운동하니?|운동을 잘하니?|어디에서 운동하니?|I exercise three times a week. 일주일에 세 번 운동해.
@@ -409,10 +409,10 @@ once a week|일주일에 한 번|한 달에 한 번|일주일에 두 번|I clean
 twice a day|하루에 두 번|하루에 한 번|이틀에 한 번|I feed my dog twice a day. 나는 하루에 두 번 개에게 밥을 줘.
 always|항상|가끔|절대 아닌|I always brush my teeth. 나는 항상 이를 닦아.
 sometimes|가끔|항상|자주|I sometimes walk to school. 나는 가끔 학교에 걸어가.
-never|절대 ~하지 않는|거의 날마다 하는|가끔|I never skip breakfast. 나는 아침을 절대 거르지 않아.
+never|절대 ~하지 않는|언제나 하는|가끔 하는|I never skip breakfast. 나는 아침을 절대 거르지 않아.
 May I take your order?|주문하시겠어요?|도와드릴까요?|계산하시겠어요?|May I take your order? 주문하시겠어요?
-I’d like a hamburger.|햄버거 하나 주세요|햄버거가 싫어요|햄버거를 만들었어요|I’d like a hamburger, please. 햄버거 하나 주세요.
-Anything else?|더 필요한 것 있으세요?|음식이 다 맛있으셨나요?|다 드셨나요?|Anything else? No, that’s all. 더 필요하세요? 아니요, 그게 다예요.
+I’d like a hamburger.|햄버거 하나 주세요|햄버거를 좋아해요|햄버거는 얼마예요?|I’d like a hamburger, please. 햄버거 하나 주세요.
+Anything else?|더 필요한 것 있으세요?|무엇을 드시겠어요?|다 드셨나요?|Anything else? No, that’s all. 더 필요하세요? 아니요, 그게 다예요.
 It tastes sweet.|단맛이 나|짠맛이 나|쓴맛이 나|This cake tastes sweet. 이 케이크는 단맛이 나.
 salty|짠|단|신|The soup is too salty. 수프가 너무 짜.
 sour|신|쓴|매운|Lemons are sour. 레몬은 시어.
@@ -420,7 +420,7 @@ spicy|매운|단|싱거운|Kimchi is spicy. 김치는 매워.
 Whose jacket is this?|이것은 누구의 재킷이니?|이 재킷은 얼마니?|그 재킷은 어디서 샀니?|It’s Minho’s. 민호 거야.
 It’s mine.|내 거야|네 거야|우리 거야|This book is mine. 이 책은 내 거야.
 yours|네 것|내 것|그의 것|Is this pencil yours? 이 연필 네 거니?
-Where is the post office?|우체국이 어디에 있나요?|우체국은 언제 여나요?|우체국에 갔나요?|It’s next to the school. 학교 옆에 있어요.
+Where is the post office?|우체국이 어디에 있나요?|우체국은 언제 여나요?|우체국이 얼마나 먼가요?|It’s next to the school. 학교 옆에 있어요.
 between|사이에|위에|건너편에|The bakery is between the bank and the park. 빵집은 은행과 공원 사이에 있어.
 across from|건너편에|옆에|안에|The museum is across from the park. 박물관은 공원 건너편에 있어.
 Go straight two blocks.|두 구역 곧장 가세요|두 번 도세요|두 시간 기다리세요|Go straight two blocks and turn left. 두 구역 곧장 가서 왼쪽으로 도세요.
@@ -438,7 +438,7 @@ writer|작가|기자|화가|She is a famous writer. 그녀는 유명한 작가�
 How much are these shoes?|이 신발은 얼마인가요?|이 신발은 누구 것인가요?|이 신발은 큰가요?|They’re thirty dollars. 30달러예요.
 Can I try it on?|입어 봐도 되나요?|먹어 봐도 되나요?|바꿔도 되나요?|Can I try it on? Sure. 입어 봐도 되나요? 그럼요.
 It’s too big for me.|나한테 너무 커|나한테 딱 맞아|나한테 너무 작아|This shirt is too big for me. 이 셔츠는 나한테 너무 커.
-How about this one?|이건 어때?|이건 왜?|이건 뭐니?|How about this one? I like it. 이건 어때? 마음에 들어.
+How about this one?|이건 어때?|이건 얼마야?|이건 뭐야?|How about this one? I like it. 이건 어때? 마음에 들어.
 Why are you happy?|왜 기쁘니?|언제 기쁘니?|누가 기쁘니?|Because I got a present. 선물을 받았거든.
 because|왜냐하면|그러나|만약|I’m late because I missed the bus. 버스를 놓쳐서 늦었어.
 worried|걱정하는|신나는|지루한|She looks worried. 그녀는 걱정스러워 보여.
@@ -450,12 +450,12 @@ You should see a doctor.|병원에 가 봐야 해|의사가 되어야 해|의사
 I have a fever.|나는 열이 나|나는 배가 아파|나는 추워|I have a fever. I need some rest. 열이 나. 쉬어야겠어.
 headache|두통|복통|치통|I have a headache. 나는 머리가 아파.
 stomachache|복통|두통|감기|I ate too much. I have a stomachache. 너무 많이 먹었어. 배가 아파.
-Get some rest.|좀 쉬어|더 먹어|빨리 뛰어|Get some rest and drink water. 좀 쉬고 물을 마셔.
-Would you like some juice?|주스 좀 마실래?|주스를 쏟았니?|주스 만들 줄 아니?|Would you like some juice? Yes, please. 주스 마실래? 네, 주세요.
-Would you like to come to my house?|우리 집에 올래?|우리 집을 아니?|우리 집은 멀어|Would you like to come to my house? I’d love to. 우리 집에 올래? 좋아.
-I’d love to.|정말 그러고 싶어|나는 사랑해|나는 못 해|Let’s go together. I’d love to. 같이 가자. 정말 좋아.
+Get some rest.|좀 쉬어|좀 먹어|좀 걸어|Get some rest and drink water. 좀 쉬고 물을 마셔.
+Would you like some juice?|주스 좀 마실래?|주스 좀 사 올래?|주스를 좋아하니?|Would you like some juice? Yes, please. 주스 마실래? 네, 주세요.
+Would you like to come to my house?|우리 집에 올래?|우리 집에 와 봤니?|너희 집에 가도 되니?|Would you like to come to my house? I’d love to. 우리 집에 올래? 좋아.
+I’d love to.|정말 그러고 싶어|정말 사랑해|미안하지만 못 가|Let’s go together. I’d love to. 같이 가자. 정말 좋아.
 What day is the party?|파티는 무슨 요일이니?|파티는 어디에서 하니?|파티는 왜 여는 거니?|It’s on Saturday. 토요일이야.
-When is your birthday?|생일이 언제니?|생일 선물이 뭐니?|몇 살이니?|My birthday is May third. 내 생일은 5월 3일이야.
+When is your birthday?|생일이 언제니?|생일 선물이 뭐니?|생일잔치는 어디서 하니?|My birthday is May third. 내 생일은 5월 3일이야.
 January|1월|6월|7월|New Year’s Day is in January. 새해 첫날은 1월에 있어.
 March|3월|5월|8월|School starts in March. 학교는 3월에 시작해.
 October|10월|8월|12월|Hangeul Day is in October. 한글날은 10월에 있어.
@@ -464,25 +464,25 @@ third|세 번째|서른|셋|My class is on the third floor. 우리 반은 3층�
 What floor is it on?|몇 층에 있나요?|몇 시에 여나요?|몇 명이 있나요?|It’s on the second floor. 2층에 있어요.
 heavy rain|폭우|이슬비|눈보라|We had heavy rain last night. 어젯밤에 폭우가 왔어.
 warm|따뜻한|시원한|추운|It’s warm in spring. 봄에는 따뜻해.
-What season do you like?|어떤 계절을 좋아하니?|어떤 운동을 좋아하니?|어떤 날씨니?|I like fall. 나는 가을을 좋아해.
-I like fall best.|나는 가을이 제일 좋아|나는 넘어졌어|나는 가을이 싫어|I like fall best because it’s cool. 시원해서 가을이 제일 좋아.
+What season do you like?|어떤 계절을 좋아하니?|어떤 운동을 좋아하니?|어떤 색을 좋아하니?|I like fall. 나는 가을을 좋아해.
+I like fall best.|나는 가을이 제일 좋아|나는 여름이 제일 좋아|나는 가을이 싫어|I like fall best because it’s cool. 시원해서 가을이 제일 좋아.
 borrow|빌리다|돌려주다|사다|Can I borrow your eraser? 지우개 좀 빌려도 될까?
 return|돌려주다|빌리다|버리다|I have to return this book. 이 책을 돌려줘야 해.
 Here you are.|여기 있어|너 여기 있구나|여기 앉아|Can I use your pen? Here you are. 펜 좀 써도 돼? 여기 있어.
 Hold on, please.|잠시만 기다려 주세요|손잡이를 꼭 잡으세요|이제 전화를 끊어 주세요|Hold on, please. I’ll get him. 잠시만요. 바꿔 드릴게요.
-May I speak to Jina?|지나와 통화할 수 있나요?|지나가 언제 온다고 했나요?|지나는 누구인가요?|May I speak to Jina? Speaking. 지나 있나요? 전데요.
-Don’t give up.|포기하지 마|주지 마|일어나지 마|Don’t give up. You can do it. 포기하지 마. 넌 할 수 있어.
-What a nice picture!|정말 멋진 그림이다!|무슨 그림이니?|그림을 그려 봐!|What a nice picture! Thank you. 정말 멋진 그림이다! 고마워.
+May I speak to Jina?|지나와 통화할 수 있나요?|지나가 언제 온다고 했나요?|지나와 만날 수 있나요?|May I speak to Jina? Speaking. 지나 있나요? 전데요.
+Don’t give up.|포기하지 마|걱정하지 마|서두르지 마|Don’t give up. You can do it. 포기하지 마. 넌 할 수 있어.
+What a nice picture!|정말 멋진 그림이다!|누가 그린 그림이니?|그림이 어디 있니?|What a nice picture! Thank you. 정말 멋진 그림이다! 고마워.
 I’m proud of you.|네가 자랑스러워|네가 부러워|네가 걱정돼|You did well. I’m proud of you. 잘했어. 네가 자랑스러워.
 recycle|재활용하다|버리다|태우다|We should recycle paper. 종이를 재활용해야 해.
 save water|물을 아끼다|물을 마시다|물을 뿌리다|Turn off the tap and save water. 수도꼭지를 잠그고 물을 아껴.
-turn off the light|불을 끄다|불을 켜다|불을 바꾸다|Turn off the light when you leave. 나갈 때 불을 꺼.
-be careful|조심하다|편안하다|바쁘다|Be careful on the stairs. 계단에서 조심해.
-bring|가져오다|가져가 버리다|던지다|Bring your lunch box tomorrow. 내일 도시락을 가져와.
+turn off the light|불을 끄다|불을 켜다|전구를 갈다|Turn off the light when you leave. 나갈 때 불을 꺼.
+be careful|조심하다|친절하다|조용하다|Be careful on the stairs. 계단에서 조심해.
+bring|가져오다|보내다|빌려주다|Bring your lunch box tomorrow. 내일 도시락을 가져와.
 forget|잊다|기억하다|찾다|Don’t forget your homework. 숙제를 잊지 마.
 invite|초대하다|거절하다|방문하다|I want to invite my friends. 나는 친구들을 초대하고 싶어.
 traditional|전통적인|현대적인|유행하는|Hanbok is traditional clothing. 한복은 전통 옷이야.
-favorite|가장 좋아하는|가장 싫어하는|가장 비싼|Soccer is my favorite sport. 축구는 내가 가장 좋아하는 운동이야.
+favorite|가장 좋아하는|가장 싫어하는|가장 유명한|Soccer is my favorite sport. 축구는 내가 가장 좋아하는 운동이야.
 See you next week.|다음 주에 보자|지난주에 봤어|내일 보자|See you next week. Bye! 다음 주에 보자. 안녕!
 `,
   social: `

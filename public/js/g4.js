@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b416e20777');
+(window.BUILD ??= []).push('20c735dd3a');
 /* 4학년 문제입니다. high.js가 읽어 다른 학년과 같은 꼴로 만듭니다. 저장한 기록이 번호를 쓰니 순서를 바꾸지 말고 끝에만 더합니다.
    국어: 낱말|주제|물음|뜻|틀린 뜻|틀린 뜻, 그 아래 여섯 줄은 앞|답|뒤|틀린 말|틀린 말
    과목: 물음|답|틀린 답|틀린 답|설명 */
@@ -396,16 +396,16 @@
 우리나라에서 공룡 발자국이 많이 남은 곳은 어디인가요?|남해안|서울 한가운데|울릉도 산꼭대기|남해안에 공룡 발자국이 많아요.
 `,
   english: `
-Where are you from?|너는 어디에서 왔니?|너는 어디에 가니?|너는 누구니?|I’m from Korea. 나는 한국에서 왔어.
+Where are you from?|너는 어디에서 왔니?|너는 어디에 가니?|너는 언제 왔니?|I’m from Korea. 나는 한국에서 왔어.
 What time is it?|몇 시니?|무슨 요일이니?|날씨가 어떠니?|It’s ten o’clock. 열 시야.
 It’s time for lunch.|점심 먹을 시간이야|잠잘 시간이야|학교 갈 시간이야|It’s time for lunch. Let’s go. 점심시간이야. 가자.
 What day is it today?|오늘 무슨 요일이니?|지금은 몇 시니?|오늘은 뭐 하니?|It’s Monday. 월요일이야.
 Monday|월요일|화요일|금요일|I play soccer on Monday. 나는 월요일에 축구를 해.
 Friday|금요일|목요일|일요일|I have art class on Friday. 금요일에 미술 수업이 있어.
 How much is it?|얼마예요?|몇 개예요?|어디예요?|It’s two thousand won. 이천 원이에요.
-I want some water.|나는 물을 원해|나는 물이 싫어|물을 쏟았어|I want some water, please. 물 좀 주세요.
-Is this your pen?|이거 네 펜이니?|펜이 어디 있니?|펜을 살 거니?|Yes, it is. 응, 맞아.
-What are you doing?|너 뭐 하고 있니?|너 뭐 먹을래?|너 어디 있니?|I’m reading a book. 책을 읽고 있어.
+I want some water.|나는 물을 원해|나는 물을 마셨어|나는 물이 있어|I want some water, please. 물 좀 주세요.
+Is this your pen?|이거 네 펜이니?|이거 누구 펜이니?|이거 내 펜이니?|Yes, it is. 응, 맞아.
+What are you doing?|너 뭐 하고 있니?|너 뭐 하고 싶니?|너 뭐 먹고 있니?|I’m reading a book. 책을 읽고 있어.
 I’m cooking.|나는 요리하고 있어|나는 자고 있어|나는 씻고 있어|I’m cooking now. 나는 지금 요리하고 있어.
 She is singing.|그녀는 노래하고 있어|그녀는 춤추고 있어|그녀는 울고 있어|She is singing a song. 그녀는 노래를 부르고 있어.
 Can I come in?|들어가도 되나요?|나가도 되나요?|앉아도 되나요?|Can I come in? Sure. 들어가도 되나요? 그럼.
@@ -423,7 +423,7 @@ library|도서관|수영장|공원|I read books in the library. 나는 도서관
 hospital|병원|은행|시장|The nurse works in a hospital. 간호사는 병원에서 일해.
 How’s the weather?|날씨가 어떠니?|기분이 어떠니?|맛이 어떠니?|It’s cloudy. 흐려.
 It’s windy.|바람이 불어|눈이 내려|날이 더워|It’s windy today. 오늘은 바람이 불어.
-It’s cold outside.|밖이 추워|밖이 더워|안이 어두워|Put on your coat. It’s cold outside. 외투 입어. 밖이 추워.
+It’s cold outside.|밖이 추워|밖이 더워|밖이 어두워|Put on your coat. It’s cold outside. 외투 입어. 밖이 추워.
 spring|봄|여름|가을|Flowers bloom in spring. 봄에 꽃이 펴.
 winter|겨울|여름|봄|It snows in winter. 겨울에는 눈이 와.
 breakfast|아침 식사|점심 식사|저녁 식사|I eat breakfast at seven. 나는 일곱 시에 아침을 먹어.
@@ -438,8 +438,8 @@ I’m thirsty.|나는 목말라|나는 배고파|나는 아파|I’m thirsty. I 
 I’m tired.|나는 피곤해|나는 신나|나는 화났어|I’m tired. I want to sleep. 피곤해. 자고 싶어.
 Are you okay?|괜찮니?|바쁘니?|준비됐니?|Are you okay? Yes, I’m fine. 괜찮니? 응, 괜찮아.
 I have a cold.|나는 감기에 걸렸어|나는 차가운 물이 있어|나는 추운 게 좋아|I have a cold. I can’t go out. 감기에 걸렸어. 나갈 수 없어.
-What’s wrong?|무슨 일이니?|누가 맞았니?|어디 가니?|What’s wrong? I’m sick. 무슨 일이니? 아파.
-Take care.|잘 지내|조심히 열어|가져가|Goodbye. Take care. 잘 가. 잘 지내.
+What’s wrong?|무슨 일이니?|무엇이 좋니?|누가 왔니?|What’s wrong? I’m sick. 무슨 일이니? 아파.
+Take care.|잘 지내|잘 가져가|잘 찾아봐|Goodbye. Take care. 잘 가. 잘 지내.
 expensive|비싼|싼|가벼운|This watch is expensive. 이 시계는 비싸.
 cheap|싼|비싼|무거운|This pen is cheap. 이 펜은 싸.
 heavy|무거운|가벼운|얇은|This box is heavy. 이 상자는 무거워.
@@ -447,31 +447,31 @@ fast|빠른|느린|조용한|The train is fast. 기차는 빨라.
 slow|느린|빠른|새로운|The turtle is slow. 거북은 느려.
 new|새로운|오래된|더러운|I have a new bike. 나는 새 자전거가 있어.
 clean|깨끗한|더러운|어두운|My room is clean. 내 방은 깨끗해.
-Whose shoes are these?|이건 누구 신발이니?|신발이 얼마니?|신발이 크니?|They are my shoes. 내 신발이야.
+Whose shoes are these?|이건 누구 신발이니?|이 신발은 얼마니?|이 신발은 어디서 샀니?|They are my shoes. 내 신발이야.
 Let’s go swimming.|수영하러 가자|낚시하러 가자|집에 가자|Let’s go swimming. Sounds good. 수영하러 가자. 좋아.
-Sorry, I can’t.|미안하지만 안 돼|좋아, 하자|고맙지만 싫어해|Let’s play. Sorry, I can’t. 놀자. 미안하지만 안 돼.
-That sounds good.|좋은 생각이야|소리가 커|그건 안 좋아|Let’s eat pizza. That sounds good. 피자 먹자. 좋은 생각이야.
+Sorry, I can’t.|미안하지만 안 돼|미안하지만 늦었어|괜찮아, 할 수 있어|Let’s play. Sorry, I can’t. 놀자. 미안하지만 안 돼.
+That sounds good.|좋은 생각이야|소리가 너무 커|나는 잘 모르겠어|Let’s eat pizza. That sounds good. 피자 먹자. 좋은 생각이야.
 Turn left.|왼쪽으로 도세요|오른쪽으로 도세요|똑바로 가세요|Turn left at the bank. 은행에서 왼쪽으로 도세요.
 Turn right.|오른쪽으로 도세요|왼쪽으로 도세요|멈추세요|Turn right at the corner. 모퉁이에서 오른쪽으로 도세요.
-Go straight.|똑바로 가세요|돌아가세요|기다리세요|Go straight one block. 한 구역 똑바로 가세요.
+Go straight.|똑바로 가세요|왼쪽으로 가세요|뒤로 가세요|Go straight one block. 한 구역 똑바로 가세요.
 next to|옆에|위에|아래에|The bank is next to the park. 은행은 공원 옆에 있어.
 under|아래에|위에|안에|The cat is under the table. 고양이는 탁자 아래에 있어.
 behind|뒤에|앞에|안에|The dog is behind the door. 개는 문 뒤에 있어.
 in front of|앞에|뒤에|옆에|I’m in front of the school. 나는 학교 앞에 있어.
-puzzle|퍼즐|인형|공|I like puzzles. 나는 퍼즐을 좋아해.
+puzzle|퍼즐|팽이|블록|I like puzzles. 나는 퍼즐을 좋아해.
 subject|과목|시험|교실|My favorite subject is math. 내가 가장 좋아하는 과목은 수학이야.
 science|과학|음악|사회|I like science. 나는 과학을 좋아해.
 music|음악|미술|체육|We have music today. 오늘 음악 수업이 있어.
-What’s your favorite color?|가장 좋아하는 색이 뭐니?|지금 무슨 색을 칠하니?|색연필을 빌려줄래?|My favorite color is blue. 내가 가장 좋아하는 색은 파랑이야.
+What’s your favorite color?|가장 좋아하는 색이 뭐니?|가장 싫어하는 색이 뭐니?|이 색을 뭐라고 하니?|My favorite color is blue. 내가 가장 좋아하는 색은 파랑이야.
 I don’t like carrots.|나는 당근을 싫어해|나는 당근을 좋아해|나는 당근이 없어|I don’t like carrots. 나는 당근을 좋아하지 않아.
 Do you want some more?|더 먹을래?|그만 먹을래?|나눠 줄래?|No, thanks. I’m full. 아니, 괜찮아. 배불러.
-Help yourself.|마음껏 드세요|스스로 도우세요|천천히 가세요|Help yourself. Thank you. 마음껏 드세요. 고맙습니다.
-It’s delicious.|맛있어|맛없어|뜨거워|This soup is delicious. 이 수프는 맛있어.
+Help yourself.|마음껏 드세요|스스로 도우세요|저를 도와주세요|Help yourself. Thank you. 마음껏 드세요. 고맙습니다.
+It’s delicious.|맛있어|맛없어|매워|This soup is delicious. 이 수프는 맛있어.
 What do you do?|무슨 일을 하세요?|무엇을 원하세요?|어디 사세요?|I’m a cook. 저는 요리사예요.
-This is for you.|이건 너를 위한 거야|이건 내 거니까 줘|이건 값이 비싸|This is for you. Wow, thank you! 이건 네 거야. 와, 고마워!
-You’re welcome.|천만에|환영해 줘|미안해|Thank you. You’re welcome. 고마워. 천만에.
+This is for you.|이건 너를 위한 거야|이건 네가 만든 거야|이건 나를 위한 거야|This is for you. Wow, thank you! 이건 네 거야. 와, 고마워!
+You’re welcome.|천만에|잘 부탁해|미안해|Thank you. You’re welcome. 고마워. 천만에.
 Nice to meet you.|만나서 반가워|내일 또 만나|오늘 밤 잘 자|Nice to meet you, too. 나도 만나서 반가워.
-Long time no see.|오랜만이야|내일 봐|처음 보네|Long time no see. How are you? 오랜만이야. 잘 지냈니?
+Long time no see.|오랜만이야|다음에 보자|잘 안 보여|Long time no see. How are you? 오랜만이야. 잘 지냈니?
 thirty|서른|열셋|셋|I have thirty stickers. 나는 스티커가 서른 장 있어.
 thirteen|열셋|서른|셋|My sister is thirteen. 우리 언니는 열세 살이야.
 fifty|오십|열다섯|다섯|Fifty minus ten is forty. 50 빼기 10은 40이야.
@@ -481,8 +481,8 @@ cousin|사촌|삼촌|이웃|I play with my cousin. 나는 사촌과 놀아.
 airport|공항|항구|기차역|The plane is at the airport. 비행기가 공항에 있어.
 umbrella|우산|장갑|모자|Take your umbrella. 우산 가져가.
 gloves|장갑|목도리|양말|I wear gloves in winter. 나는 겨울에 장갑을 껴.
-scarf|목도리|치마|바지|This scarf is warm. 이 목도리는 따뜻해.
-draw a picture|그림을 그리다|사진을 찍다|그림을 지우다|I draw a picture every day. 나는 날마다 그림을 그려.
+scarf|목도리|장갑|모자|This scarf is warm. 이 목도리는 따뜻해.
+draw a picture|그림을 그리다|사진을 찍다|그림을 걸다|I draw a picture every day. 나는 날마다 그림을 그려.
 ride a bike|자전거를 타다|자전거를 고치다|말을 타다|I can ride a bike. 나는 자전거를 탈 수 있어.
 Watch out!|조심해!|시계 봐!|나가자!|Watch out! A car is coming. 조심해! 차가 오고 있어.
 Good job!|잘했어!|좋은 아침!|힘내!|You did it! Good job! 해냈구나! 잘했어!
