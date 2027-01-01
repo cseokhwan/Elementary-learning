@@ -69,7 +69,7 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
       }
       if (q.way === 'order') ok('order words', q.list.length > 2 && q.list.length < 8 && /[가-힣]/.test(q.ask) && !q.list.some((w) => /[가-힣]/.test(w)), JSON.stringify(q));
       ok('no sideways', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await p.evaluate(() => { window.solvePad(); for (const x of document.querySelectorAll('#more-choices .btn')) { if (document.querySelector('#more-choices .is-right')) break; x.click(); } });
+      await p.evaluate(() => { window.solvePad(); for (const x of document.querySelectorAll('#more-choices .btn')) { if (document.querySelector('#more-choices .is-right, #more-choices .spell')) break; x.click(); } window.solvePad(); });
       ok(`${g} ${d} ${q.way} done`, await p.evaluate(() => !!document.querySelector('#more-choices .is-right') && document.querySelector('#more-word').textContent !== '듣기'));
       if (i < 2) await p.evaluate(() => document.querySelector('#more-next').click());
     }
@@ -86,7 +86,7 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
     const seen = new Set();
     for (let d = from; d < to; d += 1) {
       if (d > from) { await p.clock.setFixedTime(new Date(Date.UTC(2027, 4, 1 + d, 1))); await p.reload(); await p.waitForTimeout(120); }
-      for (let i = 0; i < 3; i += 1) { seen.add(await p.textContent('#more-ask')); await p.evaluate(() => { for (const x of document.querySelectorAll('#more-choices .btn')) { if (document.querySelector('#more-choices .is-right')) break; x.click(); } }); if (i < 2) await p.evaluate(() => document.querySelector('#more-next').click()); }
+      for (let i = 0; i < 3; i += 1) { seen.add(await p.textContent('#more-ask')); await p.evaluate(() => { for (const x of document.querySelectorAll('#more-choices .btn')) { if (document.querySelector('#more-choices .is-right, #more-choices .spell')) break; x.click(); } window.solvePad(); }); if (i < 2) await p.evaluate(() => document.querySelector('#more-next').click()); }
     }
     const S = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
     const mine = new Set(MORE.turns[id][t - 1].map((i) => S[i][0]));

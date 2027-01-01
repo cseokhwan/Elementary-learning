@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="a6410cc36b">
+<meta name="build" content="f6fd8373df">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -140,7 +140,7 @@
         <ul class="rooms">
           <li><a class="room" id="study-one" href="#one" data-room="math"><img src="images/k/thinkkid.webp" width="384" height="384" loading="lazy" alt=""><span class="room__text"><strong>오늘의 한 문제</strong><span id="study-one-about">먼저 생각해요</span></span></a></li>
           <li><a class="room" id="study-pen" href="#pen" data-room="dictation"><img src="images/w/robot.webp" width="384" height="384" loading="lazy" alt=""><span class="room__text"><strong>생각 쓰기</strong><span id="study-pen-about">AI 글 살펴보기</span></span></a></li>
-          <li hidden><a class="room" id="study-hanja" href="#hanja" data-room="trace"><img src="images/j/trace.webp" width="384" height="384" loading="lazy" alt=""><span class="room__text"><strong>한자 쓰기</strong><span id="study-hanja-about">하루 세 글자</span></span></a></li>
+          <li><a class="room" id="study-hanja" href="#hanja" data-room="trace"><img src="images/j/trace.webp" width="384" height="384" loading="lazy" alt=""><span class="room__text"><strong>한자 쓰기</strong><span id="study-hanja-about">하루 세 글자</span></span></a></li>
         </ul>
       </div>
     </div>
@@ -326,6 +326,7 @@
         <span class="play__no" id="trace-turn"></span>
       </div>
       <div class="play__bar" id="trace-bar" aria-hidden="true"></div>
+      <fieldset class="seg play__tools" id="hanja-lv" hidden><legend class="visually-hidden">급수 고르기</legend></fieldset>
     </div>
     <div class="play__scene">
       <div class="trace__box" id="trace-box"><svg id="trace-pad" aria-label="글자 따라 쓰기" viewBox="-15 -15 330 330" tabindex="0" role="button"></svg></div>
@@ -421,7 +422,7 @@
             <label class="pickup"><input type="checkbox" value="word" checked><span>국어</span></label>
             <label class="pickup"><input type="checkbox" value="math" checked><span>수학</span></label>
             <label class="pickup" id="print-dict"><input type="checkbox" value="dictation" checked><span>받아쓰기</span></label>
-            <label class="pickup" id="print-hanja" hidden><input type="checkbox" value="hanja" checked><span>한자 쓰기</span></label>
+            <label class="pickup" id="print-hanja"><input type="checkbox" value="hanja" checked><span>한자 쓰기</span></label>
             <label class="pickup" id="print-again"><input type="checkbox" value="again" checked><span>틀렸던 문제</span></label>
           </div>
           <div class="print__do"><button class="btn btn--primary" type="button" id="print-go">인쇄하기</button><button class="btn" type="button" id="print-new">셈 문제 바꾸기</button></div>
@@ -1193,7 +1194,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참&nbsp;잘했어요.</p>
     <a class="btn" href="#study">학습관으로 가기</a>
-    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 한자 획: Arphic Technology (<a href="licenses/ARPHICPL.TXT">Arphic Public License</a>). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini⁠로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
+    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 한자 획: Arphic Technology (<a href="licenses/ARPHICPL.TXT">Arphic Public License</a>), <a href="https://kanjivg.tagaini.net">KanjiVG</a> (Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, 크기를 고쳐 씀). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini⁠로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
 <script fetchpriority="high" src="js/more.js"></script>
@@ -1213,7 +1214,6 @@
 <script fetchpriority="high" src="js/see.js"></script>
 <script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>
-<script fetchpriority="high" src="js/hanja.js"></script>
 <script fetchpriority="high" src="js/cal.js"></script>
 <script fetchpriority="high" src="js/pen.js"></script>
 <script fetchpriority="high" src="js/app.js"></script>

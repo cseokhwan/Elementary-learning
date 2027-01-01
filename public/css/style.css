@@ -222,6 +222,8 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 #trace-choices .btn { padding-inline: var(--space-2xs); }
 .is-ask .trace__box { width: min(100%, 15rem, 34svh); }
 
+#hanja-lv[hidden], #trace-show[hidden] { display: none; }
+@media (min-width: 40.01rem) { #trace #hanja-lv label { flex: 1; justify-content: center; padding: 0 var(--space-sm); } }
 #trace-dot circle { fill: var(--color-stamp); }
 #trace-dot[hidden] { display: none; }
 #trace-dot text { fill: var(--color-card); font: 700 18px var(--font-display); }
@@ -404,6 +406,7 @@ body[data-room] { background: var(--room); }
   .story { padding: var(--space-sm) var(--space-md); font-size: var(--text-lg); line-height: 1.65; }
   .tale { padding: var(--space-md); font-size: var(--text-xl); }
   .trace__box { width: min(100%, 20rem, 42svh); }
+  #trace:has(#hanja-lv:not([hidden])):not(.is-ask) .trace__box { width: min(100%, 20rem, 35svh); }
   .more__word { min-height: 80px; }
   .more__word--long { padding-inline: var(--space-md); font-size: var(--text-2xl); }
   .quiz__big { font-size: var(--text-big); }
@@ -466,6 +469,9 @@ body[data-room] { background: var(--room); }
   .play .pick, .play .numbers .btn, .play .choices:not(.choices--line) .pick { min-height: 48px; }
   .play__bunny { bottom: 0; width: 64px; }
   .trace__box { width: 60svh; }
+  #trace { position: relative; }
+  #trace #hanja-lv { position: absolute; right: var(--gutter, var(--space-lg)); top: calc(100svh - 160px); width: calc(50% - 2 * var(--space-lg)); margin: 0; }
+  #trace.is-ask #hanja-lv { display: none; }
   .berries img { width: 40px; height: 40px; }
 }
 
@@ -1650,4 +1656,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "a6410cc36b"; }
+:root { --build: "f6fd8373df"; }
