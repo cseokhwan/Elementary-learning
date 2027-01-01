@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c6e6dda3d4');
+(window.BUILD ??= []).push('706c3b1bda');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -558,7 +558,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'newYear', 'level', 'levelAt'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'one', 'ones', 'newYear', 'level', 'levelAt'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -981,8 +981,10 @@
     li.append(a);
     return li;
   };
+  const oneOver = () => { const x = store.get('one', null); return !!x && x.day === iso(new Date()) && x.grade === grade && x.done === true; };
   // 과목이 아닌 것도 하고 나면 같은 도장을 붙입니다
   const drawSeals = () => {
+    putSeal($('#study-one'), oneOver());
     [['pen', '#study-pen'], ['diary', '#study-diary'], ['diary', '#diary-open'], ['diary', '#diary > .now']].forEach(([id, at]) => putSeal($(at), bonus.done.includes(id)));
   };
   const drawHub = () => {
@@ -1010,6 +1012,7 @@
     const fill = (3 - (rows.length % 3)) % 3;
     $('#study-list').replaceChildren(...[...rows, ...more.slice(0, fill)].map((r) => roomCard(...r)));
     ['diary', 'print'].forEach((id, i) => { $(`#study-${id}`).hidden = i < fill; });
+    $('#study-one-about').textContent = oneOver() ? '오늘 끝냈어요' : '보기 없이 먼저 생각해요';
     $('#study-pen-about').textContent = bonus.done.includes('pen') ? '오늘 끝냈어요' : 'AI 글에서 틀린 곳을 찾고 내 생각을 써요';
     drawSeals();
   };
@@ -4484,7 +4487,121 @@
     $('#pen-home').focus({ preventScroll: true });
   });
 
-  const TAB = { pen: 'study', word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', album: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
+  /* 오늘의 한 문제: 보기를 가리고 먼저 생각하고, 적은 생각을 답과 견준 뒤 어른과 이야기합니다.
+     빨리 누르게 하지 않으려고 별은 주지 않고 도장만 찍습니다. 적은 생각은 이 기기에만 둡니다 */
+  let one = null;
+  let oneRow = null;
+  const ONE_SAME = ['비슷했어요', '조금 달랐어요', '새로 알았어요'];
+  // 1, 2학년은 생활과 자연에서, 3학년부터는 사회와 과학에서 까닭이나 할 일을 묻는 문제만 고릅니다
+  const onePool = () => SUBJECTS[grade].filter((x) => (grade > 2 ? window.MORE.think[x.id]?.size : /^(life|nature)/.test(x.id))).flatMap((x) => {
+    const all = grade > 2 ? turnOf(x).filter((i) => window.MORE.think[x.id].has(i) && /까닭|왜 |어떻게|점은|알 수 있/.test(x.rows[i][0])) : [...x.rows.keys()].filter((i) => /까닭|어떻게|어떨까/.test(x.rows[i][0]) && !/누구/.test(x.rows[i][0]) && !x.rows[i][6]);
+    return [...new Set(all)].map((i, k, own) => ({ key: `${x.id}:${i}`, x, i, at: (k + 0.5) / own.length }));
+  }).sort((a, b) => a.at - b.at);
+  const oneOf = (key) => { const [id, i] = String(key).split(':'); return SUBJECTS[grade].find((x) => x.id === id)?.rows[i] ?? null; };
+  // 오늘 과목에서 푸는 문제와 겹치면 멀리 떨어진 것을 고릅니다. 바로 다음 것을 고르면 내일 또 나옵니다
+  const oneToday = () => {
+    const pool = onePool();
+    const busy = new Set(SUBJECTS[grade].flatMap((x) => { const t = turnOf(x); const from = firstIn(x.id, t.length, DAILY_MORE); return [0, 1, 2].map((n) => `${x.id}:${t[(from + n) % t.length]}`); }));
+    for (let n = 0; n < pool.length; n += 1) { const q = pool[(dayNo() + n * Math.floor(pool.length / 2 + 1)) % pool.length]; if (!busy.has(q.key)) return q.key; }
+    return pool[0].key;
+  };
+  const oneOld = () => { const v = store.get('ones', []); return Array.isArray(v) ? v.filter((x) => x && typeof x.text === 'string' && typeof x.ask === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.day)) : []; };
+  const oneText = (t) => t || '말로 했어요';
+  // 어른이 물어볼 말: 까닭을 묻는 문제와 할 일을 묻는 문제가 다릅니다
+  const grownAsk = (ask, day) => {
+    const list = /까닭|왜 /.test(ask) ? ['동생에게 알려 준다면 뭐라고 말할래?', '우리 둘레에서 비슷한 일을 본 적 있어?', '만약 그렇지 않다면 어떻게 될까?']
+      : /할까요|말할까요|쓸까요|버릴까요|좋을까요/.test(ask) ? ['왜 그렇게 하면 좋을까?', '그렇게 하지 않으면 어떻게 될까?', '너도 그런 적이 있어? 그때는 어떻게 했어?']
+        : ['왜 그렇게 되는 걸까?', '그걸 어떻게 확인해 볼 수 있을까?', '동생에게 알려 준다면 뭐라고 말할래?'];
+    return `“${list[numOf(day) % list.length]}”`;
+  };
+  const keepOne = () => store.set('one', one);
+  const shelveOne = () => store.set('ones', [...oneOld().filter((x) => !(x.day === one.day && x.ask === oneRow[0])), { day: one.day, ask: oneRow[0], text: one.text.trim(), right: oneRow[1], same: one.same }].slice(-60));
+  const drawOne = () => {
+    const at = one.step;
+    const text = one.text.trim();
+    $('#one-turn').textContent = `3단계 중 ${at + 1}단계`;
+    $('#one-bar').replaceChildren(...[0, 1, 2].map((i) => make('i', i < at || one.done ? 'is-in' : i === at ? 'is-now' : '', '')));
+    ['think', 'pick', 'look'].forEach((x, i) => { $(`#one-${x}`).hidden = i !== at; });
+    $('#one-pic').src = oneRow[5] ? LOOK.src(oneRow[5]) : 'images/k/thinkkid.webp';
+    $('#one-ask').replaceChildren(...worded(oneRow[0]));
+    $('#one-how').textContent = `${/까닭|왜 /.test(oneRow[0]) ? '‘왜냐하면’으로 시작해 봐요.' : '‘내 생각에는’으로 시작해 봐요.'} 틀려도 괜찮아요.${grade < 3 ? ' 말로 해도 좋아요.' : ''}`;
+    if ($('#one-text').value !== one.text) $('#one-text').value = one.text;
+    $('#one-msg').textContent = '';
+    $('#one-mine').textContent = oneText(text);
+    $('#one-choices').replaceChildren(...one.order.map((c) => { const b = written('button', 'btn pick', c); b.type = 'button'; b.value = c; if (one.miss.includes(c)) markMiss(b); return b; }));
+    $('#one-say').textContent = one.miss.length ? `괜찮아요. ${clueOf('one', { id: one.key.split(':')[0], ask: oneRow[0], right: oneRow[1], tell: oneRow[4], spec: oneRow[5] }, one.miss.length)}` : '';
+    $('#one-my').textContent = oneText(text);
+    $('#one-right').replaceChildren(...worded(`답: ${oneRow[1]}`));
+    $('#one-tell').replaceChildren(...worded(oneRow[4]));
+    $('#one-chips').replaceChildren(...ONE_SAME.map((t, i) => { const b = make('button', '', t); b.value = i; b.setAttribute('aria-pressed', one.same === i); return b; }));
+    $('#one-grown').textContent = grownAsk(oneRow[0], one.day);
+    if (!one.done) $('#one-end').textContent = '';
+    else $('#one-end').textContent = '오늘의 한 문제 끝! 스스로 생각해 봤어요.';
+    putSeal($('#one-end'), one.done, 'seal--in');
+    $('#one-done').hidden = one.done;
+    $('#one-home').hidden = !one.done;
+    const old = oneOld();
+    $('#one-old').hidden = !old.length;
+    $('#one-list').replaceChildren(...[...old].reverse().map((x) => { const li = make('li', '', ''); li.append(make('p', 'pen__day', sayFull(x.day)), written('strong', '', x.ask), make('p', '', `내 생각: ${oneText(x.text)}`), written('p', '', `답: ${x.right ?? ''}`)); return li; }));
+  };
+  const openOne = () => {
+    newDay();
+    const day = iso(new Date());
+    const x = store.get('one', null);
+    const row = x && x.day === day && x.grade === grade ? oneOf(x.key) : null;
+    const key = row ? x.key : oneToday();
+    oneRow = row ?? oneOf(key);
+    const all = oneRow.slice(1, 4);
+    const list = (v) => (row && Array.isArray(v) ? v.filter((c) => all.includes(c)) : []);
+    const order = list(x?.order);
+    one = { day, grade, key, step: row && [0, 1, 2].includes(x.step) ? x.step : 0, text: row && typeof x.text === 'string' ? x.text : '', order: order.length === 3 ? order : shuffle(all), miss: list(x?.miss).filter((c) => c !== oneRow[1]), same: row && ONE_SAME[x.same] ? x.same : null, done: !!row && x.done === true };
+    drawOne();
+  };
+  const stepOne = (n) => { hush(); one.step = n; keepOne(); drawOne(); $('#one-ask').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); };
+  $('#one-text').addEventListener('input', () => { one.text = $('#one-text').value; $('#one-msg').textContent = ''; keepOne(); });
+  $('#one-hear').addEventListener('click', () => talk([oneRow[0]]));
+  $('#one-told').addEventListener('click', () => stepOne(1));
+  $('#one-wrote').addEventListener('click', () => {
+    if (one.text.trim().length < 2) { $('#one-msg').textContent = '짧게라도 적어 봐요. 말로 했다면 ‘말로 했어요’를 눌러요.'; $('#one-text').focus(); return; }
+    stepOne(1);
+  });
+  $('#one-back').addEventListener('click', () => stepOne(0));
+  $('#one-choices').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.value !== oneRow[1]) { one.miss = [...one.miss, b.value]; keepOne(); drawOne(); $('#one-choices .btn:enabled').focus({ preventScroll: true }); return; }
+    stepOne(2);
+    chat('맞았어요!', oneRow[4]);
+  });
+  $('#one-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    one.same = Number(b.value);
+    keepOne();
+    if (one.done) shelveOne();
+    drawOne();
+    $(`#one-chips button[value="${one.same}"]`).focus({ preventScroll: true });
+  });
+  $('#one-done').addEventListener('click', () => {
+    if (one.same === null) { $('#one-end').textContent = '내 생각과 견줘 보고 하나를 골라요.'; $('#one-chips button').focus({ preventScroll: true }); return; }
+    one.done = true;
+    if (!keepOne()) { one.done = false; $('#one-end').textContent = '이 브라우저에는 저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; return; }
+    shelveOne();
+    chime([659, 880, 1175], 0.07);
+    drawOne();
+    $('#one-home').focus({ preventScroll: true });
+  });
+  // 리포트에는 마지막으로 한 문제와 물어볼 말을 보여 줍니다
+  const drawOneTell = () => {
+    const x = oneOld().at(-1);
+    $('#report-one').hidden = !x;
+    if (!x) return;
+    $('#report-one-ask').replaceChildren(...worded(`${sayDay(x.day)}에 한 ‘오늘의 한 문제’: ${x.ask}`));
+    $('#report-one-mine').textContent = `아이 생각: ${oneText(x.text)}`;
+    $('#report-one-grown').textContent = grownAsk(x.ask, x.day);
+  };
+
+  const TAB = { one: 'study', pen: 'study', word: 'study', trace: 'study', math: 'study', more: 'study', again: 'study', dictation: 'study', print: 'study', report: 'stamp', ready: 'habit', step: 'habit', diary: 'habit', parent: 'habit', book: 'stamp', album: 'stamp', link: 'install', toss: 'install', pre: 'cal' };
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id)) ?? (id ? null : screens[0]);
@@ -4506,7 +4623,8 @@
     if (shown.id === 'dictation') openDict();
     if (shown.id === 'trace') openTrace();
     if (shown.id === 'pen') openPen();
-    if (shown.id === 'report') { weekBack = 0; drawReport(); }
+    if (shown.id === 'one') openOne();
+    if (shown.id === 'report') { weekBack = 0; drawReport(); drawOneTell(); }
     if (shown.id === 'print') drawSheet();
     if (shown.id === 'sites') drawSites();
     if (shown.id === 'study') drawHub();

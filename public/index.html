@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="c6e6dda3d4">
+<meta name="build" content="706c3b1bda">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -136,6 +136,10 @@
       </div>
       <ul class="rooms" id="study-list"><li><a class="room" href="#word" data-room="word"><img loading="lazy" src="images/j/word.webp" width="384" height="384" alt=""><span class="room__text"><strong>국어</strong><span>그림 보고 글자 찾기</span></span></a></li><li><a class="room" href="#math" data-room="math"><img loading="lazy" src="images/j/math.webp" width="384" height="384" alt=""><span class="room__text"><strong>수학</strong><span>9까지 더하기와 빼기</span></span></a></li><li class="js-only"><a class="room" href="#look-a" data-room="look"><img loading="lazy" src="images/j/look.webp" width="384" height="384" alt=""><span class="room__text"><strong>시계와 모양</strong><span>시계, 돈, 모양, 규칙</span></span></a></li><li class="js-only"><a class="room" href="#read-a" data-room="read"><img loading="lazy" src="images/j/read.webp" width="384" height="384" alt=""><span class="room__text"><strong>글 읽기</strong><span>세 줄 글</span></span></a></li><li class="js-only"><a class="room" href="#life-a" data-room="life"><img loading="lazy" src="images/j/life.webp" width="384" height="384" alt=""><span class="room__text"><strong>생활</strong><span>인사, 안전, 명절</span></span></a></li><li class="js-only"><a class="room" href="#nature-a" data-room="nature"><img loading="lazy" src="images/j/nature.webp" width="384" height="384" alt=""><span class="room__text"><strong>자연</strong><span>계절, 동물, 우리 몸</span></span></a></li><li class="js-only"><a class="room" href="#trace" data-room="trace"><img loading="lazy" src="images/j/trace.webp" width="384" height="384" alt=""><span class="room__text"><strong>글자 쓰기</strong><span>손가락으로 따라 쓰기</span></span></a></li><li class="js-only"><a class="room" href="#dictation" data-room="dictation"><img loading="lazy" src="images/j/dictation.webp" width="384" height="384" alt=""><span class="room__text"><strong>받아쓰기</strong><span>듣고 낱말 쓰기</span></span></a></li></ul>
     </div>
+    <a class="plate plate--report plate--pen plate--one js-only" id="study-one" href="#one" data-room="math">
+      <img src="images/k/thinkkid.webp" width="384" height="384" loading="lazy" alt="">
+      <span><strong>오늘의 한 문제</strong><span id="study-one-about">보기 없이 먼저 생각해요</span></span>
+    </a>
     <a class="plate plate--report plate--pen js-only" id="study-pen" href="#pen" data-room="dictation">
       <img src="images/w/robot.webp" width="384" height="384" loading="lazy" alt="">
       <span><strong>생각 쓰기</strong><span id="study-pen-about">AI 글에서 틀린 곳을 찾고 내 생각을 써요</span></span>
@@ -181,6 +185,45 @@
       <div class="pen__do"><button class="btn" type="button" id="pen-again">고쳐 쓰기</button><button class="btn btn--primary" type="button" id="pen-done">다 살펴봤어요</button><a class="btn btn--primary" id="pen-home" href="#study" hidden>학습관으로</a></div>
     </div>
     <details class="pen__old" id="pen-old" hidden><summary>내가 쓴 글 모아 보기</summary><ul id="pen-list"></ul><p>글은 이 기기에만 있어요. 최근 글 60개까지 남아요.</p></details>
+  </section>
+
+  <section class="container pen one js-only" id="one" data-room="math">
+    <div class="play__top">
+      <div class="play__row">
+        <a class="play__back" href="#study">학습관으로</a>
+        <h2>오늘의 한 문제</h2>
+        <span class="play__no" id="one-turn"></span>
+      </div>
+      <div class="play__bar" id="one-bar" aria-hidden="true"></div>
+    </div>
+    <div class="pen__sheet">
+      <div class="pen__head one__head"><img id="one-pic" src="images/k/thinkkid.webp" width="384" height="384" alt=""><h3 id="one-ask" tabindex="-1"></h3></div>
+      <div id="one-think">
+        <label class="lab" for="one-text">내 생각</label>
+        <p id="one-how"></p>
+        <textarea class="field" id="one-text" rows="3" maxlength="300" aria-describedby="one-how"></textarea>
+        <p class="pen__say" id="one-msg" role="status"></p>
+        <div class="pen__do"><button class="btn" type="button" id="one-hear">문제 듣기</button><button class="btn" type="button" id="one-told">말로 했어요</button><button class="btn btn--primary" type="button" id="one-wrote">다 적었어요</button></div>
+      </div>
+      <div id="one-pick" hidden>
+        <p class="one__mine"><strong>내 생각</strong> <span id="one-mine"></span></p>
+        <p>이제 보기를 보고 답을 골라요.</p>
+        <div class="choices choices--rows" id="one-choices" role="group" aria-label="답 고르기"></div>
+        <p class="pen__say" id="one-say" role="status"></p>
+        <div class="pen__do"><button class="btn" type="button" id="one-back">생각 고치기</button></div>
+      </div>
+      <div id="one-look" hidden>
+        <div class="pen__two">
+          <div class="pen__mine"><h4>내 생각</h4><p id="one-my"></p></div>
+          <div class="pen__other"><h4 id="one-right"></h4><p id="one-tell"></p></div>
+        </div>
+        <fieldset class="one__same" id="one-same"><legend>내 생각과 견줘 봐요</legend><div class="chips" id="one-chips"></div></fieldset>
+        <div class="one__grown"><h4>어른이 물어봐 주세요</h4><p id="one-grown"></p></div>
+        <p class="pen__say" id="one-end" role="status"></p>
+        <div class="pen__do"><button class="btn btn--primary" type="button" id="one-done">이야기했어요</button><a class="btn btn--primary" id="one-home" href="#study" hidden>학습관으로</a></div>
+      </div>
+    </div>
+    <details class="pen__old" id="one-old" hidden><summary>내 생각 모아 보기</summary><ul id="one-list"></ul><p>생각은 이 기기에만 있어요. 최근 것 60개까지 남아요.</p></details>
   </section>
 
   <section class="container play" id="word" data-room="word">
@@ -451,6 +494,12 @@
           <h3>다시 풀 문제</h3>
           <p>답을 알려 주기 전에 왜 그렇게 생각했는지 먼저 물어봐 주세요. 말하다가 막히는 곳이 다시 볼 곳이에요.</p>
           <ul class="wrongs" id="report-wrongs"></ul>
+        </div>
+        <div class="plate" id="report-one" data-room="math" hidden>
+          <h3>아이에게 물어볼 말</h3>
+          <p id="report-one-ask"></p>
+          <p id="report-one-mine"></p>
+          <p><strong id="report-one-grown"></strong></p>
         </div>
         <p class="link__note">리포트는 이 기능이 생긴 2026년 12월 말부터 푼 문제로 만들어요. 연결한 기기가 있으면 함께 모아요.</p>
       </div>
