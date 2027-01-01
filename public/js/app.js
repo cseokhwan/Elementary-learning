@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('cb6aee1afa');
+(window.BUILD ??= []).push('bb7fea0bd8');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -885,7 +885,7 @@
     const t = masked(q.right, q.tell);
     return t.replace(/○○|[^가-힣]/g, '').length < 7 ? plainClue(q) : t;
   };
-  const wordClue = (q, g, c, i) => (g === 1 ? `‘${q.line[0]}${c}${q.line[1]}’가 돼요. 그림과 맞는 말인가요?` : g === 2 ? `소리 내어 읽고 글자를 잘 살펴보세요. 오늘 배울 것은 ${TOPICS[2][Math.floor(i / DAILY_WORDS)][1]}.` : `‘${c}’, 넣어서 읽어 보면 뜻이 잘 이어지나요?`);
+  const wordClue = (q, g, c, i) => (g === 1 ? `‘${q.line[0]}${c}${q.line[1]}’${josa(`${c}${q.line[1]}`.trim(), '이', '가').slice(-1)} 돼요. 그림과 맞는 말인가요?` : g === 2 ? `소리 내어 읽고 글자를 잘 살펴보세요. 오늘 배울 것은 ${TOPICS[2][Math.floor(i / DAILY_WORDS)][1]}.` : `‘${c}’, 넣어서 읽어 보면 뜻이 잘 이어지나요?`);
   const lastOne = '답이 하나 남았어요. ';
 
   /* 다시 풀기의 두 번째와 세 번째에는 물음을 바꾸어 냅니다. 답을 외워서가 아니라 알아서 맞히게 하려는 것입니다 */

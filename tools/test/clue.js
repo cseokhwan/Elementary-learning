@@ -81,7 +81,7 @@ const ok = (n, c, x = '') => { if (!c) { bad += 1; console.log('실패', n, x); 
     await p.context().close();
   });
   // 국어와 수학의 실마리
-  for (const [g, want] of [[1, /가 돼요|같은 모양/], [2, /같은 모양|글자를 잘 살펴/], [3, /들어간 말을 하나|넣어서 읽어 보면/], [6, /들어간 말을 하나|넣어서 읽어 보면/]]) jobs.push(async () => {
+  for (const [g, want] of [[1, /[이가] 돼요|같은 모양/], [2, /같은 모양|글자를 잘 살펴/], [3, /들어간 말을 하나|넣어서 읽어 보면/], [6, /들어간 말을 하나|넣어서 읽어 보면/]]) jobs.push(async () => {
     const p = await open(g, '#word');
     let said = '';
     for (let i = 0; i < 8 && !said; i += 1) {
