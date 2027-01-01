@@ -1,19 +1,19 @@
 # 이름은 학년과 과목, 문제 번호: s3w180은 3학년 사회 180번. 말뜻은 why.py 맨 위와 OWN에 있습니다
 s3w180:g 4.4 2.6 G;wat 1.3 .05 1.7 2.5;pithouse -1.2 0 1.7 y=.4;m .05 0 .95 LB BL r y=-.6;vase1 .55 0 .45 y=-.9
 s3w181:laundry -1.15 0 1.9;sofarest 1.1 0 1.9;clk 0 2.3 .42
-s3w182:g 4.2 2.4 G;pithouse -.5 0 2.3;snow -1.2 2.3 1;snow 1.0 2.3 1;campfire 1.4 0 .9 y=-.6
-s3w183:g 3.6 2.0 LB;campfire 0 0 1.5;pot 0 .72 1.2;grains 1.5 0 .8 y=-.3
+s3w182:g 4.2 2.4 G;pithouse 0 0 2.6;snow -1.3 2.4 1;snow 1.3 2.3 1
+s3w183:g 3.8 2.0 LB;fire -.5 .05 .6;box -1.0 0 .25 .7 RK;box 0 0 .25 .7 RK;jar -.5 .55 1.25;grains 1.2 0 1.0 y=-.3
 s3w184:g 4.4 2.0 G;house -1.1 0 1.8 W DK;house 1.1 0 1.8 SA GO;cloud 0 2.5 1.1 GR;drop -.5 1.7 .6;drop 0 1.5 .6;drop .5 1.7 .6
 s3w185:farmers -1.1 0 1.9;oldhouse 1.1 0 1.9;ricesacks 0 0 .8 y=-1
 s3w186:port -1.2 0 2.0;driedfish 1.1 0 1.7
-s3w189:citypark 0 0 2.8;drone 0 2.0 1.5
-s3w190:g 4.4 2.0 LG;bookhouse 1.1 0 2.1;slope -1.0 0 1.6 .55 GR;q -1.2 1.3 .8
-s3w193:showcase -.8 0 2.1;m 1.0 0 1.15 Y BR;mag .7 1.2 .42 y=-.5
+s3w189:townmap 0 0 2.8;drn .3 2.1 1.5
+s3w190:g 4.4 1.8 LG;bookhouse 1.1 0 2.1;wheelstairs -1.1 0 1.9 y=-.2
+s3w193:showcase -.6 0 2.4;m 1.3 0 1.2 Y BR;q 1.3 2.1 .7
 s3w194:millstone -1.1 0 1.5;> .05 .8 .6;eggbeaker 1.2 0 1.5
 s3w195:cauldron -1.2 0 1.7;> .05 .9 .6;cooker 1.2 0 1.4
-s3w197:field -1.2 0 1.9;> 0 1.3 .6;trafficjam 1.25 0 1.9
+s3w197:field -1.2 0 1.9;> 0 1.2 .6;offices 1.25 0 2.2
 s3w198:g 4.4 1.8 LB;m -1.2 0 1.35 PU LG;m -.2 0 1.0 Y BR;oldphoto 1.2 0 1.6;bub -.4 2.1 1.2 .6
-s3w199:box 0 -.14 4.6 .14 LB 1.2;babybottle -1.7 0 1.0;> -.95 .5 .5;packbag 0 0 1.1;> .8 .5 .5;graduation 1.75 0 1.3
+s3w199:box 0 -.14 4.6 .14 LB 1.2;babybottle -1.7 0 1.0;> -.95 .5 .5;m 0 0 1.0 Y BR;> .8 .5 .5;m 1.7 0 1.4 B BL
 s3w200:crown 1.0 0 1.5;notouch -1.0 0 1.7
 s3w206:peak -.4 0 2.5;fire -.4 2.05 .6;m 1.5 0 .8 B BL R y=-.6
 s3w208:g 4.2 1.6 LG;m -1.3 0 1.3 B BL;m 1.3 0 1.3 R BR;phoneclock 0 .8 1.3;wv -.75 1.6 .5;wv .95 1.6 .5
@@ -23,12 +23,12 @@ s3w213:g 4.4 2.2 G;yurt 1.1 0 1.7;oxcart -1.0 0 1.9
 s3w214:box .5 0 2.6 .5 RK 1.6;box .5 .5 2.7 .12 SA 1.7;babysleep .6 .62 1.9;fire -1.3 .1 .75;> -.75 .2 .4 R y=-.7;heat 1.7 .7 .6
 s3w215:tshirt -.9 0 1.8;foldfan 1.1 0 1.3;wind 0 2.2 1;sun 1.4 2.2 .35
 s3w217:tree -1.7 0 1.9;tree 1.7 0 1.7;elder 0 0 2.5;q 0 2.5 .7
-s3w218:g 4.0 1.6 LG;m -1.3 0 1.35 PU LG;m -.2 0 1.05 Y BL >;kiosk 1.2 0 2.1
+s3w218:g 4.0 1.6 LG;ms -.9 0 1.5 PU LG r;kiosk .8 0 2.2;q -.9 2.5 .7
 s3w220:phone2 -.3 0 2.5;idcard -.3 .8 1.2 y=-.5;ms 1.4 0 1.3 DK BL
 s3w222:g 4.6 1.8 LG;offices 1.4 0 2.3 y=.4;suitcase -1.8 0 .9;m -1.1 0 1.25 B BL;m -.3 0 1.2 P BR;m .3 0 .8 Y BR y=-.5
 s3w223:hotsoup -1.1 0 1.6;snow -1.1 2.1 .9;pear 1.1 0 1.3;mapleleaf 1.1 1.6 .9
 s3w224:g 4.2 1.6 G;m -1.2 0 1.3 B BL >;m 1.2 0 1.3 P BR <;foldfan 0 .5 1.1 y=-.5;sun 0 2.3 .4
-s3w225:g 4.2 1.8 LB;m -1.1 0 1.3 Y BR;m 1.1 0 1.3 O BL;hotsoup 0 0 1.0 y=-.5;heart 0 2.1 .5
+s3w225:box 0 -.1 3.6 .12 LB 1.8;curryhand -.6 0 2.0;m 1.2 .02 1.4 O BL
 s3w226:roadsign -1.0 0 2.2;glo 1.1 .9 .85
 s3w227:soccer2 .8 0 2.4;ms -1.3 0 1.4 O BL y=-.3
 c3w180:g 4.4 1.6 G;tri -.7 0 .7 GR;beam .1 .8 3.8 12 LB;ball -1.5 .95 .5 RK;> 1.7 1.5 .8 R 90
@@ -37,7 +37,7 @@ c3w182:springscale -.8 0 2.4;weights 1.1 0 1.4;q 1.1 1.4 .8
 c3w183:slope .5 0 3.0 1.3 LB;box .3 .75 .8 .7 CO;m -1.5 0 1.3 B BL >;> -.5 1.5 .7 O -24
 c3w185:box 0 -.15 3.6 .15 LB 1.4;ball -.85 .65 .65 GR;ball .85 .65 .65 LB;q 0 1.8 .8
 c3w186:wat 0 0 4.2 1.8;fish -.3 1.2 2.3 B;wind 1.4 1.9 .8;wind -1.6 1.9 .7
-c3w187:g 4.2 2.4 SA;cactus -1.5 0 1.4 y=.3;bst .1 0 1.6 LB fox;sun 1.6 2.4 .4
+c3w187:g 4.2 2.4 SA;cactus -1.5 0 1.4 y=.4;fox .3 0 2.2;sun 1.7 2.3 .4
 c3w189:lettucebed 0 0 2.6;worm .1 .75 1.3 y=-.8;pigeon 1.3 1.5 1.2
 c3w191:hand5 -1.0 0 1.8;worm 1.0 .2 1.2;q 1.0 1.4 .8
 c3w194:g 3.8 2.4 SA;cactus -.3 0 2.2;sun 1.4 2.2 .42;drop 1.0 .2 .9
@@ -50,61 +50,61 @@ c3w213:wat 0 .1 4.4 2.4;ms -.2 -.2 1.4 Y BR LR;> 1.3 1.1 .9 B -90;clk -1.5 1.3 .
 c3w214:glo -.4 1.1 1.1;mag .7 1.1 .55 y=-1.1
 c3w215:g 4.4 2.0 LG;astronaut -1.4 0 1.9;astronaut 1.4 0 1.9;speaker 0 .5 .9;no 0 .9 1.1
 c3w216:cupphone 0 0 3.0;hand5 0 .6 .9 y=-.7
-c3w217:m -1.2 0 1.5 R BL r;ricedrum .5 0 1.7;wv 1.8 1.4 1.2
+c3w217:ricedrum -.2 0 2.3;m -1.9 0 1.6 R BL r;wv 1.4 1.5 1.2
 c3w218:xy 0 0 3.0;wv 1.7 1.2 .9
 c3w220:washbasin -1.0 0 2.0;germs 1.2 .5 1.1;mag 1.2 1.05 .75 y=-.6
-c3w224:box 0 -.14 3.4 .14 LB 2.0;babysleep 0 0 2.3;net 0 0 1.75;no 1.6 2.0 .7
+c3w224:g 3.4 1.8 LG;ms -.7 0 1.5 Y BR;mosquito 1.0 1.0 1.3
 s4w181:phonemap -.9 0 2.2;tape 1.1 0 1.3;q 1.0 1.3 .8
-s4w182:symbols 0 0 2.4;mag 1.0 1.2 .55 y=-.5
+s4w182:symbols -.7 0 2.4;m 1.3 0 1.4 B BL;mag .75 .75 .3 y=-.6
 s4w183:view 1 -6.5 4;paper 0 0 3.6 2.6;house -1.1 .06 .9 W R;tree 1.2 .06 .9;line -1.6 .1 1.6 .1 .05 WA;> 0 1.3 1.1 R -90;q 1.0 1.9 .7
 s4w184:relief -1.15 0 1.9;zoom 1.15 0 1.9
 s4w186:g 4.2 1.8 LB;talmask -1.5 .9 1.1;m -.5 0 1.4 PU LG;m .9 0 1.1 Y BR r;wv .25 1.5 .7
 s4w189:oldbooks -.9 0 1.7;m 1.0 0 1.4 SA BL;heart .1 2.0 .35
 s4w193:piggy -1.1 0 1.5;notebook 1.1 0 1.7;coin 0 0 4 y=-.7
-s4w195:conveyor 0 0 3.2 y=-.6;m -1.2 .1 1.5 B BL y=.5;m 0 .1 1.5 G BR y=.5;m 1.2 .1 1.5 R CO y=.5
-s4w198:crates -.8 0 1.9;m 1.1 0 1.4 P BR;mag .7 1.3 .45 y=-.6
+s4w195:conveyor 0 0 3.2 y=-.6;m -1.1 .1 1.5 B BL y=.5;m 1.2 .1 1.5 R CO y=.5
+s4w198:crates -.7 0 2.1;mag .0 1.25 .4 y=-.7;m 1.3 0 1.5 P BR
 s4w201:cassette -1.6 0 1.1;> -.8 .6 .5;headphones .05 0 1.2;> .85 .6 .5;thumbup 1.7 0 1.4
 s4w202:farmers -1.1 0 1.9;> .2 1.5 .6;m 1.2 0 1.4 P BR l;coin .3 0 3 y=-.7
 s4w206:coin -1.6 0 7;> -.9 1.0 .55;fireman .2 0 1.7;bookhouse 1.7 0 1.6
 s4w208:notice 0 .3 2.0 y=.6;m -1.3 0 1.1 R BL R;m 0 0 1.0 Y BR L y=-.5;m 1.3 0 1.1 B CO L
 s4w212:trash -.7 0 2.0;mag .7 1.1 .55 y=-.5;q 1.6 1.8 .7
 s4w215:offices 0 0 2.6 y=.6;m -1.2 0 .9 R BL y=-.6;m -.6 0 .9 B BR y=-.8;m 0 0 .9 Y BL y=-.6;m .6 0 .9 G CO y=-.8;m 1.2 0 .9 P BR y=-.6
-s4w218:peak 1.0 0 2.4 y=.4;oxpull -1.1 0 1.9
+s4w218:terr -.4 0 2.8;m 1.5 0 1.0 B BL y=-.8;mount 1.6 0 1.5 DG y=.8
 s4w221:tangerine -1.5 0 1.2;mushlog 0 0 1.5;fish 1.7 .6 1.3 B
 s4w222:traintunnel 0 0 2.8;bst .55 1.5 .9 LB
 s4w223:crane -1.1 0 2.0;heron 1.2 0 1.9;mudcrab .2 0 .8 y=-.9
 s4w225:stall -.9 0 2.0;trash 1.2 0 1.4;q 1.2 1.9 .7
 s4w227:g 4.4 1.8 G;clinic 1.2 0 1.8;m -.8 0 1.4 B BL;suitcase -1.6 0 .8;> -1.0 2.2 .8 O 180
-c4w180:fridge 1.0 0 2.4;hmagp -1.0 .4 1.4;> 0 1.1 .5
+c4w180:fridge .8 0 2.5;m -1.0 0 1.5 B BL r;> -.1 2.1 .6
 c4w181:cps -.9 1.0 .95;hmagp 1.1 .4 1.4;wv .15 1.1 .6 R
 c4w182:hmagp -.9 .5 1.3;net -.9 1.15 .85 .3;sandbowl 1.1 0 1.6;q .2 2.0 .6
 c4w183:petbottles -1.1 0 1.8;> .05 1.0 .6 B;icebox 1.2 0 1.7
-c4w184:tshirt -1.1 0 1.8;cloth 1.1 0 1.8;sun 0 2.5 .38;wind 0 .5 .6
-c4w188:g 4.4 2.2 G;wat 0 .05 4.3 .8 y=-.5;rubble -1.3 0 1.5 y=.3;> 0 1.0 .7 B;pebbles 1.2 0 1.4 y=.2
+c4w184:g 4.6 1.8 G;hang -.8 0 1.5;heap 1.4 0 1.3;sun 1.3 2.3 .4
+c4w188:g 4.6 2.2 G;wat 0 .05 4.5 .8 y=-.6;rocks -1.35 .05 1.3 y=.35;> 0 1.0 .7 B;pebbles 1.35 .02 1.3 y=.35
 c4w189:volcgas -1.0 0 2.2;lettucebed 1.2 0 1.7
 c4w190:bread1 -1.2 0 1.6;> 0 1.0 .6 B;fridge 1.2 0 2.3
 c4w191:germs -1.2 .5 1.3;> -.1 1.0 .6;soilbag 1.1 0 1.5
-c4w192:view 0 -7 4;sun -2.6 1 .5;glo 0 1 .5;ring 0 1 1.5 LG;ball 1.5 1 .22 Y;ball 0 2.5 .22 Y;ball 0 -.5 .22 Y
+c4w192:sun -2.6 1 .5;glo 0 1 .5;orb 0 1 1.45
 c4w194:sun -1.7 1.1 .75;ball 0 1.1 .25 O;ball 1.8 1.1 .4 WA;snow 1.8 2.1 .7;line -.7 1.1 1.2 1.1 .02 Y
-c4w195:stumps 0 0 2.6;bst -1.0 0 1.1 LB y=-.7;bst .7 0 1.1 LB y=-.9;q 1.6 2.0 .7
-c4w196:grass -1.7 0 1.0;> -1.05 .6 .45;frogjump -.2 0 1.2;> .6 1.0 .5 O -20;heron 1.6 0 1.8;fish -.2 1.9 1.0 O
-c4w203:wat 0 0 4.4 2.4;iceblocks -.6 .05 2.0;sun -1.5 2.5 .4;> .2 2.1 .8 Y -45;> 1.0 2.1 .8 R 90
+c4w195:g 4.4 2.4 G;tree 1.7 0 1.5 y=.5;bst -1.2 0 1.3 LB y=.4;bst .1 0 1.4 LB y=-.3;bst 1.2 0 1.1 LB y=-.7;q .4 2.6 .7
+c4w196:grass -1.7 0 1.2;frogjump -.1 1.5 1.1;fish -.1 .4 1.1 O;heron 1.7 0 2.0;> -.95 1.3 .5 O -30;> -.95 .55 .5;> .8 1.75 .5 O 15;> .75 .5 .5
+c4w203:wat 0 0 4.4 2.4;iceb -.5 .05 1.7;sun -1.5 2.5 .4;> .0 2.1 .8 Y 45;> .9 2.1 .8 R -45
 s5w181:wat 0 0 4.6 2.2;patrolboat -1.2 0 1.8;tanker 1.3 0 1.7;no 1.3 1.6 .7
 s5w182:wat 0 0 4.4 2.8;dokdo 0 .02 2.2;fish -1.6 .4 .8 O y=-.9;fish 1.5 .4 .8 B y=-.9
-s5w183:house .5 0 1.9 SA GO;snow -1.2 2.2 1;snow 1.0 2.5 .8;fire -1.3 .1 .7
+s5w183:g 4.0 2.4 W;house .3 0 1.9 SA GO;house -1.1 0 1.3 SA GO y=.2;snow -1.2 2.3 1;snow 1.4 2.2 .8
 s5w184:g 4.2 2.4 G;sun -1.5 2.2 .4;snow 1.5 2.0 .9;> -.6 .9 1.1 O -45;> .7 .9 1.1 B 135
 s5w186:slope .2 0 4.0 1.6 G;beam .1 .85 3.6 -22 WA y=-.4;mount 1.5 1.3 .9 DG y=.2;tree .6 .9 .6 y=.3;q -1.3 1.6 .9
 s5w187:wat 0 0 4.4 2.4;box .4 0 2.2 .3 G 1.6;house .4 .3 1.2 W R;cloud .4 2.5 1.1;snow -.5 1.9 .7;snow 1.3 1.9 .7;wind -1.6 1.5 .9
 s5w200:booth -1.0 0 2.1;lawbook 1.1 0 1.7;m .1 0 1.0 Y BL y=-.9
 s5w201:phone2 -.9 0 2.4;ms 1.0 0 1.5 P BR;q -.9 1.3 1.0 W
-s5w202:lawbook -.9 0 1.8;mag .1 1.2 .5 y=-.6;hourglass 1.5 0 1.7
+s5w202:lawbook -.9 0 2.0;mag .55 .7 .35 y=-.6;hourglass 1.5 0 1.7
 s5w204:g 5.0 1.8 G;box 1.4 0 1.5 1.0 RK 1.1;line -2.0 .55 .7 .55 .04 SA;m -2.0 0 .95 LB BL r;m -1.3 0 .95 W BL r;m -.6 0 .95 LB BR r;m .1 0 .95 W BL r
-s5w205:stele -1.0 0 2.1;ricesacks 1.0 0 1.4;q 1.0 2.0 .8
+s5w205:stele -.8 0 2.3;m 1.0 0 1.3 LB BL;q 1.0 2.2 .8
 s5w207:hm -1.2 0 1.5 R;hm 1.2 0 1.5 B;> -.2 .9 .5 R 180;> .25 .9 .5 B
-s5w209:furnace -1.0 0 2.0;anvil 1.1 0 1.5
+s5w209:g 4.0 2.0 LG;anvil -.9 0 1.7;hm 1.0 0 1.4 RK
 s5w212:movabletype -1.2 0 1.7;> .1 .9 .6;oldbooks 1.3 0 1.6
 s5w213:g 4.6 4.0 G;mount -1.4 0 1.6 DG y=.8;mount 1.4 0 1.6 DG y=.8;mount 0 0 1.9 DG y=1.0;gate 0 0 1.5 y=-.9;wat 0 .05 4.5 .5 y=-1.7
-s5w215:raintank -1.1 0 1.8;farmers 1.1 0 1.9;cloud -1.1 2.4 .8;sun 1.3 2.5 .35
+s5w215:g 4.4 2.0 G;gauge -1.3 0 1.4;dial 0 0 1.3;m 1.4 0 1.4 LB BL;cloud -1.3 2.3 .8;sun .5 2.3 .35
 s5w216:wat 0 0 4.6 2.2;woodship 1.0 0 2.0;rowboat -1.3 0 1.6;ricesacks -1.3 .45 .8;no -1.3 1.0 1.0
 s5w220:heavier 0 0 2.4;treaty 0 2.2 1.1
 s5w221:g 4.2 1.8 LB;box 0 0 1.2 .9 BR;ring 0 1.3 .32;coin -.4 .9 2;m -1.4 0 1.3 P BL >;m 1.4 0 1.3 B BL <
@@ -118,35 +118,35 @@ c5w183:m -1.2 0 1.5 Y BR;box 1.0 0 1.7 2.3 LB .2;box 1.0 .15 1.4 2.0 ICE .25;m 1
 c5w187:scl 0 0 2.0;gls 0 .74 .5 1.3 WA;box -1.4 0 .4 .4 W;box -1.7 0 .35 .35 W y=-.5;q 1.4 1.5 .8
 c5w189:lungs -1.1 0 2.0;m 1.1 0 1.6 R BL <>;wind 2.0 1.5 .6
 c5w192:waterjug -1.1 .6 1.6;sandbowl 1.1 0 1.7;> 0 2.0 .7 B 35
-c5w193:sieve -1.1 0 1.7;lemontea 1.1 0 1.7
+c5w193:lemontea -1.0 0 1.6;teabag 1.1 0 1.8
 c5w194:box -1.4 0 1.2 1.0 B 1.0;box 0 0 1.2 1.0 G 1.0;box 1.4 0 1.2 1.0 Y 1.0;cans -1.4 1.0 .9;petbottles 0 1.0 1.0;gls 1.4 1.0 .3 .8 ICE
 c5w195:basin 0 0 1.4 W WA;ball -.45 .75 .3 IV y=-.2;ball .15 .78 .3 IV y=-.4;ball .5 .72 .3 IV y=.2;box -.1 .55 .35 .35 ICE y=.5;> 1.7 1.3 .8 B 90
-c5w196:box 0 0 4.0 2.8 IV .1 y=1.0;box 0 -.14 4.0 .14 LB 2.2;stove 0 0 2.0;> -1.0 1.6 .8 R -90;> 1.0 1.6 .8 R -90;m 1.6 0 1.0 B BR y=-.4
+c5w196:box 0 0 4.0 2.8 IV .1 y=1.0;box 0 -.14 4.0 .14 LB 2.2;heater -.6 0 1.4;m 1.1 0 1.4 B BR y=-.2
 c5w198:grass 0 0 2.0;drop -.5 1.0 .6 y=-.5;drop .3 .8 .6 y=-.5;drop .7 1.3 .5 y=-.5;ball 1.5 2.3 .38 Y;star -1.3 2.3 .18;star -.4 2.5 .14
 c5w200:g 3.6 1.8 LG;ms 0 0 1.7 O BL;drop -.55 1.9 .5;drop .6 1.7 .5;drop .5 2.2 .4;cloud -1.4 2.3 .8;drop -1.4 1.6 .5;sun 1.5 2.3 .4
 c5w201:g 4.0 1.8 G;pan 0 0 2.8;cloud -.5 2.4 1.3 GR;cloud .8 2.6 1.0 LG;bul 1.9 .1 .9 LG
 c5w202:g 4.6 1.6 GR;car 0 0 2.0 R;cloud -1.5 .6 .6 MGR;cloud -2.0 1.3 .8 MGR;oilpour 1.9 0 1.5
-c5w203:box 0 -.14 4.0 .14 LB 1.4;bul -1.1 0 1.8 Y;heat -1.1 1.9 1.1;bul 1.1 0 1.8 Y;coin -2.0 0 6;coin 2.0 0 2
-s6w180:onevote -1.1 0 1.8;no -1.1 .9 1.1;march 1.2 0 2.1
-s6w183:onevote 0 0 1.7;m -1.5 0 1.4 B BL;ms 1.5 0 1.4 O BR;mag 1.0 1.5 .32 y=-.6
+c5w203:box 0 -.14 4.0 .14 LB 1.4;bul -1.0 0 1.9 Y;bul 1.0 0 1.9 Y;coin -1.9 0 6 y=-.3;coin 1.9 0 2 y=-.3
+s6w180:g 4.6 1.8 LG;march -.6 0 2.6 y=-.2;box 1.6 0 .9 .9 W .8;box 1.6 .88 .5 .05 DK .14;box 1.6 .85 .3 .5 IV .04
+s6w183:onevote 0 0 1.9;m -1.5 0 1.4 B BL;ms 1.6 0 1.4 O BR
 s6w186:tv -1.2 0 2.0 B;tv 1.2 0 2.0 R;q 0 2.3 .9
 s6w187:m 0 0 1.6 Y BR;phone2 -1.3 0 1.9;phone2 1.3 0 1.9;net 0 1.0 1.25 .25
 s6w188:tshirt -1.3 0 1.7;jeans .3 0 1.7;gloves 1.7 0 1.2
-s6w190:greenfactory -.9 0 2.2;ftired 1.3 0 1.9;ball .5 2.6 .3 Y
+s6w190:conveyor -.3 0 2.8 y=-.5;ms -.7 .1 1.5 B BL y=.4;ms .7 .1 1.5 R BR y=.4;clk 1.6 2.1 .4
 s6w191:chip -1.2 0 1.7;> .05 .9 .6;evcar 1.3 0 1.9
-s6w192:soldier -1.2 0 2.0;coin .3 0 9;coin 1.1 0 6;> 1.8 1.3 .8 DG 90
+s6w192:soldier -1.2 0 2.0;soldier 1.2 0 2.0;heart 0 1.5 .5;q 0 .3 .7
 s6w193:g 4.2 1.6 LG;m -1.2 0 1.5 B BL;m 1.2 0 1.5 R BR;bub -.7 2.5 1.2 .7;bub .8 2.5 1.2 .7 Y 1;q 0 1.0 .8
 s6w194:barbed 0 0 3.0 y=.8;heron -1.1 0 1.8 y=-.5;bst .8 0 1.3 LB y=-.5;flw 0 0 .6 P y=-1
 s6w196:glo -1.3 1.1 .95;> .05 1.1 .6;wmap 1.5 .4 2.2
 s6w201:glo 0 1.0 1.0 y=.3;steamship -1.6 0 1.6 y=-.6;tanker 1.6 0 1.6 y=-.6
-s6w203:dome -.7 0 2.4;m 1.4 0 1.4 G BR;mag .8 1.5 .42 y=-.6
-s6w204:window 0 0 2.6;wind -1.6 1.3 1;wind 1.6 1.3 1;sun 1.6 2.5 .35
-s6w205:adobe -.2 0 2.4;cactus 1.6 0 1.1;sun 1.4 2.5 .42
+s6w203:dome -.7 0 2.4;m 1.5 0 1.4 G BR;mag .75 .7 .35 y=-.9
+s6w204:g 4.2 2.2 G;whouse -.2 0 1.9;tree 1.7 0 1.9;sun -1.6 2.5 .4
+s6w205:adobe -.3 0 2.8;cactus 1.5 0 1.3 y=-.4
 s6w210:car -1.4 0 1.7 B;tangerine 1.5 0 1.4;> 0 1.7 .8 R;> 0 1.0 .8 B 180
 s6w211:stall -1.3 0 1.9;stall 1.3 0 1.9;m 0 0 1.1 Y BR y=-.9;saletag 0 1.9 .8
-s6w212:stall 1.0 0 2.1;coin -.5 0 11;> -.5 2.2 .8 R -90;ms -1.5 0 1.4 B BL
+s6w212:g 4.6 2.2 LG;stall 1.1 0 2.3;m -1.8 0 1.2 B BL y=.2;m -1.1 0 1.2 P BR y=-.3;m -.4 0 1.2 Y BL y=.2;q -1.1 2.0 .7
 s6w213:house -1.4 0 1.8 W O;greenfactory 1.4 0 1.9;> 0 1.7 .8 O;> 0 1.0 .8 DG 180
-s6w214:crates -1.1 0 1.7;coin .6 0 3;coin 1.5 0 9;> 1.0 1.9 .8 R -50
+s6w214:port -1.0 0 2.4;crates 1.3 0 1.4;coin .5 0 3 y=-.8;q 1.3 1.5 .7
 s6w215:oilpour -1.7 0 1.4;> -.95 .7 .45;gotruck .0 0 1.5;> .9 .7 .45;breadbag 1.7 0 1.2;> 1.7 1.8 .7 R -90
 s6w216:steamship -.9 0 2.1;typhoon 1.3 .2 1.8
 s6w218:m -.7 0 1.4 B BL;ms .8 0 1.4 O BR;coin -1.6 0 10;coin 1.6 0 1;heart 0 2.3 .45
@@ -160,13 +160,13 @@ c6w180:glo 0 1.0 1.1;m 0 2.05 .7 Y BR;house -.75 1.72 .6 W R;wind 1.9 1.0 .9;> 0
 c6w181:box 0 0 3.8 2.8 NV .12 y=.6;trail 0 1.5 1.1 y=.45;tree -1.3 0 1.3;m .5 0 .9 B BL
 c6w184:gls -1.3 0 .45 1.6 R;gls 0 0 .45 1.6 PU;gls 1.3 0 .45 1.6 G;box 0 -.14 4.0 .14 LB 1.3
 c6w186:g 5.0 1.6 GR;car -1.2 0 2.0 R;wind -2.6 .7 .7;> .6 1.0 .9 R;m 1.9 0 1.2 Y BR LR
-c6w191:onion -1.3 0 1.7;mag .1 1.2 .55;cells 1.5 0 1.6
-c6w192:g 3.8 2.4 SA;m 0 .03 1.5 B BL;sun 0 2.9 .45;clk 1.6 1.2 .5
+c6w191:onion -1.0 0 1.9;m 1.0 0 1.5 B BL;q 0 1.8 .8
+c6w192:g 3.8 2.4 SA;box .45 -.01 .8 .025 DK .45;m 0 .03 1.5 B BL;sun 0 2.9 .45
 c6w194:glo 0 1.2 1.1;line 0 -.2 0 2.7 .05 GO;box 0 -.4 1.6 .16 BR 1.2;q 1.7 1.8 .9
 c6w195:line -1.8 0 1.8 0 .04 R;line -1.8 1.9 1.8 1.9 .04 B;bul -1.2 .3 1.3 Y;bul 0 .3 1.3 LG;bul 1.2 .3 1.3 Y;line -1.2 0 -1.2 .4 .03 R;line 0 0 0 .4 .03 R;line 1.2 0 1.2 .4 .03 R
 c6w196:wirecoil -.9 .3 1.9;magclips 1.0 0 2.0
 c6w197:hand5 -1.0 0 1.8;drop -1.7 1.6 .7;drop -.3 1.9 .6;drop -.2 .7 .5;box 1.2 .3 1.3 1.3 W .2;ball 1.0 .95 .1 DK y=-.12;ball 1.4 .95 .1 DK y=-.12
 c6w198:basin .5 0 1.0 DK O;fire .5 .5 .9;waterjug -1.3 1.0 1.3;no -1.3 1.65 1.1
-c6w199:foldfan -1.4 .3 1.4;wind -.1 .9 .8;fire 1.2 .1 1.3
-c6w200:soilbag -1.1 .9 1.5;> .05 1.5 .7 BR 40;fire 1.0 0 1.3
+c6w199:foldfan -1.2 .5 1.5;wind -.1 1.0 .8;fire 1.1 .1 1.7
+c6w200:fire .7 .05 1.5;dirt -1.3 0 1.2;spade -.4 1.9 1.2
 c6w203:servebot -.9 0 2.3;bub .6 2.2 1.3 .8;thickbook 1.2 0 1.2

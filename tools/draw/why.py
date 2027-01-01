@@ -33,7 +33,7 @@ def wv(y,x,z,s=1,m='O'):
     x,z,s=D((x,z,s));[tube([(x+(.15+.2*i)*s*cs(a)-.3*s,y,z+(.15+.2*i)*s*sn(a)) for a in(-.8,-.4,0,.4,.8)],.045*s,m) for i in(1,2,3)]
 def wind(y,x,z,s=1,m='WA'):x,z,s=D((x,z,s));[tube([(x-.6*s,y,z+d*s),(x-.2*s,y,z+d*s+.1*s),(x+.2*s,y,z+d*s-.1*s),(x+.6*s,y,z+d*s)],.05*s,m) for d in(-.3,0,.3)]
 def heat(y,x,z,s=1,m='R'):x,z,s=D((x,z,s));[tube([(x+d*s,y,z),(x+d*s+.1*s,y,z+.25*s),(x+d*s-.1*s,y,z+.5*s),(x+d*s,y,z+.75*s)],.045*s,m) for d in(-.35,0,.35)]
-def mag(y,x,z,r):x,z,r=D((x,z,r));tor(x,y,z,r,r*.14,'N');cyl(x,y,z,r,.04,'ICE',F,.0,None,.35);tube([(x+r*.72,y,z-r*.72),(x+r*1.6,y,z-r*1.6)],r*.16,'BR',False)
+def mag(y,x,z,r):x,z,r=D((x,z,r));tor(x,y,z,r,r*.14,'N');ball(x,y,z,r*.96,'ICE',(1,.06,1),(0,0,0),.1);tube([(x+r*.72,y,z-r*.72),(x+r*1.6,y,z-r*1.6)],r*.16,'BR',False)
 def clk(y,x,z,r):
     x,z,r=D((x,z,r));cyl(x,y,z,r,r*.3,'B',F,.04);cyl(x,y-r*.16,z,r*.82,.03,'W',F);tube([(x,y-r*.22,z),(x,y-r*.22,z+r*.6)],r*.05,'BL',False);tube([(x,y-r*.22,z),(x+r*.4,y-r*.22,z-r*.1)],r*.07,'BL',False);[ball(x+r*.68*sn(i*PI/6),y-r*.19,z+r*.68*cs(i*PI/6),r*.045,'DK') for i in range(12)]
 def no(y,x,z,s):x,z,s=D((x,z,s));_ban(x,y-.5,z,s/2)
@@ -70,13 +70,41 @@ def bst(y,x,z,s,m='LB',ear='deer'):
         [ball(x+.42*s+d*.14*s,y,z+1.2*s,.07*s,m,(1.5,.5,.8),(0,-d*.5,0)) for d in(-1,1)];ball(x-.4*s,y,z+.72*s,.07*s,'W')
         [tube([(x+.44*s+d*.05*s,y,z+1.18*s),(x+.44*s+d*.15*s,y,z+1.42*s),(x+.44*s+d*.1*s,y,z+1.6*s)],.025*s,'BR') for d in(-1,1)];[tube([(x+.44*s+d*.14*s,y,z+1.38*s),(x+.44*s+d*.26*s,y,z+1.52*s)],.022*s,'BR',False) for d in(-1,1)]
 def paper(y,x,z,w,d):x,z,w,d=D((x,z,w,d));box(x,y,z+.03,w,d,.07,'IV',.02)
+def jar(y,x,z,s,m='LB'):x,z,s=D((x,z,s));lathe([(0,0),(.16*s,.04*s),(.42*s,.5*s),(.44*s,.72*s),(.36*s,.72*s),(.34*s,.5*s),(0,.3*s)],m,x,y,z);cyl(x,y,z+.6*s,.37*s,.05,'WA');[tor(x,y,z+h*s,r*s,.02*s,'BR',(0,0,0)) for h,r in((.5,.43),(.62,.45))]
+def drn(y,x,z,s):
+    x,z,s=D((x,z,s));box(x,y,z,.5*s,.4*s,.2*s,'DK',.06);cyl(x,y-.12*s,z-.16*s,.09*s,.14*s,'N');[(tube([(x,y,z),(x+a*.55*s,y+b*.3*s,z+.1*s)],.04*s,'GR',False),cyl(x+a*.55*s,y+b*.3*s,z+.2*s,.28*s,.025*s,'LG')) for a in(-1,1) for b in(-1,1)]
+def rocks(y,x,z,s):x,z,s=D((x,z,s));[box(x+a*s,y+c*s,z+d*.4*s,d*s,d*.9*s,d*.8*s,m,.01,(r,r*1.5,r*2)) for a,c,d,m,r in((-.45,0,.4,'GR',.3),(.0,-.2,.3,'RK',-.35),(.45,.05,.42,'GR',.5),(.1,.25,.34,'RK',.2))]
+def orb(y,x,z,r,sun='L'):
+    x,z,r=D((x,z,r));tor(x,y,z,r,.025,'GR')
+    for i in range(8):
+        a=i*PI/4;u,v=x+r*cs(a),z+r*sn(a);ball(u,y,v,.2,'DK');ball(u-.035,y-.03,v,.19,'Y')
+def iceb(y,x,z,s):x,z,s=D((x,z,s));[box(x+a*s,y+c*s,z+h*s/2-.05,b*s,b*.8*s,h*s,'W',.04,(0,0,r)) for a,c,b,h,r in((-.35,0,.7,.45,.1),(.35,-.15,.55,.25,-.2),(.25,.35,.45,.5,.3))]
+def terr(y,x,z,w):x,z,w=D((x,z,w));[(box(x+i*w*.1,y+i*w*.07,z+(.08+i*.15)*w,w*(1-i*.2),w*(.62-i*.1),w*.16,'BR',.02),box(x+i*w*.1,y+i*w*.07-.01,z+(.165+i*.15)*w,w*(.97-i*.2),w*(.6-i*.1),w*.03,'Y' if i%2 else 'G',.01)) for i in range(4)]
+def gauge(y,x,z,s):x,z,s=D((x,z,s));box(x,y,z+.25*s,.7*s,.6*s,.5*s,'RK',.03);cyl(x,y,z+.85*s,.2*s,.75*s,'DK',(0,0,0),.02);[tor(x,y,z+h*s,.21*s,.025*s,'GR',(0,0,0)) for h in(.6,.88,1.2)];cyl(x,y,z+1.225*s,.16*s,.02,'WA')
+def dial(y,x,z,s):x,z,s=D((x,z,s));[box(x+d*.35*s,y,z+.15*s,.12*s,.12*s,.3*s,'DK',.02) for d in(-1,1)];lathe([(0,0),(.35*s,.08*s),(.55*s,.38*s),(.49*s,.38*s),(.3*s,.14*s),(0,.1*s)],'GO',x,y,z+.25*s);tube([(x,y+.35*s,z+.45*s),(x,y-.1*s,z+.62*s)],.03*s,'DK',False);[tor(x,y,z+h*s,r*s,.008*s,'DK',(0,0,0)) for h,r in((.5,.42),(.58,.48))]
+def heater(y,x,z,s):x,z,s=D((x,z,s));box(x,y,z+.45*s,.9*s,.4*s,.75*s,'GR',.08);box(x,y-.19*s,z+.48*s,.74*s,.06,.5*s,'DK',.03);[tube([(x-.3*s,y-.25*s,z+h*s),(x+.3*s,y-.25*s,z+h*s)],.045*s,'O',False) for h in(.33,.48,.63)];[box(x+d*.35*s,y,z+.04*s,.12*s,.4*s,.1*s,'DK',.02) for d in(-1,1)]
+def dirt(y,x,z,s):x,z,s=D((x,z,s));lathe([(0,.5*s),(.25*s,.38*s),(.5*s,.12*s),(.62*s,0),(0,0)],'BR',x,y,z);[ball(x+a*s,y-.3*s,z+h*s,.06*s,'MU') for a,h in((-.3,.12),(.1,.18),(.35,.1),(-.05,.3))]
+def spade(y,x,z,s):x,z,s=D((x,z,s));tube([(x-.5*s,y,z+.6*s),(x+.2*s,y,z)],.05*s,'LB',False);box(x+.38*s,y,z-.13*s,.45*s,.3*s,.07*s,'GR',.03,(0,.7,0));ball(x+.4*s,y,z+.02*s,.2*s,'BR',(1.2,.8,.7))
+def fox(y,x,z,s):
+    x,z,s=D((x,z,s));ball(x,y,z+.36*s,.24*s,'O',(1.5,.85,.9));[cyl(x+a*s,y+b*s,z+.12*s,.055*s,.26*s,'O',(0,0,0),.02) for a in(-.22,.22) for b in(-.1,.1)]
+    hx,hz=x+.42*s,z+.62*s;ball(hx,y-.05*s,hz,.22*s,'O',(1.1,.95,.95));ball(hx+.12*s,y-.2*s,hz-.07*s,.11*s,'IV',(1.1,1,.8));ball(hx+.15*s,y-.31*s,hz-.05*s,.035*s,'BL');[ball(hx+d*.1*s,y-.25*s,hz+.05*s,.03*s,'BL') for d in(-.5,1.2)]
+    for d in(-1,1):poly([(-.15*s,0),(.15*s,0),(d*.1*s,.55*s)],0,.07*s,'O',.03,(0,d*.25,0),(hx+d*.15*s,y,hz+.12*s));poly([(-.09*s,0),(.09*s,0),(d*.07*s,.4*s)],0,.03*s,'P',.01,(0,d*.25,0),(hx+d*.15*s,y-.05*s,hz+.17*s))
+    tube([(x-.3*s,y,z+.4*s),(x-.55*s,y,z+.38*s),(x-.72*s,y,z+.6*s)],.11*s,'O');ball(x-.74*s,y,z+.66*s,.12*s,'IV')
+def whouse(y,x,z,s):
+    x,z,s=D((x,z,s));[box(x+d*.5*s,y+e*.3*s,z+.12*s,.09*s,.09*s,.28*s,'BR',.01) for d in(-1,1) for e in(-1,1)];box(x,y,z+.3*s,1.3*s,.9*s,.1*s,'LB',.02);box(x,y,z+.68*s,1.1*s,.7*s,.7*s,'SA',.02)
+    [(box(x+d*.28*s,y-.36*s,z+.72*s,.4*s,.03,.46*s,'DK',.01),box(x+d*.28*s-.17*s*d-.15*s*d,y-.44*s,z+.72*s,.05*s,.16*s,.46*s,'BR',.01)) for d in(-1,1)];poly([(-.85*s,0),(.85*s,0),(0,.55*s)],0,1.1*s,'G',.03,(0,0,0),(x,y,z+1.02*s))
+def rice(y,x,z,s):x,z,s=D((x,z,s));lathe([(0,0),(.2*s,0),(.45*s,.3*s),(.4*s,.3*s),(0,.1*s)],'W',x,y,z);ball(x,y,z+.28*s,.4*s,'IV',(1,1,.6))
+def hang(y,x,z,s):
+    x,z,s=D((x,z,s));[box(x+d*.95*s,y,z+.7*s,.07*s,.07*s,1.4*s,'BR',.02) for d in(-1,1)];tube([(x-.95*s,y,z+1.3*s),(x+.95*s,y,z+1.3*s)],.02*s,'GR',False)
+    [(box(x+a*s,y,z+.9*s,.5*s,.03,.75*s,m,.01),box(x+a*s-.15*s,y-.04,z+1.29*s,.05*s,.05,.12*s,'O',.01),box(x+a*s+.15*s,y-.04,z+1.29*s,.05*s,.05,.12*s,'O',.01)) for a,m in((-.6,'B'),(0,'Y'),(.6,'P'))]
+def heap(y,x,z,s):x,z,s=D((x,z,s));lathe([(0,0),(.4*s,0),(.52*s,.4*s),(.46*s,.4*s),(.3*s,.08*s),(0,.08*s)],'LB',x,y,z);[ball(x+a*s,y+c*s,z+h*s,.22*s,m,(1.2,1,.8)) for a,c,h,m in((-.2,0,.42,'B'),(.18,-.1,.42,'Y'),(.02,.1,.58,'P'))]
 OWN={'hm':lambda y,x,z,s,m:helmetman(float(x),y,float(z),m,float(s)),'fire':lambda y,x,z,s:fire(float(x),y,float(z),float(s)),'hmagp':lambda y,x,z,s:use(lambda:hmag(0,0,0,1),float(x),float(z),float(s),y),'>':lambda y,x,z,s,m='O',a=0:arrow(float(x),y-.35,float(z),float(s),m,float(a)*PI/180),'q':lambda y,x,z,s,m='O':quest(float(x),y-.35,float(z),float(s),m),'g':lambda y,w,d,m='LG':ground(m,float(w),float(d),.2,-.11),
  'm':person(False),'ms':person(True),'sun':lambda y,x,z,r:sunn(float(x),y+.3,float(z),float(r)),'cloud':lambda y,x,z,s,m='W':cloud(float(x),y+.2,float(z),float(s),m),'drop':lambda y,x,z,s:drop(float(x),y-.1,float(z),float(s)),
  'heart':lambda y,x,z,s:heart(float(x),y-.2,float(z),float(s)),'star':lambda y,x,z,s:_star(float(x),y-.2,float(z),float(s)),'tree':lambda y,x,z,s:tree(float(x),y,float(z),float(s)),'house':lambda y,x,z,s,m='W',r='O':house(float(x),y,float(z),float(s),m,r),
  'glo':lambda y,x,z,r:globe(float(x),y,float(z),float(r)),'car':lambda y,x,z,s,m='R':car(float(x),y,m,float(z),float(s)),'bub':lambda y,x,z,w,h,m='W',side=-1:bubble(float(x),y-.1,float(z),float(w),float(h),m,int(side)),
  'ball':lambda y,x,z,r,m='W':ball(float(x),y,float(z),float(r),m),'ring':lambda y,x,z,r,m='GO':tor(float(x),y,float(z),float(r),float(r)*.16,m),'mount':lambda y,x,z,s,m='DG':mount(float(x),y,float(z),float(s),m),'flw':lambda y,x,z,s,m='Y':flower(float(x),y,float(z),float(s),m),
  'gls':lambda y,x,z,r,h,m='WA':glass(float(x),y,float(z),float(r),float(h),m,.7),'line':lambda y,x,z,u,w,r=.04,m='BR':tube([(float(x),y,float(z)),(float(u),y,float(w))],float(r),m,False),'coin':coinp,'box':block}
-OWN.update({f.__name__:f for f in(snow,wv,wind,heat,mag,clk,no,scl,fish,worm,cactus,cooker,tv,kiosk,bul,pan,wmap,cps,xy,basin,beam,tri,slope,pebbles,trail,wat,net,bst,paper)})
+OWN.update({f.__name__:f for f in(hang,heap,jar,drn,rocks,orb,iceb,terr,gauge,dial,heater,dirt,spade,fox,whouse,rice,snow,wv,wind,heat,mag,clk,no,scl,fish,worm,cactus,cooker,tv,kiosk,bul,pan,wmap,cps,xy,basin,beam,tri,slope,pebbles,trail,wat,net,bst,paper)})
 SCENE=dict(l.split(':',1) for l in (HERE/'why.txt').read_text().splitlines() if ':' in l and l[0]!='#')
 def scene(name):
     def f():
