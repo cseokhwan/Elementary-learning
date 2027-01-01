@@ -55,6 +55,9 @@ const chores = (v, now) => {
     order: [strings(x.order?.[0], NAME).slice(0, 60), count(x.order?.[1], now + 6e5)],
   };
 };
+// 쓴 한자: 글자마다 [단계, 마지막으로 본 날]
+const hanja = (v) => Object.fromEntries(Object.entries(obj(v)).filter(([c, x]) => /^[\u3400-\u9fff\uf900-\ufaff]$/.test(c) && Array.isArray(x)).slice(0, 1200).map(([c, x]) => [c, [count(x[0], 5), count(x[1], 99999)]]));
+const further = (a = {}, b = {}) => { const out = { ...a }; for (const [c, x] of Object.entries(b)) if (!out[c] || x[1] > out[c][1] || (x[1] === out[c][1] && x[0] > out[c][0])) out[c] = x; return out; };
 const gift = (v, now) => [v?.[0] === true, [5, 10, 15, 20].includes(v?.[1]) ? v[1] : 10, line(v?.[2], 40), count(v?.[3], now + 6e5)];
 
 const cleanRecord = (raw, now) => {
@@ -87,6 +90,8 @@ const cleanRecord = (raw, now) => {
     chores: chores(x.chores, now),
     gift: gift(x.gift, now),
     level: said(x.level, 3, now),
+    hanja: hanja(x.hanja),
+    hanjaLv: said(x.hanjaLv, 3, now),
     cheer: said(x.cheer, 40, now),
   };
 };
@@ -133,6 +138,8 @@ const mergeRecord = (a, b) => {
     called: b.called[1] > a.called[1] ? b.called : a.called,
     chores: { hide: newer(a.chores.hide, b.chores.hide), own: latest(recent(a.chores.own, b.chores.own, (m) => m[0]), 60, (m) => m[0]), order: b.chores.order[1] > a.chores.order[1] ? b.chores.order : a.chores.order },
     gift: b.gift[3] > a.gift[3] ? b.gift : a.gift,
+    hanja: further(a.hanja, b.hanja),
+    hanjaLv: b.hanjaLv?.[1] > (a.hanjaLv?.[1] ?? 0) ? b.hanjaLv : a.hanjaLv ?? b.hanjaLv,
     level: b.level?.[1] > (a.level?.[1] ?? 0) ? b.level : a.level ?? b.level,
     cheer: b.cheer[1] > a.cheer[1] ? b.cheer : a.cheer,
     bonus: extra > 0 ? a.bonus : extra < 0 ? b.bonus : { day: a.bonus.day, marks: newer(a.bonus.marks, b.bonus.marks) },

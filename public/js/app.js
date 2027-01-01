@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('f6fd8373df');
+(window.BUILD ??= []).push('f8365e8506');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -558,7 +558,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'one', 'ones', 'newYear', 'level', 'levelAt', 'hanjaLv', 'hanjaNow'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'one', 'ones', 'newYear', 'level', 'levelAt', 'hanjaLv', 'hanjaLvAt', 'hanjaNow', 'hanja'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -3394,7 +3394,7 @@
 
   /* 글자 쓰기 (1학년): 획을 차례대로 손가락으로 따라 씁니다. 획 모양은 trace.js에 있습니다 */
   const traceSay = ([it, name, word]) => `${it === word ? word : name === it ? `${word}의 ${it}` : /[ㄱ-ㅎ]/.test(it) ? name : `모음 ${name}`}. 따라 써요.`;
-  /* 한자 쓰기 (3학년부터): 같은 판에 한자를 쓰고, 그 뜻이 든 낱말을 고릅니다. 소리가 같아도 뜻이 다른 낱말이 섞여 있습니다 */
+  /* 한자 쓰기: 같은 판에 한자를 쓰고, 그 뜻이 든 낱말을 고릅니다. 소리가 같아도 뜻이 다른 낱말이 섞여 있습니다 */
   let traceId = 'trace';
   const inHanja = () => traceId === 'hanja';
   // 한자 자료는 커서 한자를 처음 열 때 받습니다
@@ -3407,23 +3407,46 @@
     e.onerror = () => { e.remove(); hanjaCame = null; no(new Error('hanja')); };
     document.body.append(e);
   }));
-  const hanjaId = () => `hanja-${hanjaLv()}`;
+  /* 한자마다 [단계, 날]을 적어 둡니다. 처음 쓴 날은 0단계이고, 다시 볼 때마다 맞히면 한 단계씩 올라갑니다.
+     1, 3, 7, 21일 뒤에 다시 보고, 4단계면 다 익힌 글자, 5단계는 틀려서 다음 날 다시 볼 글자입니다 */
+  const REST = [1, 3, 7, 21, 0, 1];
+  const LOOKS = 3;
+  const hanjaSaw = (c, box) => { store.set('hanja', { ...dict('hanja'), [c]: [box, dayNo()] }); changed(); };
+  // 예전에 급수마다 번호로 적어 둔 것을 옮깁니다
+  const moveHanja = () => {
+    const asked = dict('asked');
+    const old = LEVELS.filter(([lv]) => asked[`hanja-${lv}`]);
+    if (!old.length) return;
+    const mine = dict('hanja');
+    old.forEach(([lv]) => { Object.entries(asked[`hanja-${lv}`]).forEach(([i, day]) => { const c = window.HANJA[lv][i]?.[0]; if (c) mine[c] ??= [0, day]; }); delete asked[`hanja-${lv}`]; });
+    store.set('hanja', mine);
+    store.set('asked', asked);
+  };
   // 오늘 쓸 글자: 아직 안 쓴 글자를 차례대로, 다 썼으면 쓴 지 오래된 글자부터. 한 번 정하면 하루 동안 그대로입니다
+  const hanjaNow = () => { const old = dict('hanjaNow'); return old.day === dayNo() ? old : { day: dayNo() }; };
   const hanjaRows = (more = 0) => {
     const lv = hanjaLv();
-    const old = dict('hanjaNow');
-    const now = old.day === dayNo() ? old : { day: dayNo() };
-    const rows = (now[lv] ?? []).filter((i) => window.HANJA[lv][i]);
+    const now = hanjaNow();
+    if (!more && now[lv]?.length >= DAILY_MORE) return now[lv];
+    const all = window.HANJA[lv];
+    const saw = dict('hanja');
+    // 연결한 다른 기기에서 오늘 쓴 글자가 있으면 그것부터 채웁니다
+    const rows = (now[lv] ?? all.flatMap(([c], i) => (saw[c]?.[0] === 0 && saw[c][1] === dayNo() ? [i] : []))).filter((i) => all[i]);
     const want = Math.max(rows.length, DAILY_MORE) + more;
-    if (rows.length === want) return rows;
-    const seen = dict('asked')[hanjaId()] ?? {};
-    const left = window.HANJA[lv].map((_, i) => i).filter((i) => !rows.includes(i)).sort((x, y) => (seen[x] ?? 0) - (seen[y] ?? 0) || x - y);
+    const day = (i) => saw[all[i][0]]?.[1] ?? 0;
+    const left = all.map((_, i) => i).filter((i) => !rows.includes(i)).sort((x, y) => day(x) - day(y) || x - y);
     rows.push(...left.slice(0, want - rows.length));
-    store.set('hanjaNow', { ...now, [lv]: rows });
+    if (rows.length !== now[lv]?.length) store.set('hanjaNow', { ...now, [lv]: rows });
     return rows;
   };
+  // 오늘 다시 볼 글자. 하루에 세 글자까지, 오래 기다린 것부터
+  const hanjaDue = () => {
+    const left = LOOKS - (hanjaNow().looks ?? 0);
+    const saw = dict('hanja');
+    return left < 1 ? [] : Object.values(window.HANJA).flat().filter(([c]) => saw[c] && saw[c][0] !== 4 && saw[c][1] + REST[saw[c][0]] <= dayNo())
+      .sort(([x], [y]) => saw[x][1] + REST[saw[x][0]] - saw[y][1] - REST[saw[y][0]]).slice(0, left);
+  };
   const hanjaAt = (i) => window.HANJA[hanjaLv()][hanjaRows()[i]];
-  const askId = () => (inHanja() ? hanjaId() : 'trace');
   // 획은 점마다 세 글자(90진법)로 적혀 있습니다. 앞에 !가 있으면 책마다 순서가 달라 순서를 가르치지 않는 글자입니다
   const ABC = Array.from({ length: 92 }, (_, i) => String.fromCharCode(i + 35)).filter((c) => c !== '\\' && c !== '<').join('');
   const isFree = (row) => row[5].startsWith('!');
@@ -3433,7 +3456,8 @@
   const hanjaAsk = ([, , mean]) => `${meant(mean)} 뜻이 든 낱말은 무엇일까요?`;
   const hanjaTell = ([, , mean, words]) => `${words.split(' ').join(', ')}에는 ${meant(mean)} 뜻이 들어 있어요.`;
   const HANJA_ASK = '이 뜻이 든 낱말은 무엇일까요?';
-  const hanjaTalks = () => (window.HANJA ? [HANJA_ASK, ...Object.values(window.HANJA).flat().map(hanjaSay)] : []);
+  const HANJA_LOOK = '이 글자의 뜻과 소리는 무엇일까요?';
+  const hanjaTalks = () => (window.HANJA ? [HANJA_ASK, HANJA_LOOK, ...Object.values(window.HANJA).flat().map(hanjaSay)] : []);
   const pad = $('#trace-pad');
   let traceI = 0;
   let paths = [];
@@ -3442,7 +3466,10 @@
   let touching = null;
   let demo = 0;
   const traceRow = () => (inHanja() ? hanjaRows()[traceI] : (dayNo() * DAILY_MORE + traceI) % TRACE.list.length);
-  const traceIt = () => (inHanja() ? window.HANJA[hanjaLv()] : TRACE.list)[traceRow()];
+  // 지금 다시 보고 있는 글자
+  let looking = null;
+  let lookOff = 0;
+  const traceIt = () => looking ?? (inHanja() ? window.HANJA[hanjaLv()] : TRACE.list)[traceRow()];
   const free = () => inHanja() && isFree(traceIt());
   let trail = null;
   const svg = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
@@ -3479,7 +3506,7 @@
     }));
     box.querySelectorAll('input').forEach((x) => { x.checked = x.value === lv; });
   };
-  $('#hanja-lv').addEventListener('change', (e) => { store.set('hanjaLv', e.target.value); openTrace(true); });
+  $('#hanja-lv').addEventListener('change', (e) => { store.set('hanjaLv', e.target.value); store.set('hanjaLvAt', Date.now()); changed(); lookOff = dayNo(); openTrace(true); });
   const drawTrace = () => {
     const row = traceIt();
     const [it, name, word] = row;
@@ -3507,10 +3534,56 @@
     playNo('trace', daily.more[traceId].length, DAILY_MORE, '개');
     showStroke();
     traceLead();
+    if (looking) askLook();
   };
   const wrote = () => {
     if (inHanja()) { askHanja(); return; }
     traceOver('잘 썼어요!');
+  };
+  /* 전에 쓴 글자를 글자만 보여 주고 뜻과 소리를 떠올리게 합니다 */
+  const askLook = () => {
+    const row = looking;
+    const [c, name, , words] = row;
+    strokeAt = paths.length;
+    showStroke();
+    const saw = dict('hanja');
+    let slip = false;
+    const last = (x) => x.at(-1);
+    const near = shuffle(Object.values(window.HANJA).find((l) => l.includes(row)).filter((x) => last(x[1]) !== last(name)));
+    const others = [];
+    [...near.filter(([x]) => saw[x]), ...near].forEach((x) => { if (others.length < 2 && !others.some((y) => last(y) === last(x[1]))) others.push(x[1]); });
+    $('#trace').classList.add('is-ask');
+    $('#trace-turn').textContent = '다시 보기';
+    $('#trace-show').hidden = true;
+    $('#trace-name').textContent = HANJA_LOOK;
+    pad.setAttribute('aria-label', `전에 쓴 한자 ${c}`);
+    playMsg('trace', '전에 쓴 글자예요. 떠올려 봐요.');
+    $('#trace-choices').hidden = false;
+    $('#trace-choices').replaceChildren(...shuffle([name, ...others]).map((w) => {
+      const b = make('button', 'btn', w);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        if (newDay()) return;
+        if (w !== name) {
+          slip = true;
+          b.classList.add('is-no');
+          b.disabled = true;
+          playMsg('trace', `괜찮아요. ‘${words.split(' ')[0]}’에 들어 있는 글자예요.`, 'miss');
+          return;
+        }
+        b.classList.add('is-right');
+        $('#trace-choices').querySelectorAll('.btn').forEach((x) => { x.disabled = true; });
+        pad.classList.add('is-right');
+        const box = slip ? 5 : saw[c][0] === 5 ? 1 : saw[c][0] + 1;
+        hanjaSaw(c, box);
+        const now = hanjaNow();
+        store.set('hanjaNow', { ...now, looks: (now.looks ?? 0) + 1 });
+        playMsg('trace', `맞았어요! ${words.split(' ').join(', ')}에 들어 있어요.${box === 4 ? ' 이제 완전히 알아요!' : ''}`, 'good');
+        $('#trace-next').focus({ preventScroll: true });
+        chat('맞았어요!');
+      });
+      return b;
+    }));
   };
   const askHanja = () => {
     const row = traceIt();
@@ -3545,14 +3618,14 @@
   let hanjaTold = '';
   const traceOver = (told) => {
     pad.classList.add('is-right');
-    askedOn(askId(), traceRow());
+    if (inHanja()) { const [c] = traceIt(); const box = dict('hanja')[c]?.[0]; if (box === undefined || box === 4) hanjaSaw(c, box ?? 0); } else askedOn('trace', traceRow());
     const did = daily.more[traceId];
     const fresh = traceI < DAILY_MORE && !did.includes(traceI);
     if (fresh) { did.push(traceI); saveDaily(); }
     const end = fresh && moreDone(traceId);
     playMsg('trace', told, 'good');
     traceLead();
-    if (end && inHanja()) { const lv = hanjaLv(); const all = window.HANJA[lv].length; hanjaTold = `${LEVELS.find(([x]) => x === lv)[1]} ${all}자 가운데 ${Math.min(all, Object.keys(dict('asked')[hanjaId()]).length)}자를 썼어요.`; }
+    if (end && inHanja()) { const lv = hanjaLv(); const all = window.HANJA[lv].length; hanjaTold = `${LEVELS.find(([x]) => x === lv)[1]} ${all}자 가운데 ${window.HANJA[lv].filter(([c]) => dict('hanja')[c]).length}자를 썼어요.`; }
     if (end) finish(traceId, inHanja() ? `한자 세 글자를 쓰고 뜻까지 알았어요. ${hanjaTold}` : '글자 세 개를 바르게 썼어요.', '별 1개를 받았어요.'); else $('#trace-next').focus({ preventScroll: true });
     chat(...(inHanja() ? ['맞았어요!'] : ['잘 썼어요!']), ...(end ? [...ENDED(NAME_OF[traceId]), '별 1개를 받았어요.'] : []));
   };
@@ -3619,7 +3692,7 @@
   pad.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (paths[strokeAt] && !newDay()) { demo += 1; strokeDone(); } });
   // 쓰는 순서: 한 획씩 저절로 써 보이고 처음으로 돌아갑니다
   $('#trace-show').addEventListener('click', async () => {
-    if (!paths.length) return;
+    if (!paths.length || looking) return;
     drawTrace();
     const mine = demo;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3635,7 +3708,7 @@
     await wait(700);
     if (demo === mine) { drawTrace(); playMsg('trace', '이제 손가락으로 써 볼까요?'); }
   });
-  const otherTrace = (now) => { if (inHanja()) return hanjaRows(1).length - 1; const n = TRACE.list.length; return (extraOf(askId(), n, DAILY_MORE, `m:${askId()}:`, now) - ((dayNo() * DAILY_MORE) % n) + n) % n; };
+  const otherTrace = (now) => { if (inHanja()) return hanjaRows(1).length - 1; const n = TRACE.list.length; return (extraOf('trace', n, DAILY_MORE, 'm:trace:', now) - ((dayNo() * DAILY_MORE) % n) + n) % n; };
   const openTrace = (hanja) => {
     traceId = hanja ? 'hanja' : 'trace';
     $('#trace h2').textContent = NAME_OF[traceId];
@@ -3649,17 +3722,29 @@
       needHanja().then(() => { if (demo === mine && inHanja()) openTrace(true); }, () => { if (demo === mine) { $('#trace-name').textContent = '한자를 가져오지 못했어요.'; playMsg('trace', '인터넷 연결을 확인하고 다시 들어와 주세요.'); } });
       return;
     }
+    looking = null;
+    if (hanja) {
+      moveHanja();
+      // 다시 볼 글자가 있으면 그것부터 봅니다. 건너뛰거나 급수를 고르면 그날은 바로 쓰기로 갑니다
+      if (lookOff !== dayNo()) [looking = null] = hanjaDue();
+    }
     traceI = [...Array(DAILY_MORE).keys()].find((i) => !daily.more[traceId].includes(i)) ?? otherTrace();
     drawTrace();
   };
   $('#trace-next').addEventListener('click', () => {
     if (newDay() || (inHanja() && !window.HANJA)) return;
+    if (looking) {
+      if (!pad.classList.contains('is-right')) lookOff = dayNo();
+      openTrace(true);
+      autoRead('trace');
+      return;
+    }
     const did = daily.more[traceId];
     if (moreDone(traceId)) traceI = otherTrace(traceRow()); else do traceI = (traceI + 1) % DAILY_MORE; while (did.includes(traceI));
     drawTrace();
     autoRead('trace');
   });
-  READ.trace = () => { if (!inHanja()) talk([traceSay(traceIt())]); else if (window.HANJA) talk($('#trace-choices').hidden ? [hanjaSay(traceIt())] : [HANJA_ASK]); };
+  READ.trace = () => { if (!inHanja()) talk([traceSay(traceIt())]); else if (looking) talk([HANJA_LOOK]); else if (window.HANJA) talk($('#trace-choices').hidden ? [hanjaSay(traceIt())] : [HANJA_ASK]); };
   // 점을 빗나가 눌러도 글자판에 테두리가 생기지 않게 합니다
   pad.addEventListener('mousedown', (e) => e.preventDefault());
 
@@ -3895,7 +3980,7 @@
     tell(weekBack ? Math.max(counts.indexOf(Math.max(...counts)), 0) : (now.getDay() + 6) % 7);
     const got = days.filter((s) => stamps.has(key(dateOf(s)))).length;
     const did = days.filter((s) => fullDays.has(key(dateOf(s)))).length;
-    $('#report-more').textContent = `도장을 ${got}개 받았고, 습관을 모두 해낸 날은 ${did}일이에요.`;
+    $('#report-more').textContent = `도장을 ${got}개 받았고, 습관을 모두 해낸 날은 ${did}일이에요.${(() => { const all = Object.values(dict('hanja')); const well = all.filter(([box]) => box === 4).length; return all.length ? ` 한자는 지금까지 ${all.length}자를 썼${well ? `고, 그 가운데 ${well}자는 다 익혔` : ''}어요.` : ''; })()}`;
     const sums = {};
     days.forEach((s) => of(s).forEach(([k, [n, bad]]) => { const t = (sums[k] ??= [0, 0]); t[0] += n; t[1] += Math.min(bad, n); }));
     const marks = Object.entries(sums).filter(([, [n]]) => n).map(([k, [n, bad]]) => ({ k, n, ok: n - bad, rate: (n - bad) / n }));
@@ -5004,6 +5089,8 @@
       })(),
       gift: (({ on, every, text }) => [on === true, every || 10, text || '', get('giftAt', 0) || (on || text ? 1 : 0)])(dict('gift', id)),
       level: [get('level', ''), get('levelAt', 0)],
+      hanja: dict('hanja', id),
+      hanjaLv: [get('hanjaLv', ''), get('hanjaLvAt', 0)],
       cheer: [get('cheer', ''), get('cheerAt', 0) || (get('cheer', '') ? 1 : 0)],
       preDates: (() => { const when = dict('preDatesAt', id); const own = dict('preDates', id); return Object.fromEntries([...new Set([...Object.keys(own), ...Object.keys(when)])].map((k) => [k, [own[k] ?? '', when[k] || 1]])); })(),
     };
@@ -5021,6 +5108,10 @@
     if (d.called?.[1] && d.called[1] >= mine.called[1]) { put('name', d.called[0]); put('nameAt', d.called[1]); }
     if (d.cheer?.[1] && d.cheer[1] >= mine.cheer[1]) { put('cheer', d.cheer[0]); put('cheerAt', d.cheer[1]); }
     if (d.level?.[1] && d.level[1] >= mine.level[1]) { put('level', d.level[0]); put('levelAt', d.level[1]); }
+    if (d.hanjaLv?.[1] && d.hanjaLv[1] >= mine.hanjaLv[1]) { put('hanjaLv', d.hanjaLv[0]); put('hanjaLvAt', d.hanjaLv[1]); }
+    const saw = { ...mine.hanja };
+    Object.entries(d.hanja ?? {}).forEach(([c, m]) => { if (!saw[c] || m[1] > saw[c][1] || (m[1] === saw[c][1] && m[0] > saw[c][0])) saw[c] = m; });
+    put('hanja', saw);
     if (d.gift?.[3] && d.gift[3] >= mine.gift[3]) { put('gift', { on: d.gift[0], every: d.gift[1], text: d.gift[2] }); put('giftAt', d.gift[3]); }
     if (d.chores) {
       const late = (a, b, at) => { const out = { ...a }; Object.entries(b).forEach(([k, m]) => { if (!out[k] || at(m) >= at(out[k])) out[k] = m; }); return out; };
