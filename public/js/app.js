@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('cfc70d84b1');
+(window.BUILD ??= []).push('f62c61ce68');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -931,7 +931,13 @@
     return t ? { ...q, ...t, pic: '', turned: true } : q;
   };
   // 과목마다 문제가 나오는 차례. 사회와 과학은 학기마다 다릅니다
-  const turnOf = (x) => window.MORE.turns[x.id]?.[term() - 1] ?? [...x.rows.keys()];
+  // 영어는 한 바퀴 돌 때마다 하루 세 문제의 자리를 바꿉니다. 그래야 모든 문제를 읽기, 듣기, 쓰기로 다 만납니다
+  const turnOf = (x) => {
+    const t = window.MORE.turns[x.id]?.[term() - 1] ?? [...x.rows.keys()];
+    if (!isEnglish(x.id) || t.length % DAILY_MORE) return t;
+    const lap = Math.floor(((dayNo() + (AHEAD[x.id] ?? 0)) * DAILY_MORE) / t.length);
+    return t.map((_, i) => t[i - (i % DAILY_MORE) + ((i + lap) % DAILY_MORE)]);
+  };
   const todayOf = (x) => { const t = turnOf(x); const at = firstIn(x.id, t.length, DAILY_MORE); return Array.from({ length: DAILY_MORE }, (_, i) => t[(at + i) % t.length]); };
   // 오늘의 문제에 이미 들어 있으면 ‘다시 풀기’에는 다음 날 냅니다
   const isToday = (k) => {
@@ -1886,6 +1892,7 @@
       const slots = make('span', 'spell__word', '');
       slots.append(...[...word].map((_, i) => make('span', `spell__slot${i === put.length ? ' is-on' : ''}`, put[i]?.textContent ?? '')));
       slots.setAttribute('role', 'img');
+      slots.lang = put.length ? 'en' : 'ko';
       slots.setAttribute('aria-label', put.length ? put.map((b) => b.textContent).join(' ') : `빈칸 ${word.length}개`);
       show.replaceChildren(head, slots, tail);
       tiles.forEach((b) => { b.disabled = over || put.includes(b); b.classList.toggle('is-used', put.includes(b) && !over); });
