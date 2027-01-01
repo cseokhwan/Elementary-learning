@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('e8f6b995ad');
+(window.BUILD ??= []).push('cfc70d84b1');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1629,7 +1629,7 @@
   };
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
-    [...document.querySelectorAll('.pad')].find((x) => x.checkVisibility?.() ?? x.offsetParent)?.press(e);
+    [...document.querySelectorAll('.pad, .spell')].find((x) => x.checkVisibility?.() ?? x.offsetParent)?.press(e);
   });
   const PAD_HELP = { frac: '자연수가 없으면 앞 칸은 비워요.', left: '나머지가 없으면 비워 두어요.', num: '숫자를 눌러 답을 써요. 종이에 풀어도 좋아요.' };
   const heard = (n) => (String(n).includes('⋯') ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
@@ -1848,7 +1848,86 @@
     // 그린 그림(지도나 시계)은 그대로 두고, 사진 같은 그림은 정답 그림으로 바꿔 줍니다
     const yes = !english && !row[6] && !/^(?![a-z]\/)/.test(row[5] ?? 'k/') && LOOK.named(row[1]);
     if (yes) { const i = new Image(); i.alt = row[1]; i.src = LOOK.src(yes); $('#more-pic').classList.remove('is-trio'); $('#more-pic').replaceChildren(i); $('#more-pic').hidden = false; $('#more-art').hidden = true; $('#more').classList.remove('has-bunny'); }
-    moreRight();
+    const spell = spellOf(row);
+    if (spell) drawSpell(row, spell); else moreRight();
+  };
+  /* 영어 낱말 쓰기: 날마다 첫 영어 문제에서 뜻을 맞히면, 낱말을 가리고 글자를 차례로 눌러 씁니다.
+     읽을 줄 아는 것과 쓸 줄 아는 것이 다르기 때문입니다. 문장이면 가장 긴 낱말 하나만 비웁니다 */
+  const spellOf = (row) => {
+    if ($('#more').dataset.way !== 'read' || moreAt % 3) return null;
+    const line = inEnglish(row);
+    const word = [...line.matchAll(/(?<![\w’'-])[A-Za-z]{3,11}(?![\w’'-])/g)].map((m) => m[0]).sort((a, b) => b.length - a.length)[0];
+    return word ? { word, line } : null;
+  };
+  const drawSpell = (row, { word, line }) => {
+    const pic = row[0][0] === '@';
+    const [head, tail] = [line.slice(0, line.indexOf(word)), line.slice(line.indexOf(word) + word.length)];
+    const extra = grade > 4 ? shuffle([...'aeioulnrst'].filter((c) => !word.toLowerCase().includes(c))).slice(0, 2) : [];
+    let mixed = shuffle([...word, ...extra]);
+    while (new Set(word).size > 1 && mixed.join('').startsWith(word)) mixed = shuffle(mixed);
+    const put = [];
+    let missed = 0;
+    let over = false;
+    $('#more').dataset.way = 'spell';
+    // 낱말이 적힌 카드에는 뜻을 대신 보여 줍니다
+    if (!pic) { $('#more-word').textContent = row[1]; $('#more-word').lang = 'ko'; $('#more-word').disabled = true; $('#more-word').classList.remove('more__word--long'); }
+    $('#more-ask').textContent = '이제 글자를 차례로 눌러 써 봐요.';
+    $('#more-choices').setAttribute('aria-label', '영어 낱말 쓰기');
+    $('#more-choices').classList.remove('choices--rows');
+    const box = make('div', 'spell', '');
+    const show = make('p', 'spell__line', '');
+    show.lang = 'en';
+    // 글자 하나에 테두리가 생기면 답처럼 보이므로, 눌러 쓸 자리는 줄에 둡니다
+    show.tabIndex = -1;
+    const keys = make('div', 'spell__keys', '');
+    const wipe = make('button', 'btn spell__wipe', '지우기');
+    const tiles = mixed.map((c) => { const b = make('button', 'btn', c); b.lang = 'en'; b.addEventListener('click', () => press(b)); return b; });
+    const draw = () => {
+      const slots = make('span', 'spell__word', '');
+      slots.append(...[...word].map((_, i) => make('span', `spell__slot${i === put.length ? ' is-on' : ''}`, put[i]?.textContent ?? '')));
+      slots.setAttribute('role', 'img');
+      slots.setAttribute('aria-label', put.length ? put.map((b) => b.textContent).join(' ') : `빈칸 ${word.length}개`);
+      show.replaceChildren(head, slots, tail);
+      tiles.forEach((b) => { b.disabled = over || put.includes(b); b.classList.toggle('is-used', put.includes(b) && !over); });
+      wipe.disabled = over || !put.length;
+    };
+    const press = (b) => {
+      if (over || put.length >= word.length || newDay()) return;
+      put.push(b);
+      playMsg('more', '');
+      if (put.length < word.length) { draw(); show.focus({ preventScroll: true }); return; }
+      const wrote = put.map((x) => x.textContent).join('');
+      if (wrote === word) {
+        over = true;
+        draw();
+        put.forEach((x) => x.classList.add('is-right'));
+        if (!pic) { $('#more-word').textContent = line; $('#more-word').lang = 'en'; $('#more-word').disabled = !canSpeak; $('#more-word').classList.toggle('more__word--long', /^[a-z]{10,}$/i.test(line)); }
+        moreRight();
+        return;
+      }
+      // 맞게 쓴 앞부분은 남기고, 틀린 데부터 다시 씁니다
+      missed += 1;
+      const good = [...word].findIndex((c, i) => c !== wrote[i]);
+      put.length = good;
+      draw();
+      playMsg('more', missed > 2 ? `이렇게 써요. ${word}. 보면서 한 번 써 봐요.` : good ? `괜찮아요. 앞의 ${good}글자는 맞아요. 그다음 글자를 다시 생각해 봐요.` : `괜찮아요. 첫 글자는 ‘${word[0]}’예요.`, 'miss');
+      if (missed > 1 && (soundOn() || hears())) say(word, 'en');
+      show.focus({ preventScroll: true });
+    };
+    wipe.addEventListener('click', () => { put.pop(); draw(); if (!put.length) show.focus({ preventScroll: true }); });
+    // 컴퓨터에서는 글자판으로도 씁니다
+    box.press = (e) => {
+      if (e.key === 'Backspace') { if (!over && put.length) { put.pop(); draw(); } e.preventDefault(); return; }
+      const b = tiles.find((x) => !x.disabled && x.textContent === e.key) ?? tiles.find((x) => !x.disabled && x.textContent.toLowerCase() === e.key.toLowerCase());
+      if (b) { press(b); e.preventDefault(); }
+    };
+    keys.append(...tiles, wipe);
+    box.append(show, keys);
+    $('#more-choices').replaceChildren(box);
+    draw();
+    playMsg('more', '맞았어요! 이제 보지 않고 써 봐요.', 'good');
+    show.focus({ preventScroll: true });
+    if (soundOn() || hears()) say(word, 'en');
   };
   const moreRight = () => {
     const row = moreRow();
@@ -1884,6 +1963,7 @@
     const row = moreRow();
     if ($('#more').dataset.way === 'order') { talk(['낱말을 차례대로 눌러 문장을 만들어요.']); return; }
     if ($('#more').dataset.way === 'hear') { say(inEnglish(row), 'en'); return; }
+    if ($('#more').dataset.way === 'spell') { say(inEnglish(row), 'en'); return; }
     if (isEnglish(subject.id)) { if (row[0][0] === '@') talk(['그림을 영어로 하면 무엇일까요?']); else say(row[0], 'en'); return; }
     // 글은 글이 바뀔 때 한 번만 저절로 읽고, 단추를 누르면 다시 읽습니다
     const tell = row[6] && (pressed || told !== row[6]) ? row[6] : [];

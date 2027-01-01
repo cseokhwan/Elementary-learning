@@ -23,6 +23,14 @@ const hand = () => {
       if (f) { write(box('자연수'), f[1] ?? ''); write(box('분자'), f[3]); write(box('분모'), f[2]); } else if (frac) { write(box('자연수'), said); write(box('분자'), ''); write(box('분모'), ''); } else said.split(', 나머지 ').forEach((t, i) => write(boxes[i], t));
       key('확인');
     }
+    // 영어 낱말 쓰기: 아무 글자나 채우다 보면 쓰는 법을 알려 주므로, 그 글을 읽고 씁니다
+    const spell = document.querySelector('#more .spell');
+    if (seen(spell) && !spell.querySelector('.is-right')) {
+      const say = document.querySelector('#more-msg');
+      const free = () => [...spell.querySelectorAll('.spell__keys .btn:not(:disabled):not(.spell__wipe)')];
+      for (let i = 0; i < 90 && !/이렇게 써요/.test(say.textContent) && !spell.querySelector('.is-right'); i += 1) free().at(-1).click();
+      if (!spell.querySelector('.is-right')) { const word = /이렇게 써요\.\s*([A-Za-z]+)/.exec(say.textContent)[1]; for (let i = [...spell.querySelectorAll('.spell__slot')].filter((x) => x.textContent).length; i < word.length; i += 1) free().find((x) => x.textContent === word[i]).click(); }
+    }
     if (document.querySelector('#more')?.dataset.way === 'order' && seen(document.querySelector('#more-choices'))) for (let k = 0; k < 9; k += 1) for (const b of [...document.querySelectorAll('#more-choices .btn:not(:disabled)')]) { b.click(); if (b.disabled) break; }
   };
 };
