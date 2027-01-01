@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('cd309f01e0');
+(window.BUILD ??= []).push('c6e6dda3d4');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -773,7 +773,10 @@
     return e;
   });
   // ‘5분의 2’, ‘1과 4분의 3’처럼 글로 적은 분수도 위아래로 보여 줍니다
-  const worded = (t) => drawn(String(t).replace(/(\d) 대 (?=\d)/g, '$1\u00a0대\u00a0').replace(/(?<![\d.])(?:(\d+)[과와] )?(\d+)분의 (\d+)/g, (_, w, d, n) => `${w ? `${w}_` : ''}${n}/${d}`));
+  // ‘보자’라는, 2.4kg이었어요처럼 따옴표나 영어 뒤에 우리말이 붙은 말은 줄 끝에서 갈라지지 않게 묶습니다
+  const KNIT = /(\S*[’”)a-zA-Z□](?=[가-힣])\S*)/;
+  const knit = (x) => (typeof x !== 'string' ? [x] : x.split(KNIT).filter(Boolean).map((w) => (KNIT.test(w) && w.length < 15 ? make('span', 'whole', w) : w)));
+  const worded = (t) => drawn(String(t).replace(/(\d) 대 (?=\d)/g, '$1\u00a0대\u00a0').replace(/(?<![\d.])(?:(\d+)[과와] )?(\d+)분의 (\d+)/g, (_, w, d, n) => `${w ? `${w}_` : ''}${n}/${d}`)).flatMap(knit);
   const written = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...worded(t)); return e; };
   const faced = (tag, cls, t) => { const e = make(tag, cls, ''); e.append(...drawn(t)); return e; };
   /* 이야기로 된 셈: tale.js에 한 줄씩 ‘셈|이야기’로 적혀 있습니다. 학기마다 30개라 한 달 동안 겹치지 않습니다 */
@@ -1692,7 +1695,7 @@
   const drawStory = (box, story) => {
     $(box).hidden = !story;
     $(box).classList.toggle('story--flow', story?.length > 5);
-    $(box).replaceChildren(...(story ?? []).map((t) => make('span', '', `${t} `)));
+    $(box).replaceChildren(...(story ?? []).map((t) => { const e = make('span', '', ''); e.append(...knit(`${t} `)); return e; }));
   };
   // 이야기 그림: 자리가 넉넉하면 글 위에 크게, 모자라면 글 옆에 작게 둡니다. 글과 답이 화면 밖으로 밀리지 않게 하려는 것입니다
   const storyArt = {};
@@ -1750,6 +1753,8 @@
     $('#more-word').hidden = !english || (!!pic && way === 'read');
     $('#more-word').textContent = way === 'hear' ? '듣기' : way === 'order' ? '' : english && !pic ? ask : '';
     $('#more-word').disabled = !canSpeak;
+    // 한 낱말이 길면(environment) 좁은 화면에서 두 줄로 쪼개지지 않게 글자를 줄입니다
+    $('#more-word').classList.toggle('more__word--long', english && !pic && /^[a-z]{10,}$/i.test(ask));
     $('#more-word').lang = way === 'hear' ? 'ko' : 'en';
     $('#more-word').classList.toggle('more__word--hear', way === 'hear');
     $('#more-word').classList.toggle('more__word--line', way === 'order');
@@ -3699,7 +3704,7 @@
     if (q.alt) li.classList.add('has-look');
     if (q.pic) { const i = new Image(); i.alt = q.alt ?? ''; i.src = q.pic; li.append(i); }
     const body = make('div', '', '');
-    if (q.line) { const p = make('p', 'sheet__line', ''); p.append(...(q.id === 'math' ? drawn(q.line[0]) : [q.line[0]]), make('span', 'sheet__gap', ''), q.line[1]); body.append(p); }
+    if (q.line) { const p = make('p', 'sheet__line', ''); p.append(...(q.id === 'math' ? drawn(q.line[0]) : knit(q.line[0])), make('span', 'sheet__gap', ''), ...knit(q.line[1])); body.append(p); }
     if (q.story) body.append(make('p', 'sheet__story', q.story.join(' ')));
     if (q.id !== 'math' || !q.line) body.append(written('p', q.line ? 'sheet__ask' : 'sheet__line', q.ask));
     if (q.id === 'math' && !q.line) { const p = make('p', 'sheet__line', '식과 답 '); p.append(make('span', 'sheet__gap sheet__gap--long', '')); body.append(p); }
