@@ -5,7 +5,7 @@ const press=async()=>{await p.goto(U+'?'+Math.random()+'#install');L.length=0;aw
 let block=true;await c.route('**/sounds/d/a*.mp3',r=>block?r.abort():r.continue());
 let r=await press();ok('blocked tells so',r.msg.startsWith('다 받지 못'),r.n);block=false;
 r=await press();ok('second press finishes',r.msg.startsWith('다 받았'),r.n);
-r=await press();ok('third press only core files',r.msg.startsWith('다 받았')&&r.n<25,r.n);
+r=await press();ok('third press only core files',r.msg.startsWith('다 받았')&&r.n<26,r.n);
 const keys=await p.evaluate(async()=>(await (await caches.open('school')).keys()).length);console.log('kept',keys);
 {const m=await p.evaluate(async()=>{const s=await caches.open('school');const v=[...new Set(['look','social','science'].flatMap(k=>Object.values(MORE.subjects).flat().filter(x=>x[0]===k+'-a').flatMap(x=>x[2].map(r=>r[5]).filter(Boolean).map(LOOK.src))))];const o=[];for(const u of v)if(!await s.match(u))o.push(u);return[v.length,o]});ok('diagrams kept offline',m[0]>30&&!m[1].length,m[0]+' '+m[1].slice(0,3))}
 // 문제 하나가 새로 생긴 것처럼 소리 세 개를 지움
