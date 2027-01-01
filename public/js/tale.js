@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c66a4ed67b');
+(window.BUILD ??= []).push('369595bff1');
 /* 이야기로 된 셈입니다. app.js보다 먼저 읽힙니다. 학년마다 1학기와 2학기에 30개씩, 한 줄은 ‘셈|이야기|그림’입니다.
    답은 app.js가 셈으로 구하므로, 셈과 이야기의 수가 맞는지는 tools/content/check.js가 살핍니다 */
 window.TALE = {

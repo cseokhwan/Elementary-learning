@@ -178,6 +178,19 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .room__bar i { flex: 1; height: 8px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink) 18%, transparent); }
 .room__bar .is-in { background: var(--color-accent); }
 .week__seal.room__seal { position: absolute; top: var(--space-sm); right: var(--space-sm); width: 48px; background: color-mix(in oklab, var(--color-card) 70%, transparent); }
+/* 더 해 보기: 큰 화면에서는 지금 할 과목 아래 빈자리에, 작은 화면에서는 과목 아래에 놓습니다 */
+.extras h2 { margin: 0 0 var(--space-xs); font: 700 var(--text-xl)/1.3 var(--font-display); }
+.extras .rooms { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.extras .room__text strong { font-size: var(--text-lg); }
+@media (min-width: 60.01rem) {
+  #study .desk { grid-template-rows: auto 1fr; gap: var(--space-md) var(--space-lg); }
+  #study .now { position: relative; top: 0; }
+  #study-list { grid-column: 2; grid-row: 1 / span 2; align-content: start; }
+  .extras { display: flex; flex-direction: column; grid-column: 1; grid-row: 2; }
+  .extras .rooms { flex: 1; gap: var(--space-sm); }
+  .extras .room { min-height: 0; padding: var(--space-sm) var(--space-md); }
+  .extras .room img { width: 80px; height: 80px; }
+}
 .study__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-lg); margin-top: var(--space-md); }
 .more__word[hidden], .more__pic[hidden] { display: none; }
 .story span { display: block; }
@@ -1264,11 +1277,7 @@ select.field { width: auto; }
   .meter { width: 64px; }
 }
 /* 생각 쓰기 */
-.plate--pen { margin-top: var(--space-md); background: var(--color-room-dictation); }
 /* 오늘의 한 문제 */
-.plate--hanja { margin-top: var(--space-sm); background: var(--color-room-trace); }
-.plate--one { background: var(--color-room-math); }
-.plate--one + .plate--pen { margin-top: var(--space-sm); }
 .one__head h3 { min-width: 0; text-wrap: balance; }
 .one .pen__head img { width: 112px; height: 112px; border-radius: var(--radius-btn); }
 .one .pen__two .pen__other { background: var(--color-room-word); }
@@ -1288,8 +1297,7 @@ select.field { width: auto; }
 .one__grown { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--radius-room); background: var(--color-mint); }
 .one__grown p { font-size: var(--text-xl); line-height: 1.5; }
 /* 생각 쓰기와 일기도 하고 나면 과목처럼 도장이 붙습니다 */
-.plate--pen, .bonus__diary { position: relative; }
-.plate--pen > .week__seal.room__seal { position: static; flex: none; margin-left: auto; }
+.bonus__diary { position: relative; }
 .bonus__diary:has(.week__seal) { grid-template-columns: minmax(0, 1fr) 48px 64px; }
 .bonus__diary > .week__seal.room__seal { position: static; grid-area: 1 / 2 / span 2; }
 .bonus__diary:has(.week__seal) .todo__pic { grid-column: 3; }
@@ -1614,4 +1622,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "c66a4ed67b"; }
+:root { --build: "369595bff1"; }

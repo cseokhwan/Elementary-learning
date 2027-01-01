@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('c66a4ed67b');
+(window.BUILD ??= []).push('369595bff1');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -1021,10 +1021,10 @@
     const fill = (3 - (rows.length % 3)) % 3;
     $('#study-list').replaceChildren(...[...rows, ...more.slice(0, fill)].map((r) => roomCard(...r)));
     ['diary', 'print'].forEach((id, i) => { $(`#study-${id}`).hidden = i < fill; });
-    $('#study-one-about').textContent = oneOver() ? '오늘 끝냈어요' : '보기 없이 먼저 생각해요';
-    $('#study-hanja').hidden = !hasHanja();
-    $('#study-hanja-about').textContent = moreDone('hanja') ? '오늘 끝냈어요' : '하루에 세 글자, 낱말 속 뜻까지 알아요';
-    $('#study-pen-about').textContent = bonus.done.includes('pen') ? '오늘 끝냈어요' : 'AI 글에서 틀린 곳을 찾고 내 생각을 써요';
+    $('#study-one-about').textContent = oneOver() ? '오늘 끝냈어요' : '먼저 생각해요';
+    $('#study-hanja').parentNode.hidden = !hasHanja();
+    $('#study-hanja-about').textContent = moreDone('hanja') ? '오늘 끝냈어요' : '하루 세 글자';
+    $('#study-pen-about').textContent = bonus.done.includes('pen') ? '오늘 끝냈어요' : 'AI 글 살펴보기';
     drawSeals();
   };
   /* 한 과목을 끝내면 창을 띄워 알려 주고, 남은 과목으로 이어 줍니다 */
