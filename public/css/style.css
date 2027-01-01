@@ -180,6 +180,9 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .study__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-lg); margin-top: var(--space-md); }
 .more__word[hidden], .more__pic[hidden] { display: none; }
 .story span { display: block; }
+/* 틀렸을 때 다시 읽을 문장 */
+.story span.is-key { border-radius: 4px; background: var(--color-room-math); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.more__open { width: 100%; }
 /* from grade 4 the passage reads as one paragraph, not a line per sentence */
 .story--flow span { display: inline; }
 /* the story's picture: above the card when there is room, beside the first lines when there is not */
@@ -1532,4 +1535,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "20c735dd3a"; }
+:root { --build: "cb6aee1afa"; }

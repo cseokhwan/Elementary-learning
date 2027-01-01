@@ -1,6 +1,6 @@
 // 눈으로 보기: 그림이 빠짐없이 그려지는지, 단추와 창이 제대로 움직이는지 봅니다
 const {chromium}=require('./pad.js');let bad=0,n=0;const ok=(t,v,x='')=>{n++;if(!v){bad++;if(bad<20)console.log('FAIL',t,x)}};const U='http://localhost:8123/';
-global.window={BUILD:[]};const js=f=>require(`../../public/js/${f}.js`);['more','look','plus','read','g4','g5','g6','half3','half4','half5','half6','high','pic','see'].forEach(js);const {SEE,MORE}=window;
+global.window={BUILD:[]};const js=f=>require(`../../public/js/${f}.js`);['more','look','plus','read','g4','g5','g6','half3','half4','half5','half6','high','pic','why','see'].forEach(js);const {SEE,MORE}=window;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const look=(name,x)=>{for(let k=0;k<=x.n;k++){const r=x.draw(k);ok(name+' '+k,Array.isArray(r)&&r[0].length>20&&r[1].length>4&&!/NaN|undefined|Infinity|null|function/.test(r.join()),String(r?.[1]).slice(0,80));
  for(const m of r[0].matchAll(/<(?:rect x|text x|circle cx)="([-\d.]+)" (?:y|cy)="([-\d.]+)"(?: width="([\d.]+)" height="([\d.]+)")?/g)){const [x,y,w,h]=m.slice(1).map(v=>Number(v??0));if(x<-1||y<-1||x+w>362||y+h>282){ok('in frame '+name+' '+k,0,m[0]);break}}}ok('steps '+name,x.n>0&&x.n<61,x.n)};

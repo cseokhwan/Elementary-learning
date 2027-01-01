@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('20c735dd3a');
+(window.BUILD ??= []).push('cb6aee1afa');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -631,8 +631,8 @@
   const needOf = (id) => (id === 'dictation' ? DAILY_DICT : DAILY_MORE);
   const topicAt = (n) => TOPICS[grade][Math.floor(n / DAILY_WORDS)];
   const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-  // 새로 넣은 문제부터 만나도록 차례를 며칠 밀어 둔 것입니다 (2026년 12월 30일에 새 문제의 첫날이 옵니다)
-  const AHEAD = { word1: 17, word2: 15, word3: 13, 'look-a': 18, 'look-b': 18, 'look-c': 18 };
+  // 새로 넣은 문제부터 만나도록 차례를 며칠 밀어 둔 것입니다 (2026년 12월 30일에 새 문제의 첫날이 옵니다). 사회와 과학은 까닭을 묻는 문제를 섞은 차례가 2027년 1월 2일에 처음부터 시작합니다
+  const AHEAD = { word1: 17, word2: 15, word3: 13, 'look-a': 18, 'look-b': 18, 'look-c': 18, ...Object.fromEntries(['social', 'science', 'social-d', 'social-e', 'social-f'].map((x) => [x, 4])), 'science-d': 22, 'science-e': 22, 'science-f': 22 };
   const firstIn = (id, n, per) => ((dayNo() + (AHEAD[id.replace('dict', 'word')] ?? 0)) * per) % n;
   const startOf = (g) => firstIn(`word${g}`, bank(g).length, DAILY_WORDS);
   const partOf = (x) => ({ words: Array.isArray(x?.words) ? x.words.filter((n) => n >= 0 && n < DAILY_WORDS) : [], sums: Math.min(Number(x?.sums) || 0, DAILY_SUMS) });
@@ -812,6 +812,119 @@
     const n = work(q);
     if (n < 0 || !q.b || (q.op === '÷' && g < 3 && q.a % q.b)) return null;
     return { g, id: 'math', pic: '', ask: '답은 얼마일까요?', line: [`${q.a} ${signOf(q.op)} ${q.b} = `, ''], right: String(n), wrong: near(q, g).slice(0, 2).map(String), sum: q, tell: aloud(`${q.a} ${signOf(q.op)} ${q.b} = ${n}`) };
+  };
+  /* 실마리: 틀리면 답 대신 생각할 거리를 한 가지 알려 줍니다. 두 번 틀려 답이 하나만 남으면 까닭을 모두 보여 줍니다 */
+  const sayNo = (n, yes, no) => `${n}${/[2459]$/.test(String(n)) ? no : yes}`;
+  const by = (n) => `${n}${/[036]$/.test(String(n)) ? '으로' : '로'}`;
+  const splitUp = (n) => [...String(n)].map((c, i, all) => Number(c) * 10 ** (all.length - 1 - i)).filter(Boolean);
+  const joinUp = (all) => all.map((x, i) => (i < all.length - 1 ? sayNo(x, '과', '와') : by(x))).join(' ');
+  const sumTip = ({ a, b, op }, g) => {
+    const both = `${a} ${b}`;
+    if (/[×÷]/.test(op) && both.includes('_')) return `대분수를 먼저 가분수로 바꾸어요. ${op === '×' ? '그다음 분자끼리, 분모끼리 곱해요.' : '나누는 수의 분자와 분모를 바꾸어 곱해요.'}`;
+    if (FRAC.test(both)) {
+      const [p, q] = [a, b].map((x) => Number(String(x).split('/')[1] ?? 0));
+      if (op === '+' || op === '-') return p === q ? `분모는 그대로 두고 분자끼리 ${op === '+' ? '더해요' : '빼요. 분자가 모자라면 자연수에서 1을 빌려 와요'}.` : `분모가 달라서 바로 ${op === '+' ? '더할' : '뺄'} 수 없어요. 두 분모를 ${by((p * q) / gcd(p, q))} 똑같이 바꾸어요.`;
+      if (op === '×') return p && q ? '분자는 분자끼리, 분모는 분모끼리 곱해요.' : '자연수는 분자에만 곱해요. 분모는 그대로예요.';
+      return q ? '나누는 분수의 분자와 분모를 바꾸어 곱해요.' : `${by(b)} 나누는 것은 ${b}분의 1을 곱하는 것과 같아요.`;
+    }
+    if (both.includes('.')) {
+      if (op === '+' || op === '-') return '소수점끼리 줄을 맞추어 쓰고 자연수처럼 셈해요.';
+      if (op === '×') return '소수점이 없다고 보고 곱한 뒤, 두 수의 소수점 아래 자리 수만큼 점을 찍어요.';
+      return String(b).includes('.') ? '두 수에 똑같이 10을 곱해서, 나누는 수를 자연수로 바꾸어요.' : '자연수처럼 나누고, 소수점은 나누어지는 수와 같은 자리에 찍어요.';
+    }
+    const [x, y] = [a % 10, b % 10];
+    if (op === '+') {
+      if (g === 1 && a < 10 && b < 10) { const big = Math.max(a, b); const small = Math.min(a, b); return a + b <= 10 ? `${big}에서 시작해 ${small}번 더 세어 보세요.` : `10을 먼저 만들어요. ${big}에 ${sayNo(10 - big, '을', '를')} 더하면 10이에요. 남은 수를 더해요.`; }
+      return x + y > 9 ? `일의 자리부터 더해요. ${sayNo(x, '과', '와')} ${sayNo(y, '을', '를')} 더하면 10이 넘으니 십의 자리로 1을 올려요.` : '일의 자리끼리, 십의 자리끼리 더해요. 10이 넘는 자리가 있으면 윗자리로 1을 올려요.';
+    }
+    if (op === '-') {
+      if (g === 1 && a < 11) return `${a}에서 하나씩 거꾸로 ${b}번 세어 보세요.`;
+      if (g === 1 && x < b) return `10에서 먼저 ${sayNo(b, '을', '를')} 빼요. 남은 수에 ${sayNo(x, '을', '를')} 더해요.`;
+      return x < y ? `일의 자리부터 빼요. ${x}에서 ${sayNo(y, '을', '를')} 뺄 수 없으니 십의 자리에서 10을 빌려 ${10 + x}에서 빼요.` : '일의 자리부터 차례로 빼요. 뺄 수 없는 자리는 바로 윗자리에서 10을 빌려 와요.';
+    }
+    if (op === '×') {
+      if (a < 10 && b < 10) return b === 1 ? '한 번만 있으니 그대로예요.' : b === 2 ? `${sayNo(a, '을', '를')} 두 번 더하는 것과 같아요.` : `${a}씩 ${b}묶음이에요. ${a} 곱하기 ${b - 1}에 ${sayNo(a, '을', '를')} 한 번 더 더해 보세요.`;
+      const [whole, other] = b > 9 ? [b, a] : [a, b];
+      return splitUp(whole).length > 1 ? `${sayNo(whole, '을', '를')} ${joinUp(splitUp(whole))} 나누어 ${sayNo(other, '을', '를')} 저마다 곱한 뒤 더해요.` : '0을 빼고 곱한 뒤, 뺀 0을 뒤에 붙여요.';
+    }
+    if (a < b * 10) return a % b ? `${b}에 얼마를 곱하면 ${sayNo(a, '을', '를')} 넘지 않으면서 가장 가까울까요? 남는 수가 나머지예요.` : `${b}에 얼마를 곱하면 ${sayNo(a, '이', '가')} 될까요?`;
+    return `큰 자리부터 ${by(b)} 나누어요. 남은 수는 다음 자리의 수와 이어서 또 나누어요.`;
+  };
+  const TALE_TIP = { '+': '모두 합치거나 늘어난 이야기예요. 두 수를 더해요.', '-': '남은 것이나 차이를 묻는 이야기예요. 큰 수에서 작은 수를 빼요.', '×': '같은 수가 여러 번 있는 이야기예요. 두 수를 곱해요.', '÷': '똑같이 나누거나 묶는 이야기예요. 나누는 셈을 해요.' };
+  const mathTip = (q, g, n = 1) => `${q.tale && n < 2 ? TALE_TIP[q.op] : sumTip(q, g)}${n > 1 && seeSum(q, g) ? ' ‘눈으로 보기’를 눌러 봐도 좋아요.' : ''}`;
+  // 설명에서 답만 가립니다
+  const masked = (right, tell) => {
+    const only = /^(\d+(?:\.\d+)?)[^\d]*$/.exec(right)?.[1];
+    // 숫자로 시작하는 답은 15 속의 5처럼 다른 수의 한 토막까지 가리지 않게 합니다
+    const t = /^\d/.test(right) ? tell.replace(new RegExp(`(?<![\\d.])${right.replace('.', '\\.')}(?![\\d]|\\.\\d)`, 'g'), '○○') : tell.split(right).join('○○');
+    return only ? t.replace(new RegExp(`(?<![\\d.])${only.replace('.', '\\.')}(?![\\d]|\\.\\d)`, 'g'), '○○').replace(/○○(개|cm²|cm³|cm|m²|%|원|도)?(이에요|예요)/g, '○○$1예요') : t;
+  };
+  // 글 읽기: 답이 담긴 문장에 색을 칠해 다시 읽게 합니다
+  const pointStory = (box, right, tell) => {
+    const all = [...document.querySelectorAll(`${box} > span`)];
+    const cut = (t) => [...new Set((t.match(/[가-힣0-9]{2,}/g) ?? []).map((w) => w.slice(0, 2)))];
+    const marks = all.map((e) => cut(right).filter((w) => e.textContent.includes(w)).length * 2 + cut(tell).filter((w) => e.textContent.includes(w)).length);
+    const best = Math.max(0, ...marks);
+    if (best < 2) return false;
+    const key = all[marks.indexOf(best)];
+    key.classList.add('is-key');
+    return key.textContent.trim();
+  };
+  const headOf = (c) => `첫 글자는 ‘${c}’${/[lmnr]/i.test(c) || josa(c, '받침', '') !== c ? '이에요' : '예요'}.`;
+  const UNIT = [[/km/, '1km는 1000m예요.'], [/kg/, '1kg은 1000g이에요.'], [/mL/, '1L는 1000mL예요.'], [/mm/, '1cm는 10mm예요.'], [/\dm|몇 m /, '1m는 100cm예요.']];
+  const plainClue = (q) => (/^look/.test(q.id) && /모두 더하면/.test(q.ask) ? '막대마다 끝이 닿은 눈금을 읽어 적고 차례로 더해요.' : /답한 사람이/.test(q.ask) ? '전체의 1퍼센트가 몇 명인지 먼저 구하고 퍼센트만큼 곱해요.' : /시속/.test(q.ask) ? '시속은 한 시간에 가는 거리예요. 거기에 시간을 곱해요.' : (/^look/.test(q.id) && UNIT.find(([re]) => re.test(q.ask))?.[1]) || (/^[가-힣]{2}/.test(q.right) ? headOf(q.right[0]) : '물음을 천천히 다시 읽어 보세요.'));
+  const clueOf = (at, q, n) => {
+    if (n > 1) return q.tell;
+    if (q.story) { const key = pointStory(`#${at}-story`, q.right, q.tell); return key ? `색칠한 곳을 다시 읽어 보세요. ‘${key}’` : '글을 처음부터 다시 읽어 보세요.'; }
+    if (isEnglish(q.id)) {
+      if (/^[a-z]/i.test(q.right)) return headOf(q.right[0]);
+      const line = /^([^가-힣]+?)\s+[가-힣0-9].*$/.exec(q.tell)?.[1];
+      return line && line !== q.ask ? `이렇게 써요. ${line}` : '아는 낱말을 먼저 찾아보세요.';
+    }
+    if (/^shapes/.test(q.spec ?? '') && /몇 개/.test(q.ask)) return '하나씩 짚으면서 빠뜨리지 않고 세어 보세요.';
+    const t = masked(q.right, q.tell);
+    return t.replace(/○○|[^가-힣]/g, '').length < 7 ? plainClue(q) : t;
+  };
+  const wordClue = (q, g, c, i) => (g === 1 ? `‘${q.line[0]}${c}${q.line[1]}’가 돼요. 그림과 맞는 말인가요?` : g === 2 ? `소리 내어 읽고 글자를 잘 살펴보세요. 오늘 배울 것은 ${TOPICS[2][Math.floor(i / DAILY_WORDS)][1]}.` : `‘${c}’, 넣어서 읽어 보면 뜻이 잘 이어지나요?`);
+  const lastOne = '답이 하나 남았어요. ';
+
+  /* 다시 풀기의 두 번째와 세 번째에는 물음을 바꾸어 냅니다. 답을 외워서가 아니라 알아서 맞히게 하려는 것입니다 */
+  const shapeOf = ({ a, b, op }) => { const f = (x) => String(x).replace(/\d/g, '9'); const [x, y] = [a, b].map(Number); const [p, q] = [a, b].map((t) => String(t).split('/')[1] ?? ''); return [f(a), f(b), op, x > y, p === q, op === '+' ? (x % 10) + (y % 10) > 9 : op === '-' ? x % 10 < y % 10 : op === '÷' ? !(x % y) : ''].join(); };
+  const twinOf = (q, g) => {
+    const like = shapeOf(q);
+    for (let i = 0; i < 3000; i += 1) { const t = randomSum(q.op, g); if (shapeOf(t) === like && t.a !== q.a && work(t) !== work(q)) return t; }
+    // 지금 학기에는 안 나오는 꼴이면 자릿수만 맞추어 새로 만듭니다
+    if (g > 3 || !/^\d+$/.test(`${q.a}${q.b}`)) return null;
+    const near = (n) => { const d = 10 ** (String(n).length - 1); return rand(Math.max(2, d), d * 10 - 1); };
+    for (let i = 0; i < 5000; i += 1) { const t = { a: near(q.a), b: near(q.b), op: q.op }; const r = work(t); if (shapeOf(t) === like && t.a !== q.a && r !== work(q) && (q.op === '÷' || (r > 0 && r < 1000))) return t; }
+    return null;
+  };
+  const MEANT = /^(.{6,}?)(?:을|를|은|는) 무엇(?:이라고 할|일)까요\?$/;
+  const meaning = (r) => (/^(이|그림|다음|빈칸|보기) /.test(r[0]) ? '' : MEANT.exec(r[0])?.[1] ?? '');
+  const turned = (rows, i, think) => {
+    const r = rows[i];
+    const can = (x, k) => !think.has(k) && !window.MORE.vague.has(x[1]) && !/(않은|아닌) 것$/.test(meaning(x)) && x[1].length < 9 && !/(요|서|기|\d.*)$/.test(x[1]) && /(것|곳|사람|도구|기관|물질|나라|현상|성질|때|일|말|법|제도|활동|상태|힘|땅|집|배|옷|음식|동물|식물|기체|돌|암석|뼈|도시|섬|강|산|놀이|그림|책|건물|장소|지도|행성|바람|에너지|문제|권리|의무|기구|단체|기후|선|부분|과정|모습|방법|왕|장군|유물|책자|운동|전쟁|사건|조약|관계|무덤|탑|절)$/.test(meaning(x)) && !meaning(x).includes(x[1]);
+    if (!r || !can(r, i)) return null;
+    const near = [...rows.keys()].sort((a, b) => ((a - i + rows.length) % rows.length) - ((b - i + rows.length) % rows.length)).slice(1).filter((k) => can(rows[k], k) && rows[k][1] !== r[1] && !meaning(rows[k]).includes(r[1]));
+    // 이 답이 그 물음의 틀린 보기였으면 확실히 다른 것입니다
+    const sure = near.filter((k) => rows[k].slice(2, 4).includes(r[1]));
+    const two = [...new Set([...sure, ...near])].filter((k, n, all) => all.findIndex((j) => rows[j][1] === rows[k][1]) === n).slice(0, 2);
+    return two.length < 2 ? null : { ask: `‘${r[1]}’에 맞는 설명은 무엇일까요?`, right: meaning(r), wrong: two.map((k) => meaning(rows[k])) };
+  };
+  const reform = (k, q) => {
+    const [type, id, rest] = k.split(':');
+    if (type === 's') { const t = twinOf(q.sum, q.g); return t ? itemOf(`s:${q.g}:${t.a}${t.op}${t.b}`) : q; }
+    if (type !== 'm') return q;
+    const rows = SUBJECTS[q.g].find((x) => x.id === id).rows;
+    const i = Number(rest);
+    if (isEnglish(id)) {
+      if (q.pic) return q;
+      const size = (t) => t.split(' ').length;
+      const others = rows.map((_, n) => rows[(i + n + 1) % rows.length]).filter((r) => r[0][0] !== '@' && r[0] !== rows[i][0] && r[1] !== rows[i][1] && !rows[i].slice(2, 4).includes(r[0])).sort((a, b) => Math.abs(size(a[0]) - size(rows[i][0])) - Math.abs(size(b[0]) - size(rows[i][0])));
+      return { ...q, ask: `‘${rows[i][1]}’, 영어로 하면 무엇일까요?`, right: rows[i][0], wrong: others.slice(0, 2).map((r) => r[0]), turned: true };
+    }
+    const t = window.MORE.turns[id] && turned(rows, i, window.MORE.think[id]);
+    return t ? { ...q, ...t, pic: '', turned: true } : q;
   };
   // 과목마다 문제가 나오는 차례. 사회와 과학은 학기마다 다릅니다
   const turnOf = (x) => window.MORE.turns[x.id]?.[term() - 1] ?? [...x.rows.keys()];
@@ -1025,7 +1138,7 @@
         if (newDay()) return;
         if (c !== means[0]) {
           markMiss(b);
-          playMsg('word', '괜찮아요. 다른 뜻을 골라 보세요.', 'miss');
+          playMsg('word', `괜찮아요. ‘${word}’${josa(word, '이', '가').slice(word.length)} 들어간 말을 하나 떠올려 보고 다시 골라 보세요.`, 'miss');
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
           chat('다른 뜻을 골라 보세요.');
           return;
@@ -1069,7 +1182,7 @@
         if (newDay()) return;
         if (c !== right) {
           markMiss(b);
-          playMsg('word', '괜찮아요. 다른 것을 골라 볼까요?', 'miss');
+          playMsg('word', `괜찮아요. 위에 있는 ‘${syl}’에서 ${STEP[step]} 자리를 보고 같은 모양을 찾아보세요.`, 'miss');
           $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
           chat(SOUND[c], '다른 것을 골라 볼까요?');
           return;
@@ -1138,7 +1251,7 @@
       wrongOn('word', `w:${grade}:${at[grade]}`);
       const again = two ? '다른 말을 골라 볼까요?' : '다른 글자를 골라 볼까요?';
       markMiss(b);
-      playMsg('word', `괜찮아요. ${again}`, 'miss');
+      playMsg('word', `괜찮아요. ${wordClue(itemOf(`w:${grade}:${at[grade]}`), grade, b.textContent, at[grade])}`, 'miss');
       $('#word-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat(...(two ? [] : [b.textContent]), again);
       return;
@@ -1488,7 +1601,7 @@
       at = kind === 'frac' ? 1 : 0;
       show();
       // 세 번 틀리면 답을 알려 주고 스스로 써 보게 합니다
-      on.miss(missed > 2 ? `답은 ${aloud(right)}${/[2459]$/.test(aloud(right)) ? '예요' : '이에요'}. 종이에 다시 풀어 보고 써 보세요.` : '괜찮아요. 천천히 다시 풀어 써 보세요.');
+      on.miss(missed > 2 ? `답은 ${aloud(right)}${/[2459]$/.test(aloud(right)) ? '예요' : '이에요'}. 종이에 다시 풀어 보고 써 보세요.` : `괜찮아요. ${mathTip(q, grade, missed)}`);
     };
     if (kind === 'frac') { const bar = make('span', 'pad__frac', ''); bar.append(boxes[1], boxes[2]); line.append(boxes[0], bar); } else line.append(...(kind === 'left' ? [boxes[0], make('span', 'pad__dots', '⋯'), boxes[1]] : boxes));
     const keys = make('div', 'pad__keys', '');
@@ -1536,7 +1649,7 @@
         wrongOn('math', sumKey());
         seeTale();
         markMiss(b);
-        playMsg('math', `괜찮아요. 천천히 다시 ${$('#math-berries').hidden ? '풀어' : '세어'} 볼까요?`, 'miss');
+        playMsg('math', `괜찮아요. ${mathTip(sum, grade, $('#numbers').querySelectorAll('.is-no').length)}`, 'miss');
         $('#numbers .btn:not(:disabled)').focus({ preventScroll: true });
         return;
       }
@@ -1642,7 +1755,7 @@
     $('#more-word').classList.toggle('more__word--line', way === 'order');
     $('#more-say').hidden = english && !pic && !canSpeak;
     $('#more-choices').setAttribute('aria-label', way === 'order' ? '낱말 고르기' : '답 고르기');
-    if (way === 'order') { drawOrder(); moreLead(); return; }
+    if (way === 'order') { openFirst(false); drawOrder(); moreLead(); return; }
     $('#more-ask').replaceChildren(...worded(!english ? ask : way === 'hear' ? (pic ? '잘 듣고, 들은 낱말을 골라요.' : '잘 듣고, 알맞은 뜻을 골라요.') : pic ? '그림을 영어로 하면 무엇일까요?' : '무슨 뜻일까요?'));
     playMsg('more', '');
     playNo('more', daily.more[subject.id].length, DAILY_MORE);
@@ -1655,8 +1768,12 @@
       b.addEventListener('click', () => pickMore(b, c));
       return b;
     }));
+    openFirst(grade > 2 && !!window.MORE.think[subject.id]?.has(rowAt()));
     moreLead();
   };
+  // 까닭을 묻는 문제는 보기를 보기 전에 먼저 생각해 보게 합니다. 보기가 보이면 고르기만 하게 되기 때문입니다
+  const openFirst = (wait) => { $('#more-open').hidden = !wait; $('#more-choices').hidden = wait; $('#more').classList.toggle('is-think', wait); if (wait) playMsg('more', '보기를 보기 전에 먼저 생각해서 말해 보세요.'); };
+  $('#more-open').addEventListener('click', () => { openFirst(false); playMsg('more', ''); $('#more-choices .btn').focus({ preventScroll: true }); });
   // 예문은 영어 문장과 우리말 뜻이 이어져 있어, 영어 부분만 영어 목소리로 읽습니다
   const inEnglish = (row) => (row[0][0] === '@' ? row[1] : row[0]);
   // 낱말 순서 맞추기: 낱말을 차례대로 누르면 위에 문장이 이어집니다
@@ -1704,11 +1821,13 @@
     if (c !== row[1]) {
       wrongOn(subject.id, moreKey());
       markMiss(b);
-      if ($('#more').dataset.way === 'hear') { playMsg('more', '괜찮아요. 한 번 더 들어 보세요.', 'miss'); $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true }); READ.more(); return; }
-      const again = grade > 2 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?';
-      playMsg('more', `괜찮아요. ${again}`, 'miss');
+      if ($('#more').dataset.way === 'hear') { if ($('#more-choices').querySelectorAll('.is-no').length > 1) { $('#more-word').textContent = inEnglish(row); $('#more-word').lang = 'en'; $('#more-word').classList.remove('more__word--hear'); } playMsg('more', $('#more-word').textContent === '듣기' ? '괜찮아요. 한 번 더 들어 보세요.' : '괜찮아요. 글로 보면서 한 번 더 들어 보세요.', 'miss'); $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true }); READ.more(); return; }
+      const n = $('#more-choices').querySelectorAll('.is-no').length;
+      const q = { id: subject.id, ask: row[0], right: row[1], tell: row[4], spec: row[5], story: row[6] };
+      const clue = clueOf('more', q, n);
+      playMsg('more', `${n > 1 ? lastOne : '괜찮아요. '}${clue}`, 'miss');
       $('#more-choices .btn:not(:disabled)').focus({ preventScroll: true });
-      chat(again);
+      if (!english) chat(n > 1 || clue === row[4] ? row[4] : row[6] ? clue.replace(/ ‘.*/, '') : grade > 2 ? '다른 답을 골라 보세요.' : '다른 답을 골라 볼까요?');
       return;
     }
     b.classList.add('is-right');
@@ -1732,7 +1851,7 @@
     if (fresh) { did.push(moreAt); saveDaily(); }
     const end = fresh && moreDone(subject.id);
     moreLead();
-    playMsg('more', `맞았어요! ${row[4]}${end ? ` 오늘의 ${subject.name} 끝! 별 1개를 받았어요.` : ''}`, 'good');
+    playMsg('more', `맞았어요! ${row[4]}${english && !end ? ' 소리 내어 따라 말해 보세요.' : ''}${end ? ` 오늘의 ${subject.name} 끝! 별 1개를 받았어요.` : ''}`, 'good');
     $(end ? '#more-go' : '#more-next').focus({ preventScroll: true });
     const over = end && [...ENDED(subject.name), '별 1개를 받았어요.'];
     if (end) finish(subject.id, `맞았어요. ${row[4]}`, '별 1개를 받았어요.');
@@ -1760,7 +1879,7 @@
     const tell = row[6] && (pressed || told !== row[6]) ? row[6] : [];
     told = row[6] ?? told;
     // 4학년부터는 스스로 읽도록 보기는 읽지 않습니다
-    talk([...tell, row[0], ...(grade > 3 ? [] : [...document.querySelectorAll('#more-choices .btn')].map((x) => x.value))]);
+    talk([...tell, row[0], ...(grade > 3 || $('#more-choices').hidden ? [] : [...document.querySelectorAll('#more-choices .btn')].map((x) => x.value))]);
   };
 
   /* 생활 습관: 체크는 하루 동안만 남고, 모두 해낸 날짜는 계속 쌓입니다 */
@@ -3074,9 +3193,12 @@
 
   /* 다시 풀기: 한 번에 하나씩, 하루에 여섯 문제까지 */
   let againKey = '';
+  let againQ = null;
   const openAgain = () => {
     [againKey = ''] = againLeft() ? dueKeys() : [];
-    const q = againKey && itemOf(againKey);
+    const first = againKey && itemOf(againKey);
+    const q = first && dict('missed')[againKey][0] > 0 ? reform(againKey, first) : first;
+    againQ = q;
     const did = againToday();
     const next = Object.values(dict('missed')).filter((m) => m[0] < GAPS.length).map((m) => m[1]).sort()[0];
     $('#again-lead').hidden = !!q;
@@ -3090,7 +3212,7 @@
     $('#again-end').hidden = !!q;
     toNext('#again-end');
     if (!q) return;
-    if (q.id === 'math' && q.line) sawSum(againKey);
+    if (q.id === 'math' && q.line) sawSum(`s:${q.g}:${q.sum.a}${q.sum.op}${q.sum.b}`);
     $('#again-pic').hidden = !q.pic;
     $('#again-pic').replaceChildren();
     if (q.pic) { const i = new Image(); i.alt = q.alt ?? '문제 그림'; watch(i); i.src = q.pic; $('#again-pic').append(i); }
@@ -3116,7 +3238,7 @@
     $('#again-choices').classList.toggle('choices--rows', needRows(all));
     $('#again-choices').replaceChildren(...all.map((c) => {
       const b = (q.id === 'math' ? faced : written)('button', 'btn pick', c);
-      if (q.voice && q.pic) b.lang = 'en';
+      if (q.voice && (q.pic || q.turned)) b.lang = 'en';
       b.addEventListener('click', () => pickAgain(b, c, q));
       return b;
     }));
@@ -3126,7 +3248,9 @@
     if (c !== q.right) {
       wrongOn('again', againKey);
       markMiss(b);
-      playMsg('again', '괜찮아요. 다른 답을 골라 볼까요?', 'miss');
+      const n = $('#again-choices').querySelectorAll('.is-no').length;
+      const clue = q.id === 'word' ? wordClue(q, q.g, c, Number(againKey.split(':')[2])) : q.id === 'math' ? mathTip(q.sum, q.g, n) : q.turned && !isEnglish(q.id) ? q.tell : clueOf('again', q, n);
+      playMsg('again', `${n > 1 && !/^(word|math)$/.test(q.id) ? lastOne : '괜찮아요. '}${clue}`, 'miss');
       $('#again-choices .btn:not(:disabled)').focus({ preventScroll: true });
       chat('다른 답을 골라 볼까요?');
       return;
@@ -3154,11 +3278,12 @@
   };
   $('#again-next').addEventListener('click', () => { if (!againLeft()) { location.hash = $('#again-end').hash; return; } openAgain(); autoRead('again'); });
   READ.again = () => {
-    const q = itemOf(againKey);
+    const q = againQ;
     if (!q) return;
+    if (q.turned && isEnglish(q.id)) { say(q.ask, 'ko'); return; }
     if (q.voice && !q.pic) { say(q.voice, 'en'); return; }
-    const [, a, op, b] = SUM.exec(againKey.split(':')[2]) ?? [];
-    talk(q.id === 'math' && !q.line ? [q.ask] : q.id === 'math' ? [...inWords(tok(a)), OPS[op][1], ...inWords(tok(b)), '얼마일까요?'] : q.id !== 'word' ? [...(q.story ?? []), q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
+    const { a, op, b } = q.sum ?? {};
+    talk(q.id === 'math' && !q.line ? [q.ask] : q.id === 'math' ? [...inWords(a), OPS[op][1], ...inWords(b), '얼마일까요?'] : q.id !== 'word' ? [...(q.story ?? []), q.ask] : q.g === 1 ? [q.ask, '빈칸에 들어갈 글자를 눌러요.'] : [gapped(...q.line), q.ask]);
   };
   Object.keys(HEARD).forEach((x) => {
     $(`#${x}-say`).addEventListener('click', () => { setListen(true); READ[x](true); });
@@ -3377,7 +3502,7 @@
   // 국어, 수학, 습관에서 읽는 말
   const studyTalks = (grades = GRADES) => [
     ...NUMBERS, ...(grades.some((g) => g > 3) ? BIG : []), ...Object.values(OPS).map(([, name]) => name), '맞았어요! 답은', '나머지', '얼마일까요?', '답은 얼마일까요?', '도장을 받았어요.', '별 1개를 받았어요.', ...new Set([...['국어', '수학', '받아쓰기', '글자 쓰기', '다시 풀기'], ...GRADES.flatMap((g) => SUBJECTS[g].map((x) => x.name))].map((n) => `오늘의 ${n} 끝!`)),
-    '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?',
+    '맞았어요!', '무엇일까요?', '무슨 뜻일까요?', '다른 뜻을 골라 보세요.', '다른 것을 골라 볼까요?', '다른 말을 골라 볼까요?', '다른 글자를 골라 볼까요?', '다른 답을 골라 보세요.', '다른 답을 골라 볼까요?', '색칠한 곳을 다시 읽어 보세요.', '글을 처음부터 다시 읽어 보세요.',
     '빈칸에 들어갈 글자를 눌러요.', '바르게 쓴 말을 눌러요.', '어떤 말이 바를까요?', 
     ...STEP.flatMap((x) => [`${josa(x, '을', '를')} 골라요.`, `이제 ${josa(x, '을', '를')} 골라요.`]), ...Object.values(SOUND),
     ...[1, 2].filter((g) => grades.includes(g)).flatMap((g) => TOPICS[g].flatMap(([it]) => [it, `오늘의 글자는 ${it}.`])),
@@ -3544,7 +3669,7 @@
     // 다섯 문제는 넘게 풀어야 어려워하는지 볼 수 있습니다
     const enough = marks.filter((x) => x.n >= 5 && x.k !== 'again').sort((a, b) => a.rate - b.rate);
     const [low] = enough;
-    $('#report-tip').textContent = !low ? (marks.length ? '과목마다 다섯 문제 넘게 풀면 도울 점을 알려 드려요.' : '아직 보여 드릴 기록이 없어요.') : low.rate < 0.8 ? `${josa(NAME_OF[low.k], '을', '를')} 가장 어려워해요. ${TIPS[low.k] ?? '맞힌 뒤에 나오는 설명을 함께 읽고 집에서 비슷한 일을 찾아보세요.'}` : '과목마다 고르게 잘 풀고 있어요. 지금처럼 해도 좋아요.';
+    $('#report-tip').textContent = !low ? (marks.length ? '과목마다 다섯 문제 넘게 풀면 도울 점을 알려 드려요.' : '아직 보여 드릴 기록이 없어요.') : low.rate < 0.8 ? `${josa(NAME_OF[low.k], '을', '를')} 가장 어려워해요. ${TIPS[low.k] ?? '맞힌 뒤에 “왜 그게 답이야?” 하고 물어보고, 자기 말로 설명하게 해 주세요.'}` : '과목마다 고르게 잘 풀고 있어요. 지금처럼 해도 좋아요.';
     const wrongs = Object.entries(dict('missed')).filter(([, m]) => Array.isArray(m) && m[0] < GAPS.length).sort((a, b) => b[1][2] - a[1][2]).map(([k, m]) => [itemOf(k), m]).filter(([q]) => q).slice(0, 8);
     const t = iso(now);
     $('#report-wrongs').replaceChildren(...(wrongs.length ? wrongs.map(([q, m]) => {

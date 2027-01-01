@@ -1,5 +1,5 @@
 const fs=require('fs');const D=require('path').join(__dirname,'../../public/js/');
-const src=fs.readFileSync(D+'app.js','utf8').split('\n');global.window={};eval(fs.readFileSync(D+'more.js','utf8'));for(const f of ['look','plus','read','g4','g5','g6','half3','half4','half5','half6','high','pic','tale'])eval(fs.readFileSync(D+f+'.js','utf8'));
+const src=fs.readFileSync(D+'app.js','utf8').split('\n');global.window={};eval(fs.readFileSync(D+'more.js','utf8'));for(const f of ['look','plus','read','g4','g5','g6','half3','half4','half5','half6','high','pic','why','tale'])eval(fs.readFileSync(D+f+'.js','utf8'));
 const S=src.findIndex(l=>/^  const PICS/.test(l)),E=src.findIndex(l=>/^  const SUBJECTS/.test(l));
 const d=eval(src.slice(S,E+1).join('\n')+';({WORDS,LINES,TERMS,SUBJECTS,TOPICS})');
 module.exports=d;if(require.main!==module)return;

@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="20c735dd3a">
+<meta name="build" content="cb6aee1afa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -262,6 +262,7 @@
     </div>
     <div class="play__sheet">
       <p class="play__ask" id="more-ask"></p>
+      <button class="btn more__open" type="button" id="more-open" hidden>생각했어요, 보기 볼래요</button>
       <div class="choices choices--line" id="more-choices" role="group" aria-label="답 고르기"></div>
       <p class="say" id="more-msg" role="status"></p>
       <div class="play__do">
@@ -448,6 +449,7 @@
         </div>
         <div class="plate" data-room="again">
           <h3>다시 풀 문제</h3>
+          <p>답을 알려 주기 전에 왜 그렇게 생각했는지 먼저 물어봐 주세요. 말하다가 막히는 곳이 다시 볼 곳이에요.</p>
           <ul class="wrongs" id="report-wrongs"></ul>
         </div>
         <p class="link__note">리포트는 이 기능이 생긴 2026년 12월 말부터 푼 문제로 만들어요. 연결한 기기가 있으면 함께 모아요.</p>
@@ -1156,6 +1158,7 @@
 <script fetchpriority="high" src="js/half6.js"></script>
 <script fetchpriority="high" src="js/high.js"></script>
 <script fetchpriority="high" src="js/pic.js"></script>
+<script fetchpriority="high" src="js/why.js"></script>
 <script fetchpriority="high" src="js/see.js"></script>
 <script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>

@@ -36,7 +36,7 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
     [4, '0.7+0.3', [[{ 답: '1.0' }, true]]],
     [6, '7.5÷2.5', [[{}, /답을 써/], [{ 답: '2' }, /괜찮아요/], [{ 답: '2' }, /괜찮아요/], [{ 답: '2' }, /답은 3이에요/], [{ 답: '3' }, true]]],
   ]) jobs.push(async () => {
-    const p = await open(g, '2027-04-14', '#again', { missed: { [`s:${g}:${sum}`]: [1, '2027-04-12', 1] } });
+    const p = await open(g, '2027-04-14', '#again', { missed: { [`s:${g}:${sum}`]: [0, '2027-04-12', 1] } });
     for (const [pairs, want] of tries) { const r = await type(p, pairs); ok(`again ${g} ${sum} ${JSON.stringify(pairs)}`, want === true ? r.right : want.test(r.msg) && !r.right, JSON.stringify(r)); }
     await p.context().close();
   });
@@ -77,22 +77,24 @@ const ok = (t, v, x = '') => { n += 1; if (!v) { bad += 1; console.log('FAIL', t
     if (ways[2] !== 'order') console.log('순서 문제가 없는 날', g, d);
     await p.context().close();
   });
-  // 사회와 과학: 고른 학기의 90문제가 30일 동안 한 번씩
-  for (const [g, id] of [[3, 'social'], [3, 'science'], [4, 'social-d'], [5, 'science-e'], [6, 'social-f']]) for (const t of ['1', '2']) jobs.push(async () => {
-    const p = await open(g, '2027-05-01', `#${id}`, { level: `${g}:${t}` });
+  // 사회와 과학: 고른 학기의 모든 문제가 차례대로 한 번씩. 날마다 다시 열어야 해서 앞뒤 둘로 나누어 봅니다
+  for (const [g, id] of [[3, 'social'], [3, 'science'], [4, 'social-d'], [5, 'science-e'], [6, 'social-f']]) for (const t of ['1', '2']) for (const half of [0, 1]) jobs.push(async () => {
+    const { MORE } = window;
+    const days = MORE.turns[id][t - 1].length / 3;
+    const [from, to] = half ? [Math.ceil(days / 2), days] : [0, Math.ceil(days / 2)];
+    const p = await open(g, new Date(Date.UTC(2027, 4, 1 + from)).toISOString().slice(0, 10), `#${id}`, { level: `${g}:${t}` });
     const seen = new Set();
-    for (let d = 0; d < 30; d += 1) {
-      if (d) { await p.clock.setFixedTime(new Date(Date.UTC(2027, 4, 1 + d, 1))); await p.reload(); await p.waitForTimeout(120); }
+    for (let d = from; d < to; d += 1) {
+      if (d > from) { await p.clock.setFixedTime(new Date(Date.UTC(2027, 4, 1 + d, 1))); await p.reload(); await p.waitForTimeout(120); }
       for (let i = 0; i < 3; i += 1) { seen.add(await p.textContent('#more-ask')); await p.evaluate(() => { for (const x of document.querySelectorAll('#more-choices .btn')) { if (document.querySelector('#more-choices .is-right')) break; x.click(); } }); if (i < 2) await p.evaluate(() => document.querySelector('#more-next').click()); }
     }
-    const { MORE } = window;
     const S = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
     const mine = new Set(MORE.turns[id][t - 1].map((i) => S[i][0]));
-    ok(`${id} ${t} 90문제`, seen.size === 90 && [...seen].every((q) => mine.has(q)), `${seen.size} ${[...seen].filter((q) => !mine.has(q)).slice(0, 3)}`);
+    ok(`${id} ${t} 모두 한 번씩 ${half + 1}`, seen.size === (to - from) * 3 && [...seen].every((q) => mine.has(q)), `${seen.size} ${[...seen].filter((q) => !mine.has(q)).slice(0, 3)}`);
     await p.context().close();
   });
   global.window = {};
-  for (const f of ['more', 'look', 'plus', 'read', 'g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic']) require(`../../public/js/${f}.js`);
+  for (const f of ['more', 'look', 'plus', 'read', 'g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'why']) require(`../../public/js/${f}.js`);
   // PART=0/3처럼 주면 셋으로 나눈 한 몫만 합니다
   const [part, of] = (process.env.PART || '0/1').split('/').map(Number);
   jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % of === part));

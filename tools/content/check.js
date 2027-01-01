@@ -45,7 +45,7 @@ console.log('bad', bad);
 process.exitCode = bad ? 1 : 0;
 
 // 셈으로 만든 ‘도형과 규칙’: 보기가 겹치지 않는지, 묻는 말이 되풀이되지 않는지
-for (const f of ['more', 'look', 'plus', 'read', 'half3', 'half4', 'half5', 'half6', 'high', 'pic']) require(`../../public/js/${f}.js`);
+for (const f of ['more', 'look', 'plus', 'read', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'why']) require(`../../public/js/${f}.js`);
 let looks = 0;
 const asked = new Set();
 for (const g of [4, 5, 6]) {
@@ -65,14 +65,19 @@ for (const g of [4, 5, 6]) {
 }
 console.log('도형', looks, '전체 bad', bad);
 
-// 두 학기로 나눈 사회와 과학: 학기마다 90문제인지, 칸과 보기가 맞는지, 앞 문제와 겹치지 않는지
+// 두 학기로 나눈 사회와 과학: 학기마다 세 문제씩 나누어지고 모든 문제가 한 번씩 나오는지, 칸과 보기가 맞는지, 앞 문제와 겹치지 않는지
 const { MORE, LOOK } = window;
 for (const s of Object.values(MORE.subjects).flat()) {
   const [id, , rows] = s;
   const turns = MORE.turns[id];
   if (turns) {
-    if (turns.some((t) => t.length !== 90) || new Set(turns.flat()).size !== 180 || rows.length !== 180) say('학기', id, turns.map((t) => t.length), rows.length);
-    if (new Set(rows.map((r) => r[0])).size !== 180) say('되풀이', id);
+    if (turns.some((t) => t.length % 3 || t.length < 90) || turns.flat().length !== rows.length || new Set(turns.flat()).size !== rows.length) say('학기', id, turns.map((t) => t.length), rows.length);
+    if (new Set(rows.map((r) => r[0])).size !== rows.length) say('되풀이', id);
+    // 까닭 문제는 앞 문제의 그림을 다시 쓰기도 합니다. 같은 학기에서는 이레 넘게 떨어져야 합니다
+    turns.forEach((t, k) => t.forEach((i, p) => t.slice(p + 1).forEach((j, q) => {
+      const gap = Math.floor((p + 1 + q) / 3) - Math.floor(p / 3);
+      if (rows[i][5] && rows[i][5] === rows[j][5] && Math.min(gap, t.length / 3 - gap) < 7) say('가까운 날에 같은 그림', id, k + 1, rows[i][5], gap);
+    })));
     rows.forEach((r, i) => { if (r.slice(0, 5).some((x) => !x?.trim()) || new Set(r.slice(1, 4)).size !== 3) say('줄', id, i, r); });
   }
   // 정답이 늘 가장 길면 읽지 않고도 맞힙니다
