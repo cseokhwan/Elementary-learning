@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('706c3b1bda');
+(window.BUILD ??= []).push('e8f6b995ad');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -605,6 +605,7 @@
     const e = $(`#${id}-msg`);
     e.classList.toggle('is-good', kind === 'good');
     e.classList.toggle('is-miss', kind === 'miss');
+    e.classList.toggle('is-tell', kind === 'tell');
     const [, head, rest] = (kind && /^(.+?[.!?]) (.+)$/.exec(text)) || [];
     e.replaceChildren(...(head ? [make('strong', '', head), ' ', written('span', '', rest)] : worded(text)));
     // 작은 화면에서는 다음 단추가 아래에 가려지지 않게 올려 줍니다
@@ -1356,19 +1357,19 @@
     $('#sum').setAttribute('aria-label', `${aloud(a)} ${name} ${aloud(b)}`);
     // 딸기로 셀 수 있는 셈은 딸기를 함께 보여 줍니다
     const berries = !sum.tale && grade === 1 && a < 19 && b < 10;
-    $('#numbers').classList.toggle('numbers--four', !keypad() && grade < 4);
-    $('#numbers').classList.toggle('numbers--pad', grade > 3);
-    $('#numbers').setAttribute('aria-label', grade > 3 ? '답 쓰기' : '답 고르기');
+    $('#numbers').classList.toggle('numbers--four', !keypad() && grade < 2);
+    $('#numbers').classList.toggle('numbers--pad', grade > 1);
+    $('#numbers').setAttribute('aria-label', grade > 1 ? '답 쓰기' : '답 고르기');
     $('#math-berries').classList.toggle('berries--many', a + (op === '+' ? b : 0) > 9);
     $('#sum').classList.toggle('sum--long', a > 99 || (grade > 3 && !FRAC.test(`${a} ${b}`)));
     $('#sum').classList.toggle('sum--huge', grade > 3 && String(a).length + String(b).length > 4 && !FRAC.test(`${a} ${b}`));
-    $('#numbers').replaceChildren(...(grade > 3 ? [sumPad()] : options().map(numberKey)));
+    $('#numbers').replaceChildren(...(grade > 1 ? [sumPad()] : options().map(numberKey)));
     // 이야기로 된 셈은 식을 스스로 세우도록, 맞힌 뒤에 식을 보여 줍니다
     $('#sum').hidden = !!sum.tale;
     $('#math-tale').hidden = !sum.tale;
     $('#math-tale').replaceChildren(...worded(sum.tale ?? ''));
     drawStoryArt('math', sum.art);
-    playMsg('math', grade > 3 ? PAD_HELP[typesSum(sum)] : String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : sum.tale ? '이야기를 읽고 알맞은 식을 세워요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
+    playMsg('math', grade > 1 ? PAD_HELP[typesSum(sum)] : String(answer()).includes('⋯') ? '⋯ 뒤의 수는 나머지예요. 종이에 써서 풀어도 좋아요.' : sum.tale ? '이야기를 읽고 알맞은 식을 세워요.' : !berries ? '답을 눌러요. 종이에 써서 풀어도 좋아요.' : op === '-' ? '흐린 딸기는 빼고 세어요.' : '딸기를 모두 세어도 좋아요.');
     // 1학년은 딸기를 세고, 큰 수를 푸는 학년은 셈을 크게 봅니다
     if (!berries) $('#math-scene').append($('#sum')); else $('#math-sheet').prepend($('#sum'));
     const bunch = (n, gone = 0) => { const g = make('span', 'berries__bunch', ''); g.append(...Array.from({ length: n }, (_, i) => { const e = new Image(); e.src = 'images/s/snack-0.webp'; e.alt = ''; e.width = 256; e.height = 256; if (i >= n - gone) e.className = 'is-gone'; return e; })); return g; };
@@ -1559,9 +1560,10 @@
     sum = freshSum(op);
     drawSum();
   };
-  /* 4학년부터는 보기에서 고르지 않고 숫자판으로 답을 씁니다. 분수는 자연수, 분자, 분모 칸이 따로이고, 자연수끼리의 나눗셈은 몫과 나머지를 씁니다.
+  /* 2학년부터는 보기에서 고르지 않고 숫자판으로 답을 씁니다. 분수는 자연수, 분자, 분모 칸이 따로이고, 자연수끼리의 나눗셈은 몫과 나머지를 씁니다.
      on.right는 맞았을 때, on.miss는 틀렸을 때, on.say는 칸을 덜 채웠거나 크기는 같은데 꼴이 다를 때 부릅니다 */
-  const typesSum = (q) => (FRAC.test(`${q.a} ${q.b}`) ? 'frac' : typeof q.a === 'number' && typeof q.b === 'number' && q.op === '÷' ? 'left' : 'num');
+  // 3학년 1학기에는 나머지를 아직 배우지 않아 몫 칸만 둡니다
+  const typesSum = (q) => (FRAC.test(`${q.a} ${q.b}`) ? 'frac' : typeof q.a === 'number' && typeof q.b === 'number' && q.op === '÷' && (grade !== 3 || term() === 2 || String(work(q)).includes('⋯')) ? 'left' : 'num');
   const padOf = (q, on) => {
     const kind = typesSum(q);
     const right = String(work(q));
@@ -1629,7 +1631,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
     [...document.querySelectorAll('.pad')].find((x) => x.checkVisibility?.() ?? x.offsetParent)?.press(e);
   });
-  const PAD_HELP = { frac: '자연수가 없으면 앞 칸은 비워요.', left: '나머지가 없으면 비워 두어요.', num: '종이에 풀고 답을 써요.' };
+  const PAD_HELP = { frac: '자연수가 없으면 앞 칸은 비워요.', left: '나머지가 없으면 비워 두어요.', num: '숫자를 눌러 답을 써요. 종이에 풀어도 좋아요.' };
   const heard = (n) => (String(n).includes('⋯') ? n.split('⋯').flatMap((x, i) => [...(i ? ['나머지'] : []), ...inWords(Number(x))]) : inWords(n));
   // 맞힌 뒤에 하는 일. 보기를 고른 때와 숫자판으로 쓴 때가 같습니다
   const solved = (n) => {
@@ -1664,7 +1666,7 @@
     });
     return b;
   };
-  const sumPad = () => padOf(sum, { right: () => solved(answer()), miss: (m) => { wrongOn('math', sumKey()); seeTale(); playMsg('math', m, 'miss'); }, say: (m) => playMsg('math', m) });
+  const sumPad = () => padOf(sum, { right: () => solved(answer()), miss: (m) => { wrongOn('math', sumKey()); seeTale(); playMsg('math', m, 'miss'); }, say: (m) => playMsg('math', m, 'tell') });
   READ.math = () => talk(sum.tale ? [sum.tale] : [...inWords(sum.a), OPS[sum.op][1], ...inWords(sum.b), '얼마일까요?']);
   $('#math-next').addEventListener('click', () => { if (newDay()) return; newSum(); autoRead('math'); });
   document.querySelectorAll('input[name="op"]').forEach((r) => r.addEventListener('change', () => { picked = true; newSum(); autoRead('math'); }));
@@ -3234,11 +3236,11 @@
     $('#again-line').replaceChildren(...(q.line ? [...(q.id === 'math' ? drawn(q.line[0]) : [q.line[0]]), gap, q.line[1]] : []));
     playMsg('again', '');
     $('#again-next').hidden = true;
-    const types = !!q.sum && q.g > 3;
+    const types = !!q.sum && q.g > 1;
     $('#again-choices').classList.toggle('numbers--pad', types);
     if (types) {
       $('#again-choices').classList.remove('choices--rows');
-      $('#again-choices').replaceChildren(padOf(q.sum, { right: () => solvedAgain(q), miss: (m) => { wrongOn('again', againKey); playMsg('again', m, 'miss'); }, say: (m) => playMsg('again', m) }));
+      $('#again-choices').replaceChildren(padOf(q.sum, { right: () => solvedAgain(q), miss: (m) => { wrongOn('again', againKey); playMsg('again', m, 'miss'); }, say: (m) => playMsg('again', m, 'tell') }));
       playMsg('again', PAD_HELP[typesSum(q.sum)]);
       return;
     }

@@ -1,5 +1,5 @@
 // 실마리, 먼저 생각하기, 바꾸어 내는 다시 풀기
-const { chromium } = require('playwright');
+const { chromium } = require('./pad.js');
 let bad = 0;
 const ok = (n, c, x = '') => { if (!c) { bad += 1; console.log('실패', n, x); } };
 (async () => {
@@ -76,8 +76,9 @@ const ok = (n, c, x = '') => { if (!c) { bad += 1; console.log('실패', n, x); 
     const key = await p.evaluate(() => Object.entries(JSON.parse(localStorage.missed))[0]);
     ok(`${k} 기록 그대로`, key[0] === k, key);
     ok(`${k} 숫자 바뀜`, !now.includes(s.replace(/([+×÷])/, ' $1 ')), now.slice(0, 120));
-    for (let i = 0; i < 4; i += 1) await p.evaluate(() => { if (!document.querySelector('#again-choices .is-right')) document.querySelector('#again-choices .btn:not(:disabled)')?.click(); });
-    ok(`${k} 맞힘`, await p.locator('#again-choices .is-right').count() === 1 || !await p.locator('#again-choices .btn').count(), now.slice(0, 120));
+    await p.evaluate(() => window.solvePad?.());
+    for (let i = 0; i < 4; i += 1) await p.evaluate(() => { if (!document.querySelector('#again-choices .is-right, #again-choices .pad')) document.querySelector('#again-choices .btn:not(:disabled)')?.click(); });
+    ok(`${k} 맞힘`, await p.locator('#again-choices .is-right').count() > 0 || !await p.locator('#again-choices .btn').count(), now.slice(0, 120));
     await p.context().close();
   });
   // 국어와 수학의 실마리
@@ -96,8 +97,9 @@ const ok = (n, c, x = '') => { if (!c) { bad += 1; console.log('실패', n, x); 
     if (n && g < 4) {
       let sum = '';
       for (let i = 0; i < 8 && !sum; i += 1) {
-        await p.evaluate(() => document.querySelector('#numbers .btn:not(:disabled)').click());
-        if (await p.locator('#numbers .is-no').count()) sum = await text(p, '#math-msg');
+        const pad = await p.locator('#numbers .pad').count();
+        await p.evaluate(() => { const keys = [...document.querySelectorAll('#numbers .pad .btn')]; if (keys.length) { keys.find((x) => x.textContent === '0').click(); keys.at(-1).click(); } else document.querySelector('#numbers .btn:not(:disabled)').click(); });
+        if (pad || await p.locator('#numbers .is-no').count()) sum = await text(p, '#math-msg');
         else await p.evaluate(() => document.querySelector('#math-next')?.click());
       }
       ok(`수학 ${g}`, /^괜찮아요\./.test(sum) && sum.length > 14 && !/undefined|NaN/.test(sum), sum);

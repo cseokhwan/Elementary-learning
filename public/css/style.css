@@ -322,7 +322,7 @@ body[data-room] { background: var(--room); }
 .play .pad__keys .pad__more, .play .pad__keys .pad__ok { font-size: var(--text-lg); }
 .play .choices .pad__keys .btn { --stock: var(--room); --pen: transparent; min-height: 56px; padding: 0; font: 700 var(--text-3xl)/1.2 var(--font-display); }
 .play .choices .pad__keys .pad__more, .play .choices .pad__keys .pad__ok { font-size: var(--text-lg); }
-.play .pad__keys .pad__ok:not(:disabled) { --stock: var(--color-accent); --pen: transparent; color: var(--color-accent-ink); }
+.play .numbers .pad__keys .pad__ok:not(:disabled), .play .choices .pad__keys .pad__ok:not(:disabled) { --stock: var(--color-accent); --pen: transparent; color: var(--color-accent-ink); }
 /* the message stands above the boxes so a wrong answer is seen without scrolling */
 .play__sheet:has(.pad) > .say { order: -1; min-height: 1.5em; text-align: center; }
 .play__sheet:has(.pad) > .play__ask, .play__sheet:has(.pad) > .again__line { order: -2; }
@@ -386,6 +386,15 @@ body[data-room] { background: var(--room); }
   .more__word--long { padding-inline: var(--space-md); font-size: var(--text-2xl); }
   .quiz__big { font-size: var(--text-big); }
   .quiz__big--word { font-size: var(--text-word); }
+}
+/* 낮은 휴대폰에서도 숫자판의 ‘확인’이 아래 메뉴에 가리지 않게 줄입니다. 답 칸에 ‘답’이라고 적혀 있어 처음 안내는 숨깁니다 */
+@media (max-width: 40rem) and (max-height: 48rem) {
+  .play__sheet:has(.pad) { gap: var(--space-xs); padding-top: var(--space-sm); }
+  .play__sheet:has(.pad__line--num) > .say:not(.is-miss, .is-good, .is-tell) { display: none; }
+  .pad { gap: var(--space-xs); }
+  .pad__line { min-height: 52px; }
+  .pad__box { min-height: 48px; }
+  .play .choices .pad__keys .btn, .play .numbers .pad__keys .btn { min-height: 48px; }
 }
 /* 낮은 화면(토스 프론트 457x600)과 옆으로 눕힌 휴대폰 */
 @media (max-width: 40rem) and (max-height: 42rem) {
@@ -1569,4 +1578,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "706c3b1bda"; }
+:root { --build: "e8f6b995ad"; }
