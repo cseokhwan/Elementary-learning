@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="f62c61ce68">
+<meta name="build" content="c66a4ed67b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -143,6 +143,10 @@
     <a class="plate plate--report plate--pen js-only" id="study-pen" href="#pen" data-room="dictation">
       <img src="images/w/robot.webp" width="384" height="384" loading="lazy" alt="">
       <span><strong>생각 쓰기</strong><span id="study-pen-about">AI 글에서 틀린 곳을 찾고 내 생각을 써요</span></span>
+    </a>
+    <a class="plate plate--report plate--pen plate--hanja js-only" id="study-hanja" href="#hanja" data-room="trace" hidden>
+      <img src="images/j/trace.webp" width="384" height="384" loading="lazy" alt="">
+      <span><strong>한자 쓰기</strong><span id="study-hanja-about">하루에 세 글자, 낱말 속 뜻까지 알아요</span></span>
     </a>
     <div class="study__foot js-only">
       <p>국어와 수학을 끝내면 도장을 받아요. 다른 과목은 별을 하나씩 받아요.</p>
@@ -332,6 +336,7 @@
     </div>
     <div class="play__sheet">
       <p class="play__ask" id="trace-name"></p>
+      <div class="choices" id="trace-choices" role="group" aria-label="낱말 고르기" hidden></div>
       <p class="say" id="trace-msg" role="status"></p>
       <div class="play__do">
         <button class="btn" type="button" id="trace-show">쓰는 순서 보기</button>
@@ -1191,7 +1196,7 @@
   <div class="container foot">
     <p class="foot__line">오늘은 여기까지, 참&nbsp;잘했어요.</p>
     <a class="btn" href="#study">학습관으로 가기</a>
-    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini⁠로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
+    <p class="foot__small" data-credits>녹음한 음성: <a href="https://github.com/supertone-inc/supertonic">Supertonic 3</a>으로 만든 소리 (Supertone, MIT). 한자 획: Arphic Technology (<a href="licenses/ARPHICPL.TXT">Arphic Public License</a>). 로봇은 직접 만든 3D 그림. 과목, 메뉴, 설정, 낱말, 습관, 아이, 탈것, 동물, 바다와 공룡, 하늘과 자연, 맛있는 간식, 장난감과 놀이, 곤충과 작은 동물, 동화 나라, 마을 나들이, 붕붕 탈것 스티커 그림: Gemini⁠로 만든 그림. 글꼴: <a href="https://hangeul.naver.com/font">나눔스퀘어라운드</a> (NAVER, <a href="fonts/OFL.txt">OFL 1.1</a>).</p>
   </div>
 </footer>
 <script fetchpriority="high" src="js/more.js"></script>
@@ -1211,6 +1216,7 @@
 <script fetchpriority="high" src="js/see.js"></script>
 <script fetchpriority="high" src="js/tale.js"></script>
 <script fetchpriority="high" src="js/trace.js"></script>
+<script fetchpriority="high" src="js/hanja.js"></script>
 <script fetchpriority="high" src="js/cal.js"></script>
 <script fetchpriority="high" src="js/pen.js"></script>
 <script fetchpriority="high" src="js/app.js"></script>

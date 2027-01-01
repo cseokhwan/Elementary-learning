@@ -199,7 +199,16 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .trace__ink { stroke: var(--color-accent); stroke-width: 24; }
 .is-full .trace__road { stroke-width: 24; }
 .is-full .trace__ink { stroke-width: 16; }
-.is-right .trace__ink { stroke: var(--color-mint-deep); }
+.is-hanja .trace__road { stroke-width: 22; }
+.is-hanja .trace__ink { stroke-width: 13; }
+.is-busy .trace__road { stroke-width: 15; }
+.is-busy .trace__ink { stroke-width: 9; }
+.is-right .trace__ink, .is-ask .trace__ink { stroke: var(--color-mint-deep); }
+#trace-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#trace-choices[hidden] { display: none; }
+#trace-choices .btn { padding-inline: var(--space-2xs); }
+.is-ask .trace__box { width: min(100%, 15rem, 34svh); }
+
 #trace-dot circle { fill: var(--color-stamp); }
 #trace-dot[hidden] { display: none; }
 #trace-dot text { fill: var(--color-card); font: 700 18px var(--font-display); }
@@ -232,7 +241,7 @@ body[data-room] { background: var(--room); }
 .play__pic img[src*="/d/"] { max-width: 440px; }
 .play__bunny { position: absolute; left: 0; bottom: calc(-1 * var(--space-xs)); width: 112px; }
 .play:not(.has-bunny) .play__bunny { display: none; }
-.play__star { position: absolute; width: 44px; height: 44px; opacity: 0; }
+.play__star { pointer-events: none; position: absolute; width: 44px; height: 44px; opacity: 0; }
 .play__star--1 { left: 14%; top: 14%; }
 .play__star--2 { right: 8%; top: 32%; width: 56px; height: 56px; }
 .play__star--3 { right: 24%; top: 4%; width: 32px; height: 32px; }
@@ -1257,6 +1266,7 @@ select.field { width: auto; }
 /* 생각 쓰기 */
 .plate--pen { margin-top: var(--space-md); background: var(--color-room-dictation); }
 /* 오늘의 한 문제 */
+.plate--hanja { margin-top: var(--space-sm); background: var(--color-room-trace); }
 .plate--one { background: var(--color-room-math); }
 .plate--one + .plate--pen { margin-top: var(--space-sm); }
 .one__head h3 { min-width: 0; text-wrap: balance; }
@@ -1604,4 +1614,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "f62c61ce68"; }
+:root { --build: "c66a4ed67b"; }
