@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('369595bff1');
+(window.BUILD ??= []).push('a6410cc36b');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -3865,11 +3865,49 @@
     li.append(body);
     return [li, all.length ? `${NUM[all.indexOf(q.right)]} ${q.right}` : q.right];
   };
+  // 한자 칸: 큰 칸은 획순 숫자가 든 본보기, 다음 세 칸은 흐린 글자, 나머지는 빈칸입니다
+  const hanjaCell = (lines, kind) => {
+    const box = svg('svg', { viewBox: '0 0 300 300', class: `sheet__han is-${kind}`, 'aria-hidden': 'true' });
+    box.append(svg('path', { class: 'sheet__cross', d: 'M150 0V300M0 150H300' }));
+    if (kind !== 'empty') lines.forEach((l) => box.append(svg('path', { class: 'sheet__stroke', d: dOf(l) })));
+    if (kind === 'model') {
+      const put = [];
+      lines.forEach((l, i) => {
+        // 숫자는 획이 시작하는 곳의 바깥쪽에 두고, 먼저 놓은 숫자와 겹치면 둘레를 돌며 빈 곳을 찾습니다
+        const [x, y] = l[0].map((v) => v * 3);
+        const back = Math.atan2(y - l[1][1] * 3, x - l[1][0] * 3);
+        const spots = [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4].flatMap((t) => [17, 25].map((d) => [x + d * Math.cos(back + t), y + d * Math.sin(back + t)])).map(([u, v]) => [Math.min(290, Math.max(10, u)), Math.min(290, Math.max(10, v))]);
+        const room = ([u, v]) => Math.min(60, ...put.map(([c, d]) => Math.hypot(c - u, d - v))) + Math.min(20, ...lines.flatMap((m) => dots(m)).map(([c, d]) => Math.hypot(c * 3 - u, d * 3 - v)));
+        const at = spots.reduce((m, q) => (room(q) > room(m) + 4 ? q : m));
+        put.push(at);
+        const no = svg('text', { x: at[0].toFixed(0), y: at[1].toFixed(0), 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+        no.textContent = i + 1;
+        box.append(no);
+      });
+    }
+    return box;
+  };
+  const sheetHanja = (row) => {
+    const [, name, , words, others, packed] = row;
+    const lines = hanjaLines(packed);
+    const right = words.split(' ')[0];
+    const all = shuffle([right, ...others.split(' ')]);
+    const li = make('li', '', '');
+    const body = make('div', '', '');
+    const cells = make('div', 'sheet__hans', '');
+    cells.append(...['model', 'pale', 'pale', 'pale', 'empty', 'empty', 'empty', 'empty', 'empty'].map((k) => hanjaCell(lines, k)));
+    const pick = make('p', 'sheet__pick', '');
+    pick.append(...all.map((c, i) => make('span', '', `${NUM[i]} ${c}`)));
+    body.append(make('p', 'sheet__line', `${name}, ${lines.length}획`), cells, make('p', 'sheet__ask', hanjaAsk(row)), pick);
+    li.append(body);
+    return [li, `${NUM[all.indexOf(right)]} ${right}`];
+  };
   const drawSheet = () => {
     const first = !sheetSums.length || sheetSums.grade !== grade;
     if (first) { newSheetSums(); sheetSums.grade = grade; }
     const wrongs = Object.entries(dict('missed')).filter(([k, m]) => Array.isArray(m) && m[0] < GAPS.length && itemOf(k)?.g === grade).sort((a, b) => a[1][1].localeCompare(b[1][1])).slice(0, 6).map(([k]) => itemOf(k));
     $('#print-again').hidden = !wrongs.length;
+    $('#print-hanja').hidden = !hasHanja();
     // 학년마다 다른 과목을 고를 수 있게 넣습니다
     if ($('#print-pick').dataset.of !== String(grade)) {
       $('#print-pick').dataset.of = grade;
@@ -3907,6 +3945,7 @@
       add(x.name, items.some((q) => q.story) ? 'sheet__one' : 'sheet__two', items.map((q, i) => sheetItem(q.story && items[i - 1]?.story?.join() === q.story.join() ? { ...q, story: null } : q)));
     });
     if (wrongs.length && on('again')) add('틀렸던 문제', 'sheet__two', wrongs.map(sheetItem));
+    if (hasHanja() && on('hanja')) add('한자 쓰기', 'sheet__one', Array.from({ length: DAILY_MORE }, (_, i) => sheetHanja(window.HANJA[grade][(dayNo() * DAILY_MORE + i) % window.HANJA[grade].length])), '큰 칸의 숫자 차례대로 써요. 흐린 글자를 따라 쓴 다음 빈칸에 혼자 써 봐요.');
     if (on('dictation')) {
       add('받아쓰기', 'sheet__dict', Array.from({ length: DAILY_DICT }, (_, i) => {
         const li = make('li', '', '');

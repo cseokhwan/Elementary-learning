@@ -762,6 +762,25 @@ body[data-room] { background: var(--room); }
 .diary--words .diary__two { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
 .diary--words .diary__draw { order: 2; }
 .diary--words .diary__write .btn + .btn { margin-top: var(--space-xs); }
+@media (min-width: 60.01rem) {
+  .diary--words .diary__two { max-width: none; }
+  .diary--words .diary__write:has(#topic:not([hidden])) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--space-lg); align-items: start; }
+  .diary--words .diary__write:has(#topic:not([hidden])) > * { grid-column: 2; }
+  .diary--words .diary__write > #topic:not([hidden]) { grid-column: 1; grid-row: 1 / span 8; margin: 0; padding: var(--space-lg); }
+  .diary--words .diary__draw { max-width: 44rem; }
+  /* 습관: 이번 주와 바로가기를 왼쪽 카드 아래 빈자리에 둡니다 */
+  #habit .desk { grid-template-rows: auto auto auto 1fr; gap: var(--space-md) var(--space-lg); }
+  #habit .stamp__side { display: contents; }
+  #habit .now { position: relative; top: 0; grid-area: 1 / 1 / span 2; align-self: stretch; }
+  #habit .stamp__side > :first-child { grid-area: 1 / 2; }
+  #habit .bonus { grid-area: 2 / 2 / span 3; align-self: start; }
+  #habit .plate--week { grid-area: 3 / 1; }
+  #habit .habit__more { grid-area: 4 / 1; align-self: start; }
+  #habit .stamp__side > * { margin: 0; }
+}
+@media (min-width: 60.01rem) and (max-width: 75rem) {
+  #habit .habit__more { grid-template-columns: minmax(0, 1fr); }
+}
 .diary__old { margin-top: var(--space-xl); }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-md); margin: var(--space-sm) 0; padding: 0; list-style: none; }
 .shelf button { display: grid; gap: var(--space-2xs); width: 100%; padding: 0; border: 0; background: none; color: var(--color-ink); font: 400 var(--text-md)/1.4 var(--font-body); text-align: left; cursor: pointer; }
@@ -1265,6 +1284,14 @@ select.field { width: auto; }
 .sheet__one li::before { line-height: 2rem; }
 .sheet__cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); flex: 1; max-width: calc(var(--cols) * 64px); padding: 1px 0 0 1px; }
 .sheet__cells span { aspect-ratio: 1; margin: -1px 0 0 -1px; border: 1px solid var(--color-accent-2); }
+.sheet__one li:has(.sheet__hans) > div { flex: 1; }
+.sheet__hans { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2xs); max-width: 40rem; margin-block: var(--space-2xs) var(--space-xs); }
+.sheet__han { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--color-accent-2); }
+.sheet__han.is-model { grid-area: 1 / 1 / span 2 / span 2; }
+.sheet__cross { fill: none; stroke: var(--color-edge); stroke-width: 2; stroke-dasharray: 8 8; }
+.sheet__stroke { fill: none; stroke: var(--color-ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.is-pale .sheet__stroke { stroke: var(--color-edge); }
+.sheet__han text { fill: var(--color-stamp); font: 700 19px/1 var(--font-body); }
 .sheet__answers { margin-top: var(--space-xl); border-top: 1px dashed var(--color-muted); }
 .sheet__answers ol { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); }
 .sheet .sheet__answers li::before { margin-right: var(--space-2xs); min-width: 0; }
@@ -1366,6 +1393,7 @@ select.field { width: auto; }
   [data-tab="print"] .sheet__sums li { min-height: 17mm; }
   [data-tab="print"] .sheet__part:has(.sheet__dict) { break-inside: avoid; }
   [data-tab="print"] .sheet h3 { break-after: avoid; }
+  [data-tab="print"] .sheet__hans { max-width: 29rem; }
   [data-tab="print"] .sheet__answers { margin: 0; border: 0; break-before: page; }
 }
 
@@ -1622,4 +1650,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "369595bff1"; }
+:root { --build: "a6410cc36b"; }
