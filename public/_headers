@@ -11,3 +11,10 @@
 
 /sounds/*
   Cache-Control: public, max-age=3600
+
+# 설명서를 저장할 때의 이름: 학습도움 화면설명.pdf, 학습도움 설치설명.pdf
+/guide/screens.pdf
+  Content-Disposition: inline; filename="screens.pdf"; filename*=UTF-8''%ED%95%99%EC%8A%B5%EB%8F%84%EC%9B%80%20%ED%99%94%EB%A9%B4%EC%84%A4%EB%AA%85.pdf
+
+/guide/install.pdf
+  Content-Disposition: inline; filename="install.pdf"; filename*=UTF-8''%ED%95%99%EC%8A%B5%EB%8F%84%EC%9B%80%20%EC%84%A4%EC%B9%98%EC%84%A4%EB%AA%85.pdf
