@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('404e47b6b3');
+(window.BUILD ??= []).push('0b1aaf563b');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -3045,7 +3045,8 @@
   const LAST_YEAR = Math.max(...Object.keys(HOLIDAYS));
   const holiday = (s) => (HOLIDAYS[s.slice(0, 4)] ?? (s.slice(0, 4) > LAST_YEAR ? ALWAYS : {}))[s.slice(5)] ?? '';
   const eventsOf = (id) => { const v = store.get('events', [], id); return Array.isArray(v) ? v.filter((e) => e && typeof e.t === 'string' && isDay(e.d)) : []; };
-  const falls = (e, s) => e.d === s || (s > e.d && ((e.r === 'w' && dateOf(e.d).getDay() === dateOf(s).getDay()) || (e.r === 'y' && e.d.slice(5) === s.slice(5))));
+  // 2월 29일에 태어난 아이의 생일은 29일이 없는 해에 28일에 보여 줍니다
+  const falls = (e, s) => e.d === s || (s > e.d && ((e.r === 'w' && dateOf(e.d).getDay() === dateOf(s).getDay()) || (e.r === 'y' && (e.d.slice(5) === s.slice(5) || (e.d.endsWith('-02-29') && s.endsWith('-02-28') && later(s, 1).endsWith('-03-01'))))));
 
   // 준비 목록의 날짜를 입학하는 해에 맞춥니다. 앞에 -가 있으면 입학 전해, +가 있으면 다음 해입니다
   const prepOf = (year, id = kid) => {
@@ -3216,7 +3217,7 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//el-school//calendar//KO', 'CALSCALE:GREGORIAN', ...all.flatMap((e) => [
       'BEGIN:VEVENT', `UID:${e.kid}-${e.id}@el-school`, `DTSTAMP:${stamp}`,
       ...(e.h ? [`DTSTART:${flat(e.d)}T${e.h.replace(':', '')}00`, 'DURATION:PT1H'] : [`DTSTART;VALUE=DATE:${flat(e.d)}`, `DTEND;VALUE=DATE:${flat(later(e.d, 1))}`]),
-      ...(e.r ? [`RRULE:FREQ=${e.r === 'w' ? 'WEEKLY' : 'YEARLY'}`] : []),
+      ...(e.r ? [`RRULE:FREQ=${e.r === 'w' ? 'WEEKLY' : e.d.endsWith('-02-29') ? 'YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'YEARLY'}`] : []),
       `SUMMARY:${text(e.who ? `${e.who}: ${e.t}` : e.t)}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text(e.t)}`, `TRIGGER:${e.h ? '-PT1H' : '-PT15H'}`, 'END:VALARM', 'END:VEVENT',
     ]), 'END:VCALENDAR', ''].map(fold).join('\r\n');
@@ -4049,7 +4050,11 @@
     // 다섯 문제는 넘게 풀어야 어려워하는지 볼 수 있습니다
     const enough = marks.filter((x) => x.n >= 5 && x.k !== 'again').sort((a, b) => a.rate - b.rate);
     const [low] = enough;
-    $('#report-tip').textContent = !low ? (marks.length ? '과목마다 다섯 문제 넘게 풀면 도울 점을 알려 드려요.' : '아직 보여 드릴 기록이 없어요.') : low.rate < 0.8 ? `${josa(NAME_OF[low.k], '을', '를')} 가장 어려워해요. ${TIPS[low.k] ?? '맞힌 뒤에 “왜 그게 답이야?” 하고 물어보고, 자기 말로 설명하게 해 주세요.'}` : '과목마다 고르게 잘 풀고 있어요. 지금처럼 해도 좋아요.';
+    // 차이가 5%도 안 나면 하나만 짚지 않습니다
+    const near = enough.filter((x) => x.rate - low.rate < 0.05);
+    const ask = '맞힌 뒤에 “왜 그게 답이야?” 하고 물어보고, 자기 말로 설명하게 해 주세요.';
+    const weak = () => (near.length > 2 ? `여러 과목을 비슷하게 어려워해요. 하루에 한 과목씩 골라, ${ask}` : near.length === 2 ? `${josa(NAME_OF[low.k], '과', '와')} ${josa(NAME_OF[near[1].k], '을', '를')} 가장 어려워해요. ${ask}` : `${josa(NAME_OF[low.k], '을', '를')} 가장 어려워해요. ${TIPS[low.k] ?? ask}`);
+    $('#report-tip').textContent = !low ? (marks.length ? '과목마다 다섯 문제 넘게 풀면 도울 점을 알려 드려요.' : '아직 보여 드릴 기록이 없어요.') : low.rate < 0.8 ? weak() : '과목마다 고르게 잘 풀고 있어요. 지금처럼 해도 좋아요.';
     const wrongs = Object.entries(dict('missed')).filter(([, m]) => Array.isArray(m) && m[0] < GAPS.length).sort((a, b) => b[1][2] - a[1][2]).map(([k, m]) => [itemOf(k), m]).filter(([q]) => q).slice(0, 8);
     const t = iso(now);
     $('#report-wrongs').replaceChildren(...(wrongs.length ? wrongs.map(([q, m]) => {
@@ -5099,6 +5104,7 @@
     busy: '너무 자주 눌렀어요. 1분 뒤에 다시 해 주세요.',
     unlinked: '연결이 끊겼어요. 기록은 이 기기에 그대로 있어요.',
     net: '인터넷에 연결되지 않았어요. 잠시 뒤에 다시 해 주세요.',
+    big: '기록이 너무 많아 함께 모으지 못했어요. 기록은 이 기기에 그대로 있어요.',
     store: '이 브라우저는 저장을 막아 두어 연결할 수 없어요.',
   };
   const kind = () => {
@@ -5362,6 +5368,7 @@
     busy = false;
     if (link !== mine) return;
     if (r.error === 'unlinked') { forget(WHY.unlinked); return; }
+    if (r.error === 'big') tell(WHY.big);
     if (r.error || !r.data?.kids) return;
     const same = JSON.stringify(devices) === JSON.stringify(r.devices);
     devices = r.devices;

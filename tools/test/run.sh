@@ -7,7 +7,7 @@
 # fam과 move는 기기 연결을 시험하므로 wrangler를 8787, 8788번에 따로 띄웁니다. playwright가 있어야 합니다.
 export LC_ALL=C.UTF-8
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd); mkdir -p "$here/out"; cd "$here/out" || exit 1
-all=(glyph isle broken monkey pics pen seal paper safe mix term study hear dictsnd trace sums head talk step ag bs up chk30 n30 fit30 think prep cal dy diary older keep inst screens tab zoom slow sites see clue kids one spell hanja:0 hanja:1 hanja:2 hanja:3 hanja:4 hanja:5 kinds:0 kinds:1 kinds:2 kinds:3 kinds:4 kinds:5 kinds:6 kinds:7 kinds:8 study+ talk+ sums+ dictsnd+ paper+ chk30+ n30+ fit30+ fam move)
+all=(glyph isle broken monkey pics pen seal paper safe mix term study hear dictsnd trace sums head talk step ag bs up chk30 n30 fit30 think prep cal dy diary older keep inst screens tab zoom long slow sites see clue kids one spell hanja:0 hanja:1 hanja:2 hanja:3 hanja:4 hanja:5 kinds:0 kinds:1 kinds:2 kinds:3 kinds:4 kinds:5 kinds:6 kinds:7 kinds:8 study+ talk+ sums+ dictsnd+ paper+ chk30+ n30+ fit30+ fam move)
 [ $# -gt 0 ] && all=("$@")
 pids=()
 stop() { for p in "${pids[@]}"; do kill -- "-$p" 2>/dev/null || kill "$p" 2>/dev/null; done; }

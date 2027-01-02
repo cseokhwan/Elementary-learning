@@ -94,7 +94,9 @@ export class Pair extends DurableObject {
   async alarm() { await this.ctx.storage.deleteAll(); }
 }
 
-const STATUS = { unlinked: 401, gone: 404, code: 404, full: 409, bad: 400, busy: 429 };
+// 아이 여섯이 여섯 해 동안 쓴 기록이 110만 자쯤입니다. 저장소는 값 하나에 8MB까지 받습니다
+const MAX_TEXT = 2_000_000;
+const STATUS = { big: 413, unlinked: 401, gone: 404, code: 404, full: 409, bad: 400, busy: 429 };
 const reply = (body) => Response.json(body, { status: body.error ? STATUS[body.error] : 200, headers: { 'cache-control': 'no-store' } });
 
 const api = async (request, env, action) => {
@@ -103,7 +105,7 @@ const api = async (request, env, action) => {
   if (['start', 'join'].includes(action) && !(await env.JOIN_LIMIT.limit({ key: ip })).success) return { error: 'busy' };
 
   const text = await request.text();
-  if (text.length > 500_000) return { error: 'bad' };
+  if (text.length > MAX_TEXT) return { error: 'big' };
   let body;
   try { body = JSON.parse(text); } catch { return { error: 'bad' }; }
   if (!body || typeof body !== 'object') return { error: 'bad' };
