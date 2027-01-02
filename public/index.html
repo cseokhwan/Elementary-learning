@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="유리그릇에 담긴 딸기와 글자 딸, 그 옆의 빈칸. 빈칸에 들어갈 글자는?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#daeefe">
-<meta name="build" content="ebead8e77c">
+<meta name="build" content="636af39abb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="images/app-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/app-192.png">
@@ -30,6 +30,10 @@
 <link rel="preload" href="css/base.css" as="style">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js');
+// 다 불러오기 전에 고른 학년과 누른 이름 단추를 적어 두면 app.js가 이어서 합니다
+window.EARLY = {};
+document.addEventListener('change', function (e) { if (window.EARLY && e.target.id === 'grade') window.EARLY.grade = Number(e.target.value); }, true);
+document.addEventListener('click', function (e) { if (window.EARLY && e.target.closest('#who-open')) window.EARLY.who = true; }, true);
 // 주소가 가리키는 화면을 처음부터 그립니다. 다 불러오면 app.js가 이 줄을 지웁니다
 (function () { var id = location.hash.slice(1); if (!/^[a-z][a-z-]*$/.test(id)) id = 'study'; if (/-[a-f]$/.test(id) || id === 'life') id = 'more'; var s = document.createElement('style'); s.id = 'first'; s.textContent = 'main > section:not(#' + id + '), ' + (id === 'sites' ? '.none' : 'footer') + ' { display: none; }'; if (id !== 'study') { s.textContent += ' main > section { visibility: hidden; }'; setTimeout(function () { s.remove(); }, 5000); } document.head.append(s); document.documentElement.dataset.tab = id; }());</script>
 </head>

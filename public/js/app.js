@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('ebead8e77c');
+(window.BUILD ??= []).push('636af39abb');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -5111,7 +5111,7 @@
   const call = async (action, body = {}) => {
     try {
       const text = JSON.stringify({ link, ...body });
-      const r = await fetch(`api/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text, keepalive: text.length < 20000 });
+      const r = await fetch(`api/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text, keepalive: text.length < 20000, signal: AbortSignal.timeout?.(20000) });
       return await r.json();
     } catch { return { error: 'net' }; }
   };
@@ -5580,4 +5580,9 @@
     } catch (e) { if (e.name !== 'AbortError') note('주소를 직접 적어 주세요.'); }
   });
   showInstall();
+  // 다 불러오기 전에 누른 것을 이어서 합니다
+  const early = window.EARLY ?? {};
+  window.EARLY = null;
+  if (early.grade && early.grade !== grade) toGrade(early.grade);
+  if (early.who) $('#who-open').click();
 })();
