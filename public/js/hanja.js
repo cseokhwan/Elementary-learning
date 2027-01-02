@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('636af39abb');
+(window.BUILD ??= []).push('404e47b6b3');
 /* 한자 쓰기. 급수마다 [한자, 뜻과 소리, 뜻, 그 뜻이 든 낱말(첫째가 답), 보기 낱말, 획]. tools/hanja/build.py가 만듭니다.
    획의 모양은 Arphic Technology의 글꼴에서 온 것입니다 (Arphic Public License, licenses/ARPHICPL.TXT) */
 window.HANJA = {

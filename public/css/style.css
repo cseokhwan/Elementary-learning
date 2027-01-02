@@ -1619,6 +1619,32 @@ select.field { width: auto; }
   :is(#habit, #ready) .todo--cards .todo__pic { width: 64px; height: 64px; }
   :is(#habit, #ready) .todo--cards label:has(:checked)::after { top: 22px; left: 22px; }
 }
+/* 글자를 크게 키웠거나 화면을 확대한 휴대폰: 겹치거나 잘리는 대신 줄을 바꿉니다 */
+@media screen and (max-width: 19.99rem) {
+  .play__row, .cal__head { flex-wrap: wrap; }
+  .play__no { flex-basis: 100%; margin: 0; text-align: left; }
+  .play__no br { display: none; }
+  .cal__head h2 { flex-basis: 100%; }
+  .cal__head #cal-today { margin-right: auto; }
+  .nav nav { padding-inline: 0; }
+  .nav nav a { flex: 1 1 0; min-width: 0; padding-inline: 0; font-size: var(--text-sm); }
+  .play .pad__keys .pad__more, .play .choices .pad__keys .pad__more { font-size: var(--text-sm); }
+  .whole { white-space: normal; overflow-wrap: anywhere; }
+  .places li { grid-template-columns: 56px minmax(0, 1fr); }
+  .places li > * { grid-column: 1 / -1; }
+  .places li > img { grid-column: 1; width: 56px; height: 56px; }
+  .places li > img + div { grid-column: 2; }
+  .places h4 { font-size: var(--text-lg); overflow-wrap: anywhere; }
+  .play .choices .btn { padding-inline: var(--space-3xs); letter-spacing: -0.02em; }
+  #trace #hanja-lv { flex-wrap: wrap; }
+  .link__row { flex-wrap: wrap; }
+  .link__row input { flex: 1 0 100%; }
+  .pad__keys:not(.pad__keys--two) :is(.pad__more:not(.pad__more + .pad__more), .pad__ok) { grid-column: span 2; }
+  #trace #hanja-lv label { flex: 1 0 30%; }
+  .cal__days .day { padding-inline: 0; }
+  .btn, .turn { white-space: normal; overflow-wrap: break-word; }
+  .play .choices .pad__keys .pad__more { word-break: keep-all; overflow-wrap: normal; }
+}
 /* 옆으로 눕힌 휴대폰: 그림과 문제가 한 화면에 들어오게 줄입니다 */
 @media (min-width: 40.01rem) and (max-height: 30rem) {
   .tabs main > section { padding-block: var(--space-md) var(--space-lg); }
@@ -1697,4 +1723,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "636af39abb"; }
+:root { --build: "404e47b6b3"; }
