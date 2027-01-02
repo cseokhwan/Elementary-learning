@@ -576,11 +576,16 @@ body[data-room] { background: var(--room); }
 /* 도장: 학습관처럼 큰 그림 카드와 파스텔 칸으로 보여 줍니다 */
 .stamp { padding-block: var(--space-lg) var(--section-gap); }
 .stamp .desk { margin-top: 0; }
-.stamp__pic { grid-template-columns: auto auto; justify-content: center; gap: var(--space-md); min-height: 260px; }
-.now__pic.stamp__pic img { width: 168px; height: 168px; }
+.now__pic.stamp__pic { position: relative; flex: none; display: block; min-height: 0; padding: 0; aspect-ratio: 1.18; }
+.now__pic.stamp__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: none; }
+.isle { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.stamp__pic .seal { position: absolute; z-index: var(--z-base); right: var(--space-sm); bottom: var(--space-sm); width: 104px; margin: 0; border-width: 4px; font-size: var(--text-lg); }
+.isle__next { color: var(--color-ink-2); }
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  #stamp .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+}
 .seal { display: grid; place-items: center; align-content: center; width: 200px; aspect-ratio: 1; border: 6px double var(--color-stamp); border-radius: 50%; background: var(--color-card); color: var(--color-stamp); font: 700 var(--text-4xl)/1.25 var(--font-display); text-align: center; white-space: nowrap; transform: rotate(-9deg); }
 .seal[hidden] { display: none; }
-.seal--soon { border: 3px dashed var(--color-rule); color: var(--color-ink-2); }
 .stamp__left { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-md); margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
 .stamp__left[hidden] { display: none; }
 .stamp__left .room__bar { margin-top: 0; padding-top: var(--space-2xs); }
@@ -1450,10 +1455,7 @@ select.field { width: auto; }
   .nav nav img { display: block; }
   .band--ink { padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); }
   section[id] { scroll-margin-top: var(--space-xl); }
-  .stamp__pic { min-height: 0; padding: var(--space-sm); }
-  .now__pic.stamp__pic img { width: 100px; height: 100px; }
-  .seal { width: 112px; border-width: 5px; font-size: var(--text-xl); }
-  .seal--soon { border-width: 2px; }
+  .stamp__pic .seal { width: 92px; font-size: var(--text-md); }
   .stamp__side { gap: var(--space-sm); }
   .plate { padding: var(--space-md); }
   .plate h3 { font-size: var(--text-xl); }
@@ -1606,7 +1608,7 @@ select.field { width: auto; }
   .now__pic::before { left: calc(50% - var(--spark, 140px)); top: 20%; }
   .now__pic::after { left: calc(50% + var(--spark, 140px) - 20px); top: 58%; width: 16px; height: 16px; animation-delay: -1.8s; }
   .now__pic.stamp__pic::before, .now__pic.stamp__pic::after { content: none; }
-  .now__pic.stamp__pic img { transform-origin: 50% 100%; animation: art-press 0.5s ease-out; }
+  .now__pic.stamp__pic img.is-new { animation: isle-in 1.2s 0.5s var(--ease-out) backwards; }
   .hi__face { transform-origin: 50% 90%; animation: art-nod 5.4s ease-in-out infinite; }
   .hi__arm { transform-origin: 36% 71%; animation: art-wave 4.8s ease-in-out infinite; }
   .hi__blink { animation: art-blink 4.8s linear infinite; }
@@ -1640,7 +1642,7 @@ select.field { width: auto; }
   .nav nav a[aria-current] img { animation: art-pop 0.45s ease-out; }
 }
 @keyframes art-float { 50% { transform: translateY(-6px) rotate(3deg); } }
-@keyframes art-press { 0% { transform: translateY(-14px) rotate(-6deg); } 55% { transform: scale(1.05, 0.93); } 100% { transform: none; } }
+@keyframes isle-in { from { opacity: 0; } }
 @keyframes art-spark { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
 @keyframes art-nod { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(-9deg); } 76%, 92% { transform: rotate(9deg); } }
 @keyframes art-wave { 0%, 45%, 100% { transform: none; } 6%, 20%, 34% { transform: rotate(15deg); } 13%, 27% { transform: rotate(-4deg); } }
@@ -1656,4 +1658,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "f8365e8506"; }
+:root { --build: "6eab2b0e53"; }

@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('f8365e8506');
+(window.BUILD ??= []).push('6eab2b0e53');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -558,7 +558,7 @@
   const autoRead = (x) => { if (listening && READ[x] && document.documentElement.dataset.tab === x && !$(`${HEARD[x]} .is-right`)) READ[x](); };
 
   // 아이마다 따로 두는 기록. 첫째 아이는 예전부터 쓰던 이름 그대로, 다른 아이는 앞에 번호를 붙여 저장합니다
-  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'one', 'ones', 'newYear', 'level', 'levelAt', 'hanjaLv', 'hanjaLvAt', 'hanjaNow', 'hanja'];
+  const MINE = ['words', 'lines', 'terms', 'ready', 'readyAt', 'habits', 'habitDays', 'daily', 'stamps', 'grade', 'gradeAt', 'made', 'earned', 'stuck', 'bonus', 'shown', 'robotDay', 'plan', 'planAt', 'gift', 'giftAt', 'cheer', 'cheerAt', 'asked', 'name', 'nameAt', 'events', 'eventsGone', 'pre', 'preDates', 'preDatesAt', 'missed', 'log', 'leaves', 'sums', 'think', 'pen', 'pens', 'one', 'ones', 'newYear', 'level', 'levelAt', 'hanjaLv', 'hanjaLvAt', 'hanjaNow', 'hanja', 'isle'];
   const place = (k, id) => (id === 'first' || !MINE.includes(k) ? k : `${id}:${k}`);
   const store = {
     get(k, d, id = kid) { try { return JSON.parse(localStorage.getItem(place(k, id))) ?? d; } catch { return d; } },
@@ -675,7 +675,6 @@
     const got = stamps.has(daily.day);
     const who = kids.length > 1 || calledBy(kid) ? `${josa(nameOf(me()), '은', '는')} ` : '';
     $('#seal').hidden = !got;
-    $('#seal-gap').hidden = got;
     $('#stamp-msg').textContent = got ? '오늘 공부 끝! 도장과 별 3개를 받았어요.' : '다 풀면 도장과 별 3개를 받아요.';
     $('#stamp-left').hidden = got;
     $('#stamp-left').replaceChildren(...[['국어', words.length, DAILY_WORDS], ['수학', sums, DAILY_SUMS]].map(([name, n, of]) => {
@@ -998,7 +997,47 @@
     putSeal($('#study-hanja'), moreDone('hanja'));
     [['pen', '#study-pen'], ['diary', '#study-diary'], ['diary', '#diary-open'], ['diary', '#diary > .now']].forEach(([id, at]) => putSeal($(at), bonus.done.includes(id)));
   };
+  /* 우리 마을 섬: 오늘 끝낸 것만큼 살아납니다. 그림은 네 가지가 있고 없고를 모두 구워 둔 것입니다 (tools/isle) */
+  const isleParts = () => {
+    const own = hubRows().filter(([id]) => id !== 'again');
+    const over = own.map(([id, , , n, of]) => [id, n >= of]);
+    const rest = over.filter(([id]) => id !== 'word' && id !== 'math');
+    const left = rest.filter(([, on]) => !on).length;
+    return [
+      [over[0][1], '매화가 피었어요', '국어를 끝내면 매화가 피어요.'],
+      [over[1][1], '연못에 물이 찼어요', '수학을 끝내면 연못에 물이 차요.'],
+      [!left, '꽃밭이 생겼어요', left < rest.length ? `${left}과목만 더 끝내면 꽃밭이 생겨요.` : '다른 과목도 모두 끝내면 꽃밭이 생겨요.'],
+      [list('habitDays').has(today()), '등불이 켜졌어요', '오늘 습관을 모두 해내면 등불이 켜져요.'],
+    ];
+  };
+  const islePic = (name) => { const i = new Image(944, 800); i.src = `images/isle/${name}.webp`; i.alt = ''; return i; };
+  let isleNow = '';
+  const drawIsle = () => {
+    const parts = isleParts();
+    const on = parts.filter(([x]) => x);
+    const bits = parts.map(([x]) => Number(x)).join('');
+    const name = on.length === 4 ? 'night' : bits;
+    $('#isle-next').textContent = parts.find(([x]) => !x)?.[2] ?? '모두 해내서 섬에 달이 떴어요.';
+    $('#isle').setAttribute('aria-label', `한옥이 있는 우리 마을 섬. ${on.length ? `${on.map((x) => x[1]).join(', ')}.` : '아직 조용해요.'}`);
+    // 도장 화면을 열었을 때만 그림을 받습니다
+    if (document.documentElement.dataset.tab !== 'stamp' || $('#stamp').hidden) return;
+    const seen = dict('isle');
+    const was = seen.day === today() ? seen.name : '0000';
+    if (isleNow === `${kid}:${name}`) return;
+    isleNow = `${kid}:${name}`;
+    store.set('isle', { day: today(), name });
+    const fresh = islePic(name);
+    // 지난번에 본 모습에서 새 모습으로 서서히 바뀝니다
+    if (was === name) { $('#isle').replaceChildren(fresh); return; }
+    const old = islePic(was);
+    fresh.className = 'is-new';
+    fresh.addEventListener('animationend', () => { old.remove(); fresh.className = ''; }, { once: true });
+    const mine = isleNow;
+    $('#isle').replaceChildren(old);
+    Promise.all([old, fresh].map((i) => i.decode().catch(() => {}))).then(() => { if (isleNow === mine) $('#isle').append(fresh); });
+  };
   const drawHub = () => {
+    drawIsle();
     const rows = hubRows();
     const own = rows.filter(([id]) => id !== 'again');
     const ends = own.filter(([, , , n, of]) => n >= of).length;
@@ -2623,6 +2662,7 @@
     store.set('habits', { day, done, at: habitAt });
     if (done.length === habits.length) fullDays.add(day); else fullDays.delete(day);
     store.set('habitDays', [...fullDays]);
+    drawIsle();
     showHabits(act);
   };
   $('#habit-list').addEventListener('change', (e) => {
@@ -4989,6 +5029,7 @@
     if (shown.id === 'again') openAgain();
     if (shown.id === 'dictation') openDict();
     if (shown.id === 'trace') openTrace(id === 'hanja');
+    if (shown.id === 'stamp') drawIsle();
     if (shown.id === 'pen') openPen();
     if (shown.id === 'one') openOne();
     if (shown.id === 'report') { weekBack = 0; drawReport(); drawOneTell(); }
@@ -5444,7 +5485,7 @@
   const myGrades = () => GRADES.filter((g) => kids.some((k) => gradeOf(store.get('grade', 1, k.id)) === g));
   // 문제에 붙은 그림 가운데 파일로 된 것
   const rowPics = (grades) => grades.flatMap((g) => [...TALES[g].flat().map((q) => q.art), ...PENS[g].map((q) => q.pic), ...SUBJECTS[g].flatMap((x) => x.rows.flatMap((r) => [r[5], ...(LOOK.trio(r) ?? []), LOOK.named(r[1])]))]).filter(Boolean).map((p) => LOOK.src(p));
-  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/hanja.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
+  const files = () => [...new Set(['./', 'css/style.css', 'css/base.css', 'css/tokens.css', 'js/app.js', 'js/more.js', 'js/look.js', 'js/see.js', 'js/plus.js', 'js/read.js', ...['g4', 'g5', 'g6', 'half3', 'half4', 'half5', 'half6', 'high', 'pic', 'tale'].map((n) => `js/${n}.js`), 'js/trace.js', 'js/hanja.js', 'js/cal.js', 'js/pen.js', 'images/w/robot.webp', 'fonts/NanumSquareRound-Bold.woff2', 'fonts/NanumSquareRound-Regular.woff2', 'images/qr.svg', 'images/app-192.png', 'images/app-96.webp', 'images/app-48.png', 'manifest.webmanifest', ...[...Array(16).keys()].map((i) => i.toString(2).padStart(4, '0')).concat('night').map((n) => `images/isle/${n}.webp`), 'images/t/use.webp', 'images/t/check.webp', 'images/t/icon.webp', ...['link', 'install', 'manual', 'share', 'alarm', 'talk', 'map', 'korean', 'tv', 'story'].map((n) => `images/i/${n}.webp`), ...Object.keys(PICS).map(wordPic), ...Object.keys(FACES).map((p) => `images/f/${p}.webp`), ...WORDS.map((w) => w.img), ...myGrades().flatMap((g) => bank(g).flatMap((q) => (/^images\//.test(q.img ?? '') ? q.img : []))), ...rowPics(myGrades()), ...[...Object.values(ART), 'done', 'stamp', 'cal', 'tab-study', 'tab-stamp', 'tab-habit', 'tab-cal', 'tab-set', 'tab-site', 'bunny', 'bunny-arm', 'bunny-blink'].map((n) => `images/j/${n}.webp`), ...myGrades().flatMap((g) => bank(g).map((_, i) => clipOf(g, i))), ...new Set([...diaryTalks(), ...studyTalks(myGrades()), ...subjectTalks(myGrades())].map(tapeOf)), ...[...BUILT, 'own', 'bonus', 'diary', ...OWN_PICS, ...Object.values(ACTS).flat().map(([n]) => n)].map((n) => `images/h/${n}.webp`), ...BOTS.flatMap((_, n) => ['g', 1, 2, 3, 4, 5, 6, 7, 8].map((p) => `images/r/${n}-${p}.webp`)), ...BOOKS.flatMap((b) => b.words.map((_, i) => `images/s/${b.file}-${i}.webp`))])];
   // 받아 둔 목록이 지금과 같은지 견주는 짧은 표시
   const listed = () => { const all = files(); let h = 5381; for (const f of all) for (const c of f) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return `${all.length}-${h.toString(36)}`; };
   // 화면을 이루는 파일은 늘 새로 받고, 그림과 소리는 아직 없는 것만 받습니다
