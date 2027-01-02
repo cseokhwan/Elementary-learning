@@ -173,7 +173,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .room:active { transform: scale(0.98); }
 .room__text { display: grid; gap: var(--space-3xs); min-width: 0; }
 .room__text strong { font: 700 var(--text-2xl)/1.25 var(--font-display); }
-.room__text span { color: var(--color-ink-2); font-size: var(--text-md); line-height: 1.35; }
+.room__text span { color: var(--color-ink-2); font-size: var(--text-md); line-height: 1.35; text-wrap: balance; }
 .room__bar { display: flex; gap: var(--space-2xs); margin-top: auto; padding-top: var(--space-xs); }
 .room__bar i { flex: 1; height: 8px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink) 18%, transparent); }
 .room__bar .is-in { background: var(--color-accent); }
@@ -196,7 +196,7 @@ section[id] { scroll-margin-top: var(--space-3xl); }
 .story span { display: block; }
 .story span.whole { display: inline; }
 /* 틀렸을 때 다시 읽을 문장 */
-.story span.is-key { border-radius: 4px; background: var(--color-room-math); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.story span.is-key { border-radius: 4px; background: var(--color-room-math); box-shadow: 0 0 0 4px var(--color-room-math); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .more__open { width: 100%; }
 /* from grade 4 the passage reads as one paragraph, not a line per sentence */
 .story--flow span { display: inline; }
@@ -468,11 +468,34 @@ body[data-room] { background: var(--room); }
   .play__sheet { align-self: start; margin: 0; padding: var(--space-md); gap: var(--space-xs); border-radius: var(--radius-room); box-shadow: none; }
   .play .pick, .play .numbers .btn, .play .choices:not(.choices--line) .pick { min-height: 48px; }
   .play__bunny { bottom: 0; width: 64px; }
+  .play__sheet:has(.pad) { padding-block: var(--space-xs); gap: var(--space-2xs); }
+  .play .numbers .pad__keys .btn { min-height: 44px; }
+  .play__sheet:has(.pad) > .say:not(.is-miss, .is-good, .is-tell) { display: none; }
   .trace__box { width: 60svh; }
   #trace { position: relative; }
   #trace #hanja-lv { position: absolute; right: var(--gutter, var(--space-lg)); top: calc(100svh - 160px); width: calc(50% - 2 * var(--space-lg)); margin: 0; }
   #trace.is-ask #hanja-lv { display: none; }
   .berries img { width: 40px; height: 40px; }
+}
+/* 눕힌 작은 태블릿과 펼친 접는 폰: 그림과 문제를 나란히 두어 답이 화면 아래로 내려가지 않게 합니다 */
+@media (min-width: 40.01rem) and (max-width: 60rem) and (min-height: 30.01rem) and (max-height: 46rem) and (orientation: landscape) {
+  .play { display: grid; gap: var(--space-sm) var(--space-lg); }
+  .tabs main > .play { padding-block: var(--space-sm) var(--space-md); }
+  .play__scene { min-height: 200px; margin: 0; }
+  .play__sheet { align-self: center; margin: 0; padding: var(--space-md); gap: var(--space-sm); border-radius: var(--radius-room); }
+  .play:has(.story:not([hidden])) .play__sheet { align-self: start; }
+  .play__bunny { bottom: 0; width: 64px; }
+  /* 학습관: 과목을 한 줄에 네 칸씩 */
+  #study .hi__bunny { width: 72px; }
+  #study .hi h1 { font-size: var(--text-3xl); }
+  #study-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
+  #study .room { min-height: 144px; padding: var(--space-sm) var(--space-md); }
+  #study .room img { width: 64px; height: 64px; }
+  #study .now__pic { min-height: 144px; }
+  #study .now__pic img { width: 128px; height: 128px; }
+}
+@media (min-width: 40.01rem) and (max-width: 60rem) and (max-height: 56rem) and (orientation: portrait) {
+  .play__scene { min-height: 180px; }
 }
 
 /* install */
@@ -585,6 +608,14 @@ body[data-room] { background: var(--room); }
 .tap { display: inline-block; padding: var(--space-sm) var(--space-xs); margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs)); }
 @media (min-width: 40.01rem) and (max-width: 60rem) {
   #stamp .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  /* 세운 태블릿: 그림을 왼쪽에 놓아 아래 과목과 할 일이 한 화면에 더 들어오게 합니다 */
+  :is(#study, #habit, #ready, #report) .now { position: relative; top: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+  :is(#study, #habit, #ready, #report) .now > :first-child { align-self: stretch; }
+  :is(#study, #habit, #ready, #report) .now__text { padding-top: var(--space-lg); }
+  :is(#study, #ready, #report) .now__pic img { width: 176px; height: 176px; }
+  #habit .robot__art { height: auto; min-height: 208px; max-height: 320px; }
+  #habit .robot__art .bot { position: absolute; inset: var(--space-md); width: calc(100% - 2 * var(--space-md)); height: calc(100% - 2 * var(--space-md)); }
+  #habit .robot__art { position: relative; }
 }
 .seal { display: grid; place-items: center; align-content: center; width: 200px; aspect-ratio: 1; border: 6px double var(--color-stamp); border-radius: 50%; background: var(--color-card); color: var(--color-stamp); font: 700 var(--text-4xl)/1.25 var(--font-display); text-align: center; white-space: nowrap; transform: rotate(-9deg); }
 .seal[hidden] { display: none; }
@@ -773,6 +804,7 @@ body[data-room] { background: var(--room); }
 .muse .diary__tip { margin: var(--space-2xs) 0 var(--space-sm); }
 .muse .btn { background: var(--color-card); }
 .diary--words .diary__two { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+@media (max-width: 60rem) { .diary--words .diary__two { max-width: none; } }
 .diary--words .diary__draw { order: 2; }
 .diary--words .diary__write .btn + .btn { margin-top: var(--space-xs); }
 @media (min-width: 60.01rem) {
@@ -1027,6 +1059,7 @@ select.field { width: auto; }
 .places h4 { margin: 0; font: 700 var(--text-2xl)/1.3 var(--font-display); }
 .places h4 a { color: var(--color-ink); text-decoration: none; }
 .places h4 strong { font-weight: inherit; }
+@media (min-width: 40.01rem) and (max-width: 47.99rem) { .places li { grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-sm); } .places img { width: 64px; height: 64px; } .places h4 { font-size: var(--text-xl); } }
 .places p { margin: var(--space-3xs) 0 0; line-height: 1.5; }
 .places a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .places a:focus-visible { outline: none; }
@@ -1610,6 +1643,10 @@ select.field { width: auto; }
   .now__pic::before { left: calc(50% - var(--spark, 140px)); top: 20%; }
   .now__pic::after { left: calc(50% + var(--spark, 140px) - 20px); top: 58%; width: 16px; height: 16px; animation-delay: -1.8s; }
   .now__pic.stamp__pic::before, .now__pic.stamp__pic::after { content: none; }
+  @media (min-width: 40.01rem) and (max-width: 60rem) {
+    :is(#study, #ready, #report) .now__pic { --spark: 104px; }
+    #habit .robot__art::before { left: 12%; } #habit .robot__art::after { left: 82%; }
+  }
   .now__pic.stamp__pic img.is-new { animation: isle-in 1.2s 0.5s var(--ease-out) backwards; }
   .hi__face { transform-origin: 50% 90%; animation: art-nod 5.4s ease-in-out infinite; }
   .hi__arm { transform-origin: 36% 71%; animation: art-wave 4.8s ease-in-out infinite; }
@@ -1660,4 +1697,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "f1417b952e"; }
+:root { --build: "ebead8e77c"; }

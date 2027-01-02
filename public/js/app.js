@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('f1417b952e');
+(window.BUILD ??= []).push('ebead8e77c');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -4298,6 +4298,16 @@
   };
   const isBlank = () => { const d = paint.getImageData(0, 0, board.width, board.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; };
   // 그리거나 쓰는 동안 저절로 저장합니다. 빈 일기는 남기지 않습니다
+  // 글과 날씨는 쓰는 즉시 따로 적어 둡니다. 저장이 끝나기 전에 화면을 닫아도 다음에 열 때 되살립니다
+  const keepWords = () => { if (!leaf) return; try { localStorage.leafNow = JSON.stringify({ id: leaf.id, kid: leaf.kid, day: leaf.day, sky: leaf.sky, text: $('#diary-text').value.trim(), at: Date.now() }); } catch { /* 저장 공간이 없으면 원래대로 저장만 기다립니다 */ } };
+  const bringWords = async () => {
+    let last = null;
+    try { last = JSON.parse(localStorage.leafNow ?? 'null'); } catch { /* 깨진 것은 버립니다 */ }
+    if (!last?.id) return;
+    const old = (await leavesOf(last.kid)).find((x) => x.id === last.id);
+    if ((last.text || old?.pic) && last.at >= (old?.at ?? 0)) { await onShelf('readwrite', (s) => s.put({ pic: null, ...old, ...last })); store.set('leaves', true, last.kid); }
+    localStorage.removeItem('leafNow');
+  };
   const saveLeaf = () => {
     clearTimeout(later2);
     if (!dirty || !leaf) return saving;
@@ -4309,17 +4319,19 @@
     saving = saving.catch(() => {}).then(async () => {
       x.pic = await shot;
       if (x.pic || x.text) { await onShelf('readwrite', (s) => s.put({ ...x })); store.set('leaves', true, x.kid); } else await onShelf('readwrite', (s) => s.delete(x.id));
+      if (!dirty) localStorage.removeItem('leafNow');
     });
     saving.catch(() => { $('#diary-msg').textContent = '이 브라우저에는 저장하지 못했어요. 크롬이나 사파리에서 열어 주세요.'; });
     return saving;
   };
-  const touched = () => { dirty = true; clearTimeout(later2); later2 = setTimeout(saveLeaf, 600); };
+  const touched = () => { dirty = true; keepWords(); clearTimeout(later2); later2 = setTimeout(saveLeaf, 600); };
   const diaryDone = () => bonus.done.includes('diary');
   const showSky = () => $('#diary-sky').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === leaf?.sky)));
   let turnAt = 0;
   const openDiary = async () => {
     const mine = turnAt += 1;
     await saveLeaf().catch(() => {});
+    await bringWords().catch(() => {});
     const d = iso(new Date());
     let old = null;
     let img = null;
@@ -4328,6 +4340,8 @@
       if (old?.pic) img = await createImageBitmap(old.pic);
     } catch { /* 아래에서 새 일기로 시작합니다 */ }
     if (mine !== turnAt) return;
+    // 불러오는 사이에 더 쓴 글이 있으면 먼저 저장하고 다시 엽니다
+    if (dirty && leaf) { await openDiary(); return; }
     leaf = old ?? { id: newId() + newId(), kid, day: d, sky: '', text: '', pic: null, at: 0 };
     under = img;
     lines = [];
@@ -4725,7 +4739,7 @@
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '정말 지우기'; $('#leaf-msg').textContent = '한 번 더 누르면 지워지고 되돌릴 수 없어요.'; return; }
     const x = page2;
     clearTimeout(later2);
-    if (x.id === leaf?.id) dirty = false;
+    if (x.id === leaf?.id) { dirty = false; localStorage.removeItem('leafNow'); }
     try { await saving.catch(() => {}); await onShelf('readwrite', (s) => s.delete(x.id)); } catch { $('#leaf-msg').textContent = '지우지 못했어요. 다시 눌러 주세요.'; return; }
     book.close();
     if (x.id === leaf?.id) openDiary(); else drawShelf();

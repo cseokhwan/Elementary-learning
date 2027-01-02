@@ -15,7 +15,7 @@ const ok = (n, c, x = '') => { if (!c) { bad += 1; console.log('실패', n, x); 
     await p.waitForTimeout(400);
     return p;
   };
-  const text = (p, s) => p.evaluate((q) => document.querySelector(q).textContent, s);
+  const text = (p, s) => p.evaluate((q) => { const e = document.querySelector(q).cloneNode(true); e.querySelectorAll('[aria-hidden]').forEach((x) => x.remove()); return e.textContent; }, s); // 쌓아 그린 분수는 빼고 읽습니다
   // 지금 문제의 답을 모두 찾아 둡니다
   const answer = (p) => p.evaluate(() => { const ask = document.querySelector('#more-ask').textContent; const now = [...document.querySelectorAll('#more-choices .btn')].map((x) => x.value); return Object.values(MORE.subjects).flat().flatMap((s) => s[2]).find((r) => r[0] === ask && r.slice(1, 4).every((x) => now.includes(x))); });
   const miss = (p, right) => p.evaluate((r) => [...document.querySelectorAll('#more-choices .btn:not(:disabled)')].find((x) => x.value !== r).click(), right);

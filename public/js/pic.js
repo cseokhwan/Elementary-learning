@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('f1417b952e');
+(window.BUILD ??= []).push('ebead8e77c');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -1395,7 +1395,7 @@ Keep in touch.=i/link`,
 단오에 여자들이 즐겨=k/irisbasin
 다양한 문화가 섞이면=k/manyfolk
 다른 나라 사람들이 우리 노래=k/globemusic
-어느 나라에서 두 손을=k/greet
+두 손을 모아 인사=k/greet
 한 나라 안에 여러 문화=k/manyfolk
 부모님이 서로 다른 나라=k/friends
 돌을 깨뜨려=k/handaxe
@@ -1552,8 +1552,8 @@ Keep in touch.=i/link`,
 멀리 있=k/volume
 바닷가 모래땅=k/beachflower
 바닷물이 강=k/seacup
-바닷물이 짠=k/saltfarm
-바닷물을=k/seacup
+햇볕에 바닷물을=k/saltfarm
+바닷물을 그대로=k/seacup
 강물과 =k/river
 구멍 난=k/searock
 새가 날=k/freebird

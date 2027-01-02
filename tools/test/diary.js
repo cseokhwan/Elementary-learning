@@ -29,4 +29,7 @@ await p.click('#leaf-drop');ok('asks',await T('#leaf-drop')==='정말 지우기'
 await p.click('#who-open');await p.click('#kid-add');await p.waitForTimeout(200);await p.click('#pics button:not([disabled]) >> nth=2').catch(()=>{});await p.locator('#pics input:not([disabled])').nth(1).check({force:true}).catch(()=>{});await p.fill('#who-name','바다');await p.click('#who-save');await p.waitForTimeout(500);await skip();ok('second kid empty',await p.locator('#shelf button').count()===0&&!(await p.inputValue('#diary-text')),await T('#shelf'));ok('two kids',await p.evaluate(()=>JSON.parse(localStorage.kids).length)===2);
 await p.fill('#diary-text','바다의 일기');await p.click('#diary-done');await p.waitForTimeout(300);
 await p.click('#who-open');await p.click('#kids button >> nth=0');await p.waitForTimeout(500);ok('first kid back',(await p.inputValue('#diary-text'))==='글만 쓴 일기예요.',await p.inputValue('#diary-text'));
+// 저장이 끝나기 전에 화면을 닫아도 방금 쓴 글과 날씨가 남습니다
+await p.evaluate(()=>{HTMLCanvasElement.prototype.toBlob=()=>{}});await p.fill('#diary-text','글만 쓴 일기예요. 방금 더 썼어요.');await p.click('#diary-sky button >> nth=1');
+await p.reload();await p.waitForTimeout(900);ok('words after sudden close',(await p.inputValue('#diary-text'))==='글만 쓴 일기예요. 방금 더 썼어요.',await p.inputValue('#diary-text'));ok('sky after sudden close',await p.getAttribute('#diary-sky button >> nth=1','aria-pressed')==='true');ok('spare cleared',await p.evaluate(()=>localStorage.leafNow===undefined));
 await c.close()}));console.log('checks',n,'bad',bad);await b.close()})()
