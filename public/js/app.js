@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('2848d9b351');
+(window.BUILD ??= []).push('1e5c9c7bd2');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -831,7 +831,7 @@
   const joinUp = (all) => all.map((x, i) => (i < all.length - 1 ? sayNo(x, '과', '와') : by(x))).join(' ');
   const sumTip = ({ a, b, op }, g) => {
     const both = `${a} ${b}`;
-    if (/[×÷]/.test(op) && both.includes('_')) return `대분수를 먼저 가분수로 바꾸어요. ${op === '×' ? '그다음 분자끼리, 분모끼리 곱해요.' : '나누는 수의 분자와 분모를 바꾸어 곱해요.'}`;
+    if (/[×÷]/.test(op) && both.includes('_')) return `대분수를 먼저 가분수로 바꾸어요. ${op === '×' ? '그다음 분자끼리, 분모끼리 곱해요.' : String(b).includes('/') ? '그다음 나누는 분수의 분자와 분모를 바꾸어 곱해요.' : `그다음 ${b}분의 1을 곱해요.`}`;
     if (FRAC.test(both)) {
       const [p, q] = [a, b].map((x) => Number(String(x).split('/')[1] ?? 0));
       if (op === '+' || op === '-') return p === q ? `분모는 그대로 두고 분자끼리 ${op === '+' ? '더해요' : '빼요. 분자가 모자라면 자연수에서 1을 빌려 와요'}.` : `분모가 달라서 바로 ${op === '+' ? '더할' : '뺄'} 수 없어요. 두 분모를 ${by((p * q) / gcd(p, q))} 똑같이 바꾸어요.`;
@@ -862,7 +862,10 @@
     return `큰 자리부터 ${by(b)} 나누어요. 남은 수는 다음 자리의 수와 이어서 또 나누어요.`;
   };
   const TALE_TIP = { '+': '모두 합치거나 늘어난 이야기예요. 두 수를 더해요.', '-': '남은 것이나 차이를 묻는 이야기예요. 큰 수에서 작은 수를 빼요.', '×': '같은 수가 여러 번 있는 이야기예요. 두 수를 곱해요.', '÷': '똑같이 나누거나 묶는 이야기예요. 나누는 셈을 해요.' };
-  const mathTip = (q, g, n = 1) => `${q.tale && n < 2 ? TALE_TIP[q.op] : sumTip(q, g)}${n > 1 && seeSum(q, g) ? ' ‘눈으로 보기’를 눌러 봐도 좋아요.' : ''}`;
+  // 분수와 소수를 곱하거나 분수와 소수로 나누는 이야기는 ‘여러 번’이나 ‘똑같이 나누기’로는 풀리지 않습니다
+  const PART_TIP = { '×': '몇 배나 그 가운데 얼마, 넓이를 묻는 이야기예요. 두 수를 곱해요.', '÷': '몇 번 들어가는지, 몇 배인지, 하나가 얼마인지 묻는 이야기예요. 나누는 셈을 해요.' };
+  const taleTip = ({ op, b }) => (/[./]/.test(String(b)) && PART_TIP[op]) || TALE_TIP[op];
+  const mathTip = (q, g, n = 1) => `${q.tale && n < 2 ? taleTip(q) : sumTip(q, g)}${n > 1 && seeSum(q, g) ? ' ‘눈으로 보기’를 눌러 봐도 좋아요.' : ''}`;
   // 설명에서 답만 가립니다
   const masked = (right, tell) => {
     const only = /^(\d+(?:\.\d+)?)[^\d]*$/.exec(right)?.[1];

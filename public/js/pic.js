@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('2848d9b351');
+(window.BUILD ??= []).push('1e5c9c7bd2');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -1186,7 +1186,7 @@ Keep in touch.=i/link`,
 달걀 한 판은=k/eggtray
 축구장처럼=k/yard
 7에 3을 더하고=nums 7 3 2
-평균이 6점이고=w/dice`,
+화살을 세 번 쏜 점수의=k/bowarrow`,
     'look-f': `공 50개 가운데=k/ballbox
 2 대 3은 8 대=nums 2 3 8 ?
 8 대 12를=nums 8 12
@@ -1220,7 +1220,7 @@ Keep in touch.=i/link`,
 지도에서 1cm가=k/townmap
 3을 4분의 3으로=pie 3 4
 도토리 63개를=k/acorns
-반원을 지름을=halfdisc
+반원 모양 종이를=halfdisc
 백분율 7%를=tens 7
 2개씩 4줄로 한 층=box 4줄 2개 3층`,
     'nature-a': `봄에 볼 수 있는 꽃=w/butterfly
@@ -1933,7 +1933,7 @@ Keep in touch.=i/link`,
 1960년대=s/ride-10
 우리나라 인구 구=people
 수도권의 인=k/towns
-윤봉길이 도=k/lunchbox
+윤봉길이 일본군=k/flag
 빵 봉지에 재=k/breadbag
 친구의 사진=k/facephoto
 한 나라의 주권이 미치는 바=k/patrolboat
@@ -3061,7 +3061,7 @@ Keep in touch.=i/link`,
     'look-d': `삼각형의 세 각을 모두 더하면 몇 도일까요=tri right
 사각형의 네 각을 모두 더하면 몇 도일까요=quad square
 도형을 밀면 무엇이 바뀔까요=slide d 3`,
-    'look-e': `평균이 6점이고 세 번 던졌어요. 점수를 모두 더하면 몇 점일까요=nums ? ? ?
+    'look-e': `화살을 세 번 쏜 점수의 평균이 6점이에요. 점수를 모두 더하면 몇 점일까요=nums ? ? ?
 직육면체의 모서리는 모두 몇 개일까요=k/whatbox
 정육면체의 여섯 면은 모두 어떤 모양일까요=cubes 1
 직육면체의 꼭짓점은 모두 몇 개일까요=k/parcel
