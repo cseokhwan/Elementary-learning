@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('b46d38c253');
+(window.BUILD ??= []).push('2848d9b351');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -452,7 +452,7 @@ N극과 N극을 가까이=mag SN NS
 공룡 발자국=s/sea-18
 바람으로 전기=s/town-1
 갓 삶은 달걀=pot
-단단한 화석이=k/fossil
+화석은 주로=k/fossil
 화석이 잘=k/fossil
 지층이 만들어지는=k/layers
 퇴적물이 굳어=k/layers
@@ -1964,7 +1964,7 @@ Keep in touch.=i/link`,
 색이 있=k/threecolors
 각설탕을=k/sugar
 고체에서=k/conduct
-콩, 쌀=k/mixbowl
+콩과 쌀=k/mixbowl
 철 가루=k/sandbowl
 소금과 모래가=k/saltsand
 소금물에서 소금을=k/saltfarm
