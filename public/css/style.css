@@ -9,10 +9,10 @@
 @import url("./tokens.css");
 @import url("./base.css");
 
-@font-face { font-family: "NanumSquareRound"; src: url("../fonts/NanumSquareRound-Bold.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
-@font-face { font-family: "NanumSquareRound"; src: url("../fonts/NanumSquareRound-Regular.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Round"; src: url("../fonts/Round-Bold.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Round"; src: url("../fonts/Round-Regular.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 :root {
-  --font-display: "NanumSquareRound", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: "Round", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-body: var(--font-display);
   --tracking-display: -0.02em;
   --text-tile: clamp(3rem, 5vw, 4.75rem);
@@ -1660,4 +1660,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "1954e7a09f"; }
+:root { --build: "95fe68ecf0"; }

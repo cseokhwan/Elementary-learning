@@ -40,7 +40,7 @@ await Promise.all([
  shot('install','#install',[['#install-keep'],['#install-full'],['#install-awake']],async p=>{await p.evaluate(()=>window.scrollTo(0,170))}),
 ]);
 const F='file://'+D+'/calm/fonts/';
-const css=`@font-face{font-family:B;font-weight:700;src:url(file://${ROOT}/public/fonts/NanumSquareRound-Bold.woff2)}@font-face{font-family:D;font-weight:400;src:url(file://${ROOT}/public/fonts/NanumSquareRound-Regular.woff2)}@font-face{font-family:D;font-weight:700;src:url(file://${ROOT}/public/fonts/NanumSquareRound-Bold.woff2)}
+const css=`@font-face{font-family:B;font-weight:700;src:url(file://${ROOT}/public/fonts/Round-Bold.woff2)}@font-face{font-family:D;font-weight:400;src:url(file://${ROOT}/public/fonts/Round-Regular.woff2)}@font-face{font-family:D;font-weight:700;src:url(file://${ROOT}/public/fonts/Round-Bold.woff2)}
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:15.5px/1.62 D;color:#1d2a44;word-break:keep-all;overflow-wrap:break-word;-webkit-print-color-adjust:exact}
 .pg{width:794px;height:1122px;padding:56px 60px 0 72px;position:relative;overflow:hidden;break-after:page;background:linear-gradient(#daeefe,#fdfcf9) 0 0/100% 300px no-repeat,#fdfcf9}.pg:last-child{break-after:auto}
 

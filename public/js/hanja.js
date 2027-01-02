@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('1954e7a09f');
+(window.BUILD ??= []).push('95fe68ecf0');
 /* 한자 쓰기. 급수마다 [한자, 뜻과 소리, 뜻, 그 뜻이 든 낱말(첫째가 답), 보기 낱말, 획]. tools/hanja/build.py가 만듭니다.
    획의 모양은 Arphic Technology의 글꼴에서 온 것입니다 (Arphic Public License, licenses/ARPHICPL.TXT) */
 window.HANJA = {
@@ -311,7 +311,7 @@ window.HANJA = {
   '5': [
     ["友", "벗 우", "친구", "우정 우애 급우", "우산 우유", "7wL;cRB'0ULzf*hjYr KaTNo0P42PH8IGnCh.:~T57n/'4)P)&`4 G5nI+dO)xW~I[}=`85^VqZ6UVi]SHuNcDHnu?cZ:w_ EAVH;-K,BZ8#fWvm4*z]."],
     ["價", "값 가", "값", "가격 평가 물가", "가족 가수", "?*'@|4C2q@948B;3]*+|g(?V :.,:_`=B*=Kt=0=:3$:n8 P4)W-Oq48trm HTmK;UL6dP^^ MbUON4mSnuxEx8Exs5sq%sq= U{qY-JZ=hZ=qYBy dQ$g{te}qeDEd@# R5~S'[Tfepl{ Q;tScGTAXT.YRt+S?6 UX,W'Lhy]kMAmCOnxDmv[ VJgWO)ad~f-Zh-, Vr:WY;X6|]5gf.Hh$L U*^VL@gZRiG'jU( [YqX`KQ^HLn@Ho[ h9&rJzth'ulo"],
-    ["客", "손 객", "손님", "고객 승객 관객", "객관식 개미", "H5eNQrPe] 33747~3ZW/IX.lK 6rC8$0J^ObR*fGcgs0a1V BD.DCz@lO9H/5fv1$4 DtcSDjUW-Wa-V+nNUlGJ@8;S-u7'Ys ?TaA6iD:mV-o]@Nd/ff`Pj{hy_u 9T(;px>#&@{= @[oAt;S*qVrxYP@V9ISpF BpeCu;RbjX&KZ/I"],
+    ["客", "손 객", "손님", "고객 승객 관객", "색종이 개미", "H5eNQrPe] 33747~3ZW/IX.lK 6rC8$0J^ObR*fGcgs0a1V BD.DCz@lO9H/5fv1$4 DtcSDjUW-Wa-V+nNUlGJ@8;S-u7'Ys ?TaA6iD:mV-o]@Nd/ff`Pj{hy_u 9T(;px>#&@{= @[oAt;S*qVrxYP@V9ISpF BpeCu;RbjX&KZ/I"],
     ["格", "격식 격", "격식, 됨됨이", "성격 자격 합격", "공격 격려", "+h_2~@D&sH/7 7bI8yp=5&:bF9A}9Bm 93b8L[6t^4EM,R=&_( >38?.9?_ZD(NES| Tw*V)'WquV)rT>fM=/Hs~ T[NVZp`J$byce&caO@V,hI^*C8F OONPJO^sTj^*n+nzXl K,_M5eN0wPlb P&UQo5b&Cd|sg=wdMob'k RbKT'+a#ZeRegoX"],
     ["見", "볼 견", "보다", "의견 발견 견학", "견과류 견고", "90I=?%>W+>OQ;QK;o8 @U^An(XN]ZWZ^oh^,P^Lg]RY A?EB/rFL&ODXRxb AJ,BWvJ%?PzRRpU ?.uA7[RAmV67X,F AiQCUN@[a:Y(1kQ(8T M*xQ*+QdyP:DQJ7SSNX0?b=0j~&sFMwE1xfnxyTy%2"],
     ["決", "결단할 결", "정하다", "결정 결심 해결", "결과 결석", "0%R8-;:zf &x2-TY0Ez *`()Pr)=E7fj BuCHLy`zudpGh+NdTNaGN ;y#B=e]f7nf#wTQ PwZU{MR.'O+bJmLF>{?lz79? SmvT_qUYuYcsc5{if1lCOz?s"],
@@ -426,7 +426,7 @@ window.HANJA = {
     ["橋", "다리 교", "다리", "육교 철교 대교", "학교 교실", "+qm0kf9F}A,6E+, 7'b:p(;ap;(7:Dg8dF8e5 8`06tD4ku0md&^v ={lBEgCSl e%3_V~Xl~P+WNybMNVLgIKu{ ImkNSogL`lFW S`bVPtQNtL8WHarD2. [hi^^seE&l4NsAszW^ PTSS)H R#gXR7ZxC^L&`.B^|m]*{ TJ~Uc4[}h`8San; E-hG#wG^tGrYG//GLq IzOJbML~3dKyhJlk~~mDumbPmc{m3?kQShaMcI~ NauQ+FSI0 R}1T%`[um_p;a?ba+w_pp^1o TjhV%}[O}`Nsb:O"],
     ["救", "구원할 구", "돕다, 구하다", "구조 구급차 구원", "친구 가구", "*d2/#MFsoLr4 ;''>9S@/h?J2?Wv?'|=cP9{q1MF /TP4Nj610 &_,+:^8u9 J&&J}4JjICh; ChkJX;L:bLb` G2mMl8ONb [g5_~>`5B^@tWs|QOr Vp.XxwaFFl>>pYR ^Bo`r^aw5awI`a'],pX{xT&NNX_JYu P%3QdASP$`N>kQ,pK2z[M"],
     ["貴", "귀할 귀", "귀하다", "귀중 귀족 희귀", "귀신 귀가", "=[r?euA*qD&: Ax(CwYSUL^55`+=aVgaVo_kX](0 EGgFBm[A@aN1 KVyOC;ONxO;0N-D )i=+{b.v.I>2oqkwHz ?{GAA>BllC$rB?C DX&EyxZ*n]*B_3L_wb_HC`'Q_J,_JO EA-FELG6$LVST-GV#L EA~F2OPCBTrHVhM D>_Es4WPW[2= KhjHZNED(@-::ds6?G VCE`;{b;hcAX"],
-    ["規", "법 규", "법", "규칙 규정 규격", "규모있다 절규", ".km3o1B}dF8IHU7 &fA)VF,PmD~`IHB 7E(=?E;>E9p376t2eS-1N&`= =sj>nm?C7E..F=:F2w LfdN[vOD4O~MP%M Q&%RZiU{yc`EfPOh2ih5]h,`gEjgvU R?kSD.YrQ^^M`gH Rg]SN]Y`d^_V`_( R_=Sm)dAX R7rSY{RC(N:ZJYUG`HBS'@@o [D2_H?^by_Joa#wcJChk6nUeslrw0wyVvzYs"],
+    ["規", "법 규", "법", "규칙 규정 규격", "절규 귤", ".km3o1B}dF8IHU7 &fA)VF,PmD~`IHB 7E(=?E;>E9p376t2eS-1N&`= =sj>nm?C7E..F=:F2w LfdN[vOD4O~MP%M Q&%RZiU{yc`EfPOh2ih5]h,`gEjgvU R?kSD.YrQ^^M`gH Rg]SN]Y`d^_V`_( R_=Sm)dAX R7rSY{RC(N:ZJYUG`HBS'@@o [D2_H?^by_Joa#wcJChk6nUeslrw0wyVvzYs"],
     ["給", "줄 급", "주다", "급식 월급 공급", "급하다 학급", "!6Sw8^'9:z/60.2%0bf88[9wX @tiBk1:Bi1K11$d3TG9ok;x[=VB ;Z`AKo &^p,SR-XG 1L@6FZ7K> ;+hA&-Aa( R*@S|JV=PULARfbM3PGgJEJw VGzVxA]w>d-/jRko&'zX0 M[)Rr?[jo`8O GhIJEgKJLNcb M5UNM~_yFbVVdsYb'K_Sv PEYQIv^Y8c,BeI4"],
     ["汽", "물끓는김 기", "김", "기차 기선 기적", "공기 기억", "-o06K/8TD &Zj.cP0l_ .-`,_',6k8Mp IkHLRGH79BW*:_H KE]L]vOMyU`)belhd+ G4?MYI[7h`go ?rjC7*G]d^`=ad6b{a``c_]6`bqb:|e@BkezqG0x@Gy:+zZW"],
     ["期", "기약할 기", "기약하다, 때", "기간 학기 시기", "기차 기분", "3>D:A3TGpX2o ;D3?xg@MS@>,>o% L?'OL_PZaPe6O>9Ns]Mep B~fD'$E4rHLZJUU BluCgjE@HHD9J/r *Rf.H;0wxN/sWXgYuX CL[@R8;^?6du/bX LbUQRNR}| ^pob?mc'Lc(tb8Ra+:^(CXC4RXMLQ2 e`nfeEqIEtC|u[Quh+ve:vIVtglj8| elMfpii'%l4?oL. d%Ke=`kb^oaX"],
@@ -662,7 +662,7 @@ window.HANJA = {
     ["容", "얼굴 용", "얼굴, 담다", "용기 내용 미용실", "비용 용돈", "G:gN4PQC1 3d`4_}4L8/y~/@s 7YJ8TS:S|LgPb4sesVg/&gU{b6$a;' @bOBNB@u{9>c419 Ryv]Pk`_Gb7B I[(Jj(L%cFuh@Zo57i+XO&_n OG6OZ5Z#)iYkm;IzYx 9^H;6->@?Av: ?~#B>vV.TX7M[Y$X|jVM> CDoE9xUI/Z`D]rk"],
     ["圓", "둥글 원", "둥글다", "원형 원탁 타원", "병원 소원", "07d2K>3ct4K^3_11DS1~m 6py8y|K~(huyl:=nDGo?Unl;oC&pz_ph?oPMp8= @sgCnMF|| F.$H-QVmDXlpZu|Xw(Vn; HBHI=NUV8[Af @X2Bu5C5cC7FBdIC8: E?BFCrW}-Z*(]G(]mw]H$]f5],O EpSFD^O=7TSM EgsFNsNs:R{STqX E7VFOiGh.K]MUvuWlqY(* LX?IqjC9G;q] TUq]^Z_^J 4y)7/8aT$j/O"],
     ["員", "인원 원", "사람", "회원 직원 인원", "공원 원인", "=eWBL'FBi =xGDK+_`oaimc`/a0'^@0 GmmHhbXP+];&c0# ?60A5jBu8C-WA})B4O C[qF/_H8R`J>auUeM~etteNef.neQo EywTg:X?BZQf Ez}GSUSYLX,S[0O Dn=G-w_p.af% N(2JF_F>qC'D>7?6f, YFxbbfg5?iRNjW="],
-    ["爲", "할 위", "하다", "행위 위주 위인", "위험 위치", "!c8+c80asLWqNB|D ?QN>t>:A.6LE1]U LI}PRlS0L `?gg8bj=zkry ;YL=r0=iE;f2:E$8O]5s+25*-Y$ =r$c1LdIpe:Sb7b =s2h]mi~^jpAgmO ;]/kump5$r[Asa$rf[pJim*MkHZiRbgIee@_ ;6l?(A@AA G8,KA}Mhq R}[VV1X|u `WVd0.fMK"],
+    ["爲", "할 위", "하다", "행위 위주 인위적", "위험 위치", "!c8+c80asLWqNB|D ?QN>t>:A.6LE1]U LI}PRlS0L `?gg8bj=zkry ;YL=r0=iE;f2:E$8O]5s+25*-Y$ =r$c1LdIpe:Sb7b =s2h]mi~^jpAgmO ;]/kump5$r[Asa$rf[pJim*MkHZiRbgIee@_ ;6l?(A@AA G8,KA}Mhq R}[VV1X|u `WVd0.fMK"],
     ["衛", "지킬 위", "지키다", "위생 방위 위성", "위치 위험", "!9tU:y*=4e;0P4|7/fS 92;:6m;cE8`*/_0)W&&]o 4u'5@.6:B6(y4x65CW K0[MD1M~%KmDJ7{ EZ^IP,SVLUiiW|>VnlT?B Ag=E?FO1uZZ/a;8 BXODbQEIgG@H Fk;GfAT#'UDtV]GUbXSc8 Hb+J&jRT[WbL E_$G^RK@'SPRXJH AsJC|UB[FC/[E|[W=ZZ^p_]n KxvN}$OQHO.# b,'d4~gsSpb^u4h ^%LbhLsT1zW% gW|j59kDEkGaj`liR(e]P_qd"],
     ["肉", "고기 육", "고기", "육식 정육점 근육", "육지 교육", "2V45*-68:6se61y4e139c30s 92I;v-gUsi_lmAan^wn8FlVch~R`)F M9*O8]RG?QD,O(BMczIeaDbk?_e Q;(R,XUkB[|~_3V`.j Mx'OwuL0_HY&D*F?0r O4YPVBYvS]gm_g]"],
     ["恩", "은혜 은", "은혜", "은혜 은인 은사", "은행 은색", "5lH7N`91(9uS:TN9[Y9yI 9au?41]Md_}Pb4%b$u`j$^9@ZI/X5T A+aG3NUC'Y{W JgDM0sLq5KmCGR*B(` M2PP6NT]KVyOWk9 =Lq?ruTqOW1AX@A -L}+b=&s# 8XW9zT>#=CWOJx#VDcbY>eq#iRChMJcH| HX^PMURj_ jJ-vn9zFv"],
@@ -766,7 +766,7 @@ window.HANJA = {
     ["暇", "틈 가", "겨를", "휴가 여가 한가", "가족 평가", "!&X^)#-)]}*2')sc(S])(H +fV-?93mU6T28#T7Z581>7qE7$(7-y ,P,-AS1S73I: +kU.+/3{v F-zG(pO&BQLWRQ-S8APp&PIFNpk E[@GZZN,}RyL ?QSBidC[?Bwn@S0@Sm EIkFb#Kx*PTa E71FOFKyFOZuQdq Z(;]W|b[7hm9j(^l1ji8)fn{ Y_r^$,f[El2~ Ut{[s=dgDg~/iaAhp=eYV`DAZ{/VBvRj{M6T Uu_YkBc>Wn$+sb9zZb"],
     ["覺", "깨달을 각", "깨닫다, 느끼다", "감각 시각 착각", "각도 조각", "!@rhB$u=R>=[o 6gt:5s?#c@EV >~C?[uA4REG; @Dw@u%C+?E>ZFs@ Sr'TcsRZ>M:6JJH JS'S.uUrk Rx[SjGR?HN#dJBH K;RS9hV+) [R}_0-g^}j(KeWAcky [JKeU{ ZP=c:+d[m 1p,2~?2:T/$P.wQ 5R86a%G4Rgj{o.)qAVr;lk&w AqND(&DERDcrC|LD*I FDdGI8YCt]H']xB]?:]SC[vA G,bG]lN`KS;} Fm+Gh#I67Iz=PsRSZ- DnXFdGUdfX-yXr. G$zFQ*A'a8Gv1XG Q[[T8}SRpTWkX&h]C.a.3hu'n%bpBArAXr@G"],
     ["刻", "새길 각", "새기다", "조각 각인 정각", "감각 각도", "!COsLRaO9a -pr3?)Txd[{V =^l?S}?qM5,W3h/6'|A%1CAn Qc:N_MF(P;5u/b**K4 P.~R.eRBfO5'KA7C'-:n*5}x K-mLvDVD'X}MZCU b62e:RdLBdsc p}>vi9u{bv@7t$&mx$fWQ"],
-    ["簡", "간략할 간", "간단하다", "간단 간편 간식", "시간 공간", ";M=>jI;0w6K[0Mq >MrG)3MkIQ&7 B/yFLHHUN XE1Zu1YJHTx2O1D [,v]:eaVzlXBpaa [A9b5IdRL 2'&5H_5y;5Tc4e/2yf2z2 8%V:%*@N~EoWHVHFE^EqXDOn 8aD9Qk;wy?rAATP 7g:8k`8~O?C%B2}Bw1 Ty(W`yX4EXIVY:c ZGD[_mh[0j*IldllH1mYgm>Lk[bhWf`vx Zo@[sa`$wdA*f6/ Zp4[}|b%7hg[ibc E.$GhQGiRFeeFo_ ISlKS>VhWYlfYw}XjKY+= IhlK-MMzFQokSo= I8_MhWU5*"],
+    ["簡", "간략할 간", "간단하다", "간단 간편 간략", "시간 공간", ";M=>jI;0w6K[0Mq >MrG)3MkIQ&7 B/yFLHHUN XE1Zu1YJHTx2O1D [,v]:eaVzlXBpaa [A9b5IdRL 2'&5H_5y;5Tc4e/2yf2z2 8%V:%*@N~EoWHVHFE^EqXDOn 8aD9Qk;wy?rAATP 7g:8k`8~O?C%B2}Bw1 Ty(W`yX4EXIVY:c ZGD[_mh[0j*IldllH1mYgm>Lk[bhWf`vx Zo@[sa`$wdA*f6/ Zp4[}|b%7hg[ibc E.$GhQGiRFeeFo_ ISlKS>VhWYlfYw}XjKY+= IhlK-MMzFQokSo= I8_MhWU5*"],
     ["干", "방패 간", "막다, 마르다", "간섭 간척지 간조", "시간 간식", ";MM@s6EOhb**gA@ &[,-_*KGEq$*zVq K:NPQ|P[WOB/"],
     ["看", "볼 간", "보다", "간판 간호사 간병", "시간 공간", "dG']joR){F{3=5& >uBAI*Fs4a~>fQH *3U/JrSbTpvivkezVp M9xPQ}P?5I*eBvs:bI5|#-XA&`S G]aHb[I#]HmrGMGGk2 JtSKo[Me]`8Hb|+dhrf0qe#C^dV KzFL~fTUTWvd[Ns KTdLvDT}JYYw[vj JnbL3@O{8Ziq`YA"],
     ["敢", "감히 감", "용감하다", "용감 과감 감행", "감동 감사", "!2rb4r09ky>t1@|xCwJF$WCnwA?S )7?,uy3+(H7xM(J 0~I3Hp3ow3U#3.F1|X Cf/Eo9F/fEWU 6j{74_;Z5@;k 6:m6~m8M|>Gj@=n &_%+E4I6ENa7 X;#Zko]DdZv,T?sO=ULCQ Vf*c'~mU/pvBs62 `7Ab-Lcljb|3`C|]SSW3JQ5LLly P_JS25aRRkw_tz-z[3"],
@@ -942,7 +942,7 @@ window.HANJA = {
     ["存", "있을 존", "있다", "존재 보존 생존", "존경 존중", "8h>;XEC*uRQ{dZ|j2S MCPQBnL^AF&f@2q8:N.4v(-a 9>b>*I=Wm;7R;iH N$ZRSqcEFfp*iD#i&ga*#`/# Y'6][S`VQba^bO&a$K^nH]8pS,[ E_WJlFV{`o9xsLby-o"],
     ["鍾", "쇠북 종", "종", "종각 타종 괘종시계", "종류 종이", "!;aM@8~;l716@+`W&]m A4^GPeIF| 3pF:s'C@BFW+ 1KD5zOCAQG5x :C+=`%=Dx;gM:c, 0Ga4ms G-'HO)BZq +O=0RjE/%K6O m#?fP_`?qS}DR4mQ9u JrfP#SY%RpXaspKxst LBjN_iOPPSQ0 Q(mS1jkCSnn9q.>m~;l@Xl^. Wl1d7Aguw Ti?V_5['oi2, S4TU>PX|'f%tkcs Zvb^q;_c:_Jn]_M FxtJZTqv;u'[z[B"],
     ["從", "좇을 종", "따르다", "복종 순종 종사", "종류 종이", "!9:9;DF;~;7m?3o$/pZ-JX 8L.:Ki;PJ9430=x(q?&_2 6bJ7ph7TV6>:6eb LI?O02MX-J7`C]M LTJP@^RIi bx+dn>eUYd*j^AEYiiUWK aE:dR`iV=m%C Ub1Y9gXr/ZTL [tW^CbglOjpE PUGL`}IgEFd%BQm;zj J~~KSBTsRg+>jsHzZ|"],
-    ["座", "자리 좌", "자리", "좌석 좌우명 별좌", "좌회전 좌측", "!QU;Y]{]u& Dj)Ee2J{Ei{unEV =5h?yZ@WQ>PD9yo6c|1W5,$N(`[ J|eM)vK+%G#L@[% JaoKy1OnoR8D h[]k/[iasfzyb|Y_y$ h#_ibhot>r4?sCG Jv:Mg@RVh]q.d}1iw( V>rZdxZx+Yn>YGiX8~ =P*B]}XM1o=IsXcx]5"],
+    ["座", "자리 좌", "자리", "좌석 좌우명 강좌", "좌회전 좌측", "!QU;Y]{]u& Dj)Ee2J{Ei{unEV =5h?yZ@WQ>PD9yo6c|1W5,$N(`[ J|eM)vK+%G#L@[% JaoKy1OnoR8D h[]k/[iasfzyb|Y_y$ h#_ibhot>r4?sCG Jv:Mg@RVh]q.d}1iw( V>rZdxZx+Yn>YGiX8~ =P*B]}XM1o=IsXcx]5"],
     ["周", "두루 주", "두루, 둘레", "주위 주변 원주", "주인 소주", "9~8>Cj?HS?A$=Lp9z56=`06'.-K An7DT}F7+_jbk6#nk6qxrs0HrqFpi(j}Lcz? J.>OO#YUPZYrauHeD* S%aVdUV?MTg' E]OI4_cO?j+J G]|JWjMSu MQyNjB^M5`V,cdjaHiba; OIFQ?N^EAdCh"],
     ["朱", "붉을 주", "붉다", "주황 인주 주홍", "우주 주인", ";D|>t{=@j:TZ6j42b9 >by?piD/~P@BYKf_O' .2y3J7@2ibq{f64k9c HyoMt8M5oKr`L*G Jt3IR[H~[FlY>I(3`Z+2- OwMPrdR$aUm6]#1daBiGYv+U"],
     ["酒", "술 주", "술", "맥주 소주 음주", "주인 우주", "1vy;'2>9r *F020^3]- /(=-lY-X0=i] G)8IOUNRt_0pq4sviI DMuGH_HMcHErEt7Etf Ix1LremrdqqsrcUsNur-SkZo R[KU|wU~;T#xO[- ^6.akR`hfaG6b8'cZ$e)Aj,bm9y Q4kco5g*( I8XJdcOqHf&~lru"],
