@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('0b1aaf563b');
+(window.BUILD ??= []).push('35231cc7e2');
 /* 과목마다 더한 문제입니다. more.js의 문제 뒤에 이어 붙입니다.
    한 줄: 물음|답|틀린 답|틀린 답|설명. 앞에 저장한 기록이 번호를 쓰니 순서를 바꾸지 말고 끝에만 더합니다 */
 (() => {
@@ -257,8 +257,8 @@ yellow|노란색|검은색|하얀색|The banana is yellow. 그 바나나는 노�
 What’s your name?|이름이 뭐니?|몇 시니?|어디 가니?|What’s your name? My name is Jun. 이름이 뭐니? 내 이름은 준이야.
 @w/pig|pig|cow|hen|The pig is pink. 그 돼지는 분홍색이야.
 green|초록색|빨간색|보라색|The leaf is green. 그 잎은 초록색이야.
-Good night.|잘 자|안녕|고마워|Good night, Dad. 아빠, 안녕히 주무세요.
-@w/hat|hat|bag|cap|I have a hat. 나는 모자가 있어.
+Good night.|잘 자|잘 잤니?|고마워|Good night, Dad. 아빠, 안녕히 주무세요.
+@w/hat|hat|bag|cup|I have a hat. 나는 모자가 있어.
 one|하나|둘|열|I have one book. 나는 책이 한 권 있어.
 Stand up, please.|일어나 주세요|앉아 주세요|조용히 해 주세요|Stand up, please. 일어나 주세요.
 @w/fish|fish|bird|frog|The fish can swim. 그 물고기는 헤엄칠 수 있어.
@@ -276,7 +276,7 @@ Open the door, please.|문을 열어 주세요|문을 닫아 주세요|창문을
 sister|언니나 여동생|오빠나 남동생|이모나 고모|She is my sister. 그 애는 내 여동생이야.
 I like pizza.|나는 피자를 좋아해|나는 피자가 싫어|나는 피자를 만들어|I like pizza. Do you like pizza? 난 피자를 좋아해. 너도 좋아하니?
 @w/cake|cake|bread|candy|This cake is good. 이 케이크는 맛있어.
-seven|일곱|여섯|열|There are seven days. 일곱 날이 있어.
+seven|일곱|여섯|열|There are seven days in a week. 일주일은 칠 일이야.
 tall|키가 큰|키가 작은|힘이 센|My brother is tall. 우리 형은 키가 커.
 Do you have a ball?|너 공 있니?|너 공 좋아하니?|너 공 찾았니?|Do you have a ball? Yes, I do. 너 공 있니? 응, 있어.
 @w/tiger|tiger|lion|zebra|The tiger has stripes. 호랑이는 줄무늬가 있어.

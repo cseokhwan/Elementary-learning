@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('0b1aaf563b');
+(window.BUILD ??= []).push('35231cc7e2');
 /* 4학년 문제입니다. high.js가 읽어 다른 학년과 같은 꼴로 만듭니다. 저장한 기록이 번호를 쓰니 순서를 바꾸지 말고 끝에만 더합니다.
    국어: 낱말|주제|물음|뜻|틀린 뜻|틀린 뜻, 그 아래 여섯 줄은 앞|답|뒤|틀린 말|틀린 말
    과목: 물음|답|틀린 답|틀린 답|설명 */
@@ -463,12 +463,12 @@ subject|과목|시험|교실|My favorite subject is math. 내가 가장 좋아�
 science|과학|음악|사회|I like science. 나는 과학을 좋아해.
 music|음악|미술|체육|We have music today. 오늘 음악 수업이 있어.
 What’s your favorite color?|가장 좋아하는 색이 뭐니?|가장 싫어하는 색이 뭐니?|이 색을 뭐라고 하니?|My favorite color is blue. 내가 가장 좋아하는 색은 파랑이야.
-I don’t like carrots.|나는 당근을 싫어해|나는 당근을 좋아해|나는 당근이 없어|I don’t like carrots. 나는 당근을 좋아하지 않아.
+I don’t like carrots.|나는 당근을 안 좋아해|나는 당근을 좋아해|나는 당근이 없어|I don’t like carrots. I like potatoes. 나는 당근을 안 좋아해. 감자를 좋아해.
 Do you want some more?|더 먹을래?|그만 먹을래?|나눠 줄래?|No, thanks. I’m full. 아니, 괜찮아. 배불러.
 Help yourself.|마음껏 드세요|스스로 도우세요|저를 도와주세요|Help yourself. Thank you. 마음껏 드세요. 고맙습니다.
 It’s delicious.|맛있어|맛없어|매워|This soup is delicious. 이 수프는 맛있어.
 What do you do?|무슨 일을 하세요?|무엇을 원하세요?|어디 사세요?|I’m a cook. 저는 요리사예요.
-This is for you.|이건 너를 위한 거야|이건 네가 만든 거야|이건 나를 위한 거야|This is for you. Wow, thank you! 이건 네 거야. 와, 고마워!
+This is for you.|이건 너 주려고 가져왔어|이건 네가 직접 만들었어|이건 내가 가지려고 샀어|This is for you. Wow, thank you! 이거 너 주려고 가져왔어. 와, 고마워!
 You’re welcome.|천만에|잘 부탁해|미안해|Thank you. You’re welcome. 고마워. 천만에.
 Nice to meet you.|만나서 반가워|내일 또 만나|오늘 밤 잘 자|Nice to meet you, too. 나도 만나서 반가워.
 Long time no see.|오랜만이야|다음에 보자|잘 안 보여|Long time no see. How are you? 오랜만이야. 잘 지냈니?

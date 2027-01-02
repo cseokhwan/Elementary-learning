@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('0b1aaf563b');
+(window.BUILD ??= []).push('35231cc7e2');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -1055,7 +1055,7 @@ Keep in touch.=i/link`,
 사막에도 비가 온다.=k/desert
 학교 급식 게시판에=k/lunchboard`,
     'read-f': `나라의 주인은 누구일까?=k/assembly
-안네는 전쟁을 피해=k/attic
+안네는 전쟁 때 비좁은=k/attic
 초콜릿의 재료인=k/cacao
 해찬이는 반장 선거에서=k/candidates
 지구에는 사막이=k/drought
