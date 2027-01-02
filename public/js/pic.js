@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('6eab2b0e53');
+(window.BUILD ??= []).push('1954e7a09f');
 /* 문제에 붙는 그림. 물음의 한 부분과 그림을 짝지어 적습니다. 답이 그림에 드러나지 않게 고릅니다. 영어 그림은 문장을 만들 때와 답을 맞힌 뒤에 나옵니다.
    그림은 스티커와 낱말 그림(s/animal-3, w/frog, h/soap), 또는 지도와 실험 그림(korea 129 37)입니다.
    땅 모양은 Natural Earth 공개 자료(저작권 없음)를 줄인 것입니다. high.js 다음에 읽힙니다 */
@@ -2455,10 +2455,13 @@ Keep in touch.=i/link`,
   const lost = [];
   Object.entries(PICS).forEach(([id, list]) => {
     const rows = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
+    const read = id.startsWith('read');
+    const english = id.startsWith('english');
+    const heads = rows.map((r) => (read ? r[6].join(' ') : r[0]));
     list.split('\n').forEach((l) => {
       const i = l.lastIndexOf('=');
-      const read = id.startsWith('read');
-      const hit = rows.filter((r) => (read ? r[6].join(' ').startsWith(l.slice(0, i)) : id.startsWith('english') ? r[0] === l.slice(0, i) : r[0].includes(l.slice(0, i))));
+      const head = l.slice(0, i);
+      const hit = rows.filter((_, n) => (read ? heads[n].startsWith(head) : english ? heads[n] === head : heads[n].includes(head)));
       if (hit.length !== (read ? 3 : 1)) { lost.push(`${id} ${l} ${hit.length}`); return; }
       hit.forEach((r) => { r[5] ||= l.slice(i + 1); });
     });
@@ -3073,7 +3076,8 @@ Keep in touch.=i/link`,
     const rows = Object.values(MORE.subjects).flat().find((x) => x[0] === id)[2];
     list.split('\n').forEach((l) => {
       const i = l.lastIndexOf('=');
-      const hit = rows.filter((r) => r[0].includes(l.slice(0, i)));
+      const head = l.slice(0, i);
+      const hit = rows.filter((r) => r[0].includes(head));
       if (hit.length !== 1) lost.push(`${id} ${l} ${hit.length}`);
       else hit[0][5] = l.slice(i + 1);
     });

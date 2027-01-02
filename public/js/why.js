@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('6eab2b0e53');
+(window.BUILD ??= []).push('1954e7a09f');
 /* 사회와 과학의 ‘생각하는 문제’. 이름을 외우지 않아도 뜻을 알면 풀 수 있게 까닭과 다음에 일어날 일을 묻습니다. pic.js 다음에 읽힙니다.
    한 줄: 물음|답|틀린 답|틀린 답|설명|그림. 빗금이 없는 그림은 k 폴더의 것입니다. 설명은 틀렸을 때 실마리로도 쓰니 답을 그대로 적지 않습니다 */
 (() => {
@@ -349,7 +349,13 @@
         return [...plain.splice(0, 3 - much), ...all.splice(0, much)];
       });
       // 같은 그림이 이레 안에 다시 나오지 않게 까닭 문제의 날을 서로 바꿉니다
-      const clash = (d) => made[d].reduce((sum, i, k) => sum + made.reduce((m, day, e) => m + day.filter((j, l) => (e !== d || l !== k) && rows[j][5] && rows[j][5] === rows[i][5] && Math.min(Math.abs(e - d), days - Math.abs(e - d)) < 7).length, 0), 0);
+      const clash = (d) => {
+        // 앞뒤로 엿새까지만 봅니다
+        const near = days > 13 ? Array.from({ length: 13 }, (_, n) => (d + n - 6 + days) % days) : made.map((_, e) => e);
+        let sum = 0;
+        made[d].forEach((i, k) => { const pic = rows[i][5]; if (pic) near.forEach((e) => { if (Math.min(Math.abs(e - d), days - Math.abs(e - d)) < 7) made[e].forEach((j, l) => { if ((e !== d || l !== k) && rows[j][5] === pic) sum += 1; }); }); });
+        return sum;
+      };
       const spots = made.flatMap((day, d) => day.map((i, k) => [d, k, i])).filter(([, , i]) => think.has(i)).map(([d, k]) => [d, k]);
       const swap = ([d, k], [e, l]) => { const keep = made[d][k]; made[d][k] = made[e][l]; made[e][l] = keep; };
       for (let turn = 0; turn < 3; turn += 1) spots.forEach((x) => {

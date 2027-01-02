@@ -1,4 +1,4 @@
-(window.BUILD ??= []).push('6eab2b0e53');
+(window.BUILD ??= []).push('1954e7a09f');
 (() => {
   /* 새로 올리는 동안 옛 파일과 새 파일이 섞여 오면 잠깐 뒤 다시 엽니다. 다섯 번 해도 섞여 있으면 그냥 엽니다 */
   const build = document.querySelector('meta[name="build"]')?.content ?? '';
@@ -648,7 +648,7 @@
   });
   const readDaily = () => { const s = store.get('daily', {}) || {}; return fullDaily(s.day === today() ? s : { day: today() }); };
   let daily = readDaily();
-  const list = (k) => { const v = store.get(k, []); return new Set(Array.isArray(v) ? v : []); };
+  const list = (k) => { const v = store.get(k, []); return new Set(Array.isArray(v) ? v.filter((x) => (['stamps', 'habitDays'].includes(k) ? /^\d+-\d+-\d+$/.test(x) : x !== null)) : []); };
   const refill = (set, from) => { set.clear(); from.forEach((x) => set.add(x)); };
   const stamps = list('stamps');
   const wordsDone = () => daily[grade].words.length >= DAILY_WORDS;
@@ -703,7 +703,12 @@
   /* 틀린 문제와 날마다 푼 기록. 처음에 틀리면 다음 날, 맞히면 3일 뒤와 7일 뒤에 다시 냅니다 */
   const AGAIN_MAX = 6;
   const GAPS = [1, 3, 7];
-  const dict = (k, id) => { const v = store.get(k, {}, id); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const dict = (k, id) => {
+    const v = store.get(k, {}, id);
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    // 틀린 문제는 [단계, 날짜, 때]가 아닌 것이 섞이면 버립니다
+    return k === 'missed' ? Object.fromEntries(Object.entries(v).filter(([, m]) => Array.isArray(m))) : v;
+  };
   const saveMissed = (k, box) => {
     const all = dict('missed');
     all[k] = [box, box < GAPS.length ? later(iso(new Date()), GAPS[box]) : '', Date.now()];
@@ -2137,7 +2142,7 @@
   const done1 = () => habits.filter((b) => b.checked).length;
   const starsToday = () => done1() + bonus.done.length * 2 + (stamps.has(day) ? STAMP_STARS : 0) + moreIds.filter((id) => moreDone(id)).length;
   const starsAll = () => {
-    const past = store.get('earned', {}) || {};
+    const past = dict('earned');
     let n = starsToday();
     // 별이 생기기 전에 모은 도장과 다 해낸 날도 별로 쳐 줍니다
     new Set([...Object.keys(past), ...stamps, ...fullDays]).forEach((d) => { if (d !== day) n += Math.max(past[d] || 0, (stamps.has(d) ? STAMP_STARS : 0) + (fullDays.has(d) ? BUILT.length : 0)); });
@@ -2377,7 +2382,7 @@
   const showRewards = (act = false) => {
     if (!day) return;
     drawRow();
-    const earned = store.get('earned', {}) || {};
+    const earned = dict('earned');
     const n = starsToday();
     if (n || earned[day]) { earned[day] = n; store.set('earned', earned); }
     const got = stickers();
@@ -5012,7 +5017,7 @@
   const openTab = () => {
     const id = location.hash.slice(1);
     const next = screens.find((x) => x.id === (subjectIds.includes(id) ? 'more' : id === 'hanja' ? 'trace' : id)) ?? (id ? null : screens[0]);
-    if (!next && document.querySelector('.is-on')) return;
+    if (!next && screens.some((x) => x.classList.contains('is-on'))) return;
     const shown = next ?? screens[0];
     if (shown.id === 'more' && id !== subject.id) openMore(id);
     if ((subjectIds.includes(id) && id !== subject.id) || (id === 'trace' && grade !== 1)) { location.replace('#study'); return; }
@@ -5250,7 +5255,7 @@
   };
 
   /* 연결할 때 이 기기에 따로 있던 기록은 누구 것인지 물어본 뒤에 합칩니다 */
-  let pending = store.get('pending', []);
+  let pending = [...list('pending')].filter((x) => Array.isArray(x.pic) && Array.isArray(x.stamps));
   const used = (r) => r.called?.[0] || Object.values(r.chores?.own ?? {}).some((m) => m[1]) || r.pic[1] || r.stamps.length || r.words.length || r.lines.length || r.habitDays.length || Object.keys(r.earned ?? {}).length || Object.keys(r.events ?? {}).length || Object.keys(r.log ?? {}).length || [r.habits.marks, r.ready, r.bonus?.marks ?? {}].some((m) => Object.values(m).some((v) => v[0])) || GRADES.some((g) => r.daily[g] && (r.daily[g].sums || r.daily[g].words.length));
   const showAsk = () => {
     const [rec] = pending;

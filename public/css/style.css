@@ -581,6 +581,8 @@ body[data-room] { background: var(--room); }
 .isle { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .stamp__pic .seal { position: absolute; z-index: var(--z-base); right: var(--space-sm); bottom: var(--space-sm); width: 104px; margin: 0; border-width: 4px; font-size: var(--text-lg); }
 .isle__next { color: var(--color-ink-2); }
+/* 글 속의 링크도 손가락으로 누르기 쉽게 */
+.tap { display: inline-block; padding: var(--space-sm) var(--space-xs); margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs)); }
 @media (min-width: 40.01rem) and (max-width: 60rem) {
   #stamp .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 }
@@ -1658,4 +1660,4 @@ select.field { width: auto; }
 .berries--many .berries__bunch:only-child { grid-template-columns: repeat(10, auto); }
 .play .berries--many { gap: var(--space-xs); }
 .play .berries--many img { width: min(7.2cqi, 48px); height: auto; aspect-ratio: 1; }
-:root { --build: "6eab2b0e53"; }
+:root { --build: "1954e7a09f"; }
